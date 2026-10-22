@@ -18,6 +18,7 @@ import { Route as CandidatesIndexRouteImport } from './routes/candidates/index'
 import { Route as CouncillorIndexRouteImport } from './routes/councillor/index'
 import { Route as CouncillorDashboardRouteImport } from './routes/councillor/dashboard'
 import { Route as CandidatesMunicipalitySlugWardNumberRouteImport } from './routes/candidates/$municipalitySlug.$wardNumber'
+import { Route as CandidatesClaimEditTokenRouteImport } from './routes/candidates/claim.$editToken'
 import { Route as CouncillorMunicipalityIdWardNumberRouteImport } from './routes/councillor/$municipalityId.$wardNumber'
 
 const IndexRoute = IndexRouteImport.update({
@@ -66,6 +67,12 @@ const CandidatesMunicipalitySlugWardNumberRoute =
     path: '/candidates/$municipalitySlug/$wardNumber',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CandidatesClaimEditTokenRoute =
+  CandidatesClaimEditTokenRouteImport.update({
+    id: '/candidates/claim/$editToken',
+    path: '/candidates/claim/$editToken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CouncillorMunicipalityIdWardNumberRoute =
   CouncillorMunicipalityIdWardNumberRouteImport.update({
     id: '/councillor/$municipalityId/$wardNumber',
@@ -83,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/candidates/': typeof CandidatesIndexRoute
   '/councillor/': typeof CouncillorIndexRoute
   '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
+  '/candidates/claim/$editToken': typeof CandidatesClaimEditTokenRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRoutesByTo {
@@ -95,6 +103,7 @@ export interface FileRoutesByTo {
   '/candidates': typeof CandidatesIndexRoute
   '/councillor': typeof CouncillorIndexRoute
   '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
+  '/candidates/claim/$editToken': typeof CandidatesClaimEditTokenRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRoutesById {
@@ -108,6 +117,7 @@ export interface FileRoutesById {
   '/candidates/': typeof CandidatesIndexRoute
   '/councillor/': typeof CouncillorIndexRoute
   '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
+  '/candidates/claim/$editToken': typeof CandidatesClaimEditTokenRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRouteTypes {
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/candidates/'
     | '/councillor/'
     | '/candidates/$municipalitySlug/$wardNumber'
+    | '/candidates/claim/$editToken'
     | '/councillor/$municipalityId/$wardNumber'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/candidates'
     | '/councillor'
     | '/candidates/$municipalitySlug/$wardNumber'
+    | '/candidates/claim/$editToken'
     | '/councillor/$municipalityId/$wardNumber'
   id:
     | '__root__'
@@ -146,6 +158,7 @@ export interface FileRouteTypes {
     | '/candidates/'
     | '/councillor/'
     | '/candidates/$municipalitySlug/$wardNumber'
+    | '/candidates/claim/$editToken'
     | '/councillor/$municipalityId/$wardNumber'
   fileRoutesById: FileRoutesById
 }
@@ -159,6 +172,7 @@ export interface RootRouteChildren {
   CandidatesIndexRoute: typeof CandidatesIndexRoute
   CouncillorIndexRoute: typeof CouncillorIndexRoute
   CandidatesMunicipalitySlugWardNumberRoute: typeof CandidatesMunicipalitySlugWardNumberRoute
+  CandidatesClaimEditTokenRoute: typeof CandidatesClaimEditTokenRoute
   CouncillorMunicipalityIdWardNumberRoute: typeof CouncillorMunicipalityIdWardNumberRoute
 }
 
@@ -227,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CandidatesMunicipalitySlugWardNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/candidates/claim/$editToken': {
+      id: '/candidates/claim/$editToken'
+      path: '/candidates/claim/$editToken'
+      fullPath: '/candidates/claim/$editToken'
+      preLoaderRoute: typeof CandidatesClaimEditTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/councillor/$municipalityId/$wardNumber': {
       id: '/councillor/$municipalityId/$wardNumber'
       path: '/councillor/$municipalityId/$wardNumber'
@@ -248,6 +269,7 @@ const rootRouteChildren: RootRouteChildren = {
   CouncillorIndexRoute: CouncillorIndexRoute,
   CandidatesMunicipalitySlugWardNumberRoute:
     CandidatesMunicipalitySlugWardNumberRoute,
+  CandidatesClaimEditTokenRoute: CandidatesClaimEditTokenRoute,
   CouncillorMunicipalityIdWardNumberRoute:
     CouncillorMunicipalityIdWardNumberRoute,
 }

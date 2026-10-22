@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Phone, ShieldCheck, Vote, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  Copy,
+  Mail,
+  Phone,
+  ShieldCheck,
+  Vote,
+  X,
+} from "lucide-react";
 import { getCandidatesForWard, type CandidateListItem } from "@/lib/electionCandidateDirectory";
 import {
   getShadowClaimsForCandidates,
   submitShadowCouncillorClaim,
+  submitShadowCouncillorReport,
   CLAIM_PRICE_ZAR,
   type ShadowCouncillorClaim,
 } from "@/lib/shadowCouncillorClaims";
@@ -35,6 +46,7 @@ function WardCandidatesPage() {
   const [data, setData] = useState<WardData>("loading");
   const [claims, setClaims] = useState<Record<number, ShadowCouncillorClaim>>({});
   const [claimingCandidate, setClaimingCandidate] = useState<CandidateListItem | null>(null);
+  const [reportingCandidate, setReportingCandidate] = useState<CandidateListItem | null>(null);
 
   useEffect(() => {
     setData("loading");
@@ -124,6 +136,7 @@ function WardCandidatesPage() {
                   candidate={c}
                   claim={claims[c.id] ?? null}
                   onClaim={() => setClaimingCandidate(c)}
+                  onReport={() => setReportingCandidate(c)}
                 />
               ))}
             </div>
@@ -135,11 +148,12 @@ function WardCandidatesPage() {
         <ClaimModal
           candidate={claimingCandidate}
           onClose={() => setClaimingCandidate(null)}
-          onClaimed={() => {
-            setClaimingCandidate(null);
-            refreshClaims();
-          }}
+          onClaimed={refreshClaims}
         />
+      )}
+
+      {reportingCandidate && (
+        <ReportModal candidate={reportingCandidate} onClose={() => setReportingCandidate(null)} />
       )}
     </div>
   );
@@ -149,10 +163,12 @@ function CandidateRow({
   candidate,
   claim,
   onClaim,
+  onReport,
 }: {
   candidate: CandidateListItem;
   claim: ShadowCouncillorClaim | null;
   onClaim: () => void;
+  onReport: () => void;
 }) {
   return (
     <div className="rounded-2xl p-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
@@ -181,12 +197,20 @@ function CandidateRow({
       <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${BORDER}` }}>
         {claim ? (
           <div>
-            <div
-              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
-              style={{ color: ACCENT }}
-            >
-              <ShieldCheck className="size-3.5" />
-              Shadow Councillor — claimed
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
+                style={{ color: ACCENT }}
+              >
+                <ShieldCheck className="size-3.5" />
+                Shadow Councillor — claimed
+              </div>
+              <button
+                onClick={onReport}
+                className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-rose-400 transition"
+              >
+                <AlertTriangle className="size-3" /> Not them?
+              </button>
             </div>
             {claim.bio && <p className="text-xs text-slate-300 mt-1.5">{claim.bio}</p>}
             <div className="flex flex-wrap gap-2 mt-2">
@@ -237,12 +261,21 @@ function ClaimModal({
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [bio, setBio] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [attestationConfirmed, setAttestationConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editToken, setEditToken] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const editUrl = editToken ? `${window.location.origin}/candidates/claim/${editToken}` : "";
 
   const handlePay = () => {
     if (!email.trim()) {
       setError("Email is required for your payment receipt.");
+      return;
+    }
+    if (!attestationConfirmed) {
+      setError("You must confirm the statement above to claim this profile.");
       return;
     }
     setError(null);
@@ -266,9 +299,13 @@ function ClaimModal({
             whatsappNumber: whatsappNumber.trim(),
             bio: bio.trim(),
             photoUrl: photoUrl.trim(),
+            attestationConfirmed: true,
           },
         })
-          .then(onClaimed)
+          .then((result) => {
+            setEditToken(result.editToken);
+            onClaimed();
+          })
           .catch((err: unknown) => {
             setError(
               err instanceof Error ? err.message : "Could not finish claiming this profile.",
@@ -282,6 +319,53 @@ function ClaimModal({
       setSubmitting(false);
     });
   };
+
+  if (editToken) {
+    return (
+      <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+          className="relative w-full max-w-md rounded-2xl p-6 text-center"
+          style={{ background: CARD, border: `1px solid ${BORDER}` }}
+        >
+          <ShieldCheck className="size-8 mx-auto mb-3" style={{ color: ACCENT }} />
+          <h2 className="font-extrabold text-lg text-white">You're claimed!</h2>
+          <p className="text-xs text-slate-400 mt-1.5">
+            Your Shadow Councillor profile is live on this ward's page.
+          </p>
+          <p className="text-xs text-slate-500 mt-4">
+            Save this link — it's the only way to edit your profile later. We can't recover it if
+            you lose it.
+          </p>
+          <div
+            className="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5"
+            style={{ background: "#0d1117", border: `1px solid ${BORDER}` }}
+          >
+            <code className="flex-1 text-left text-[11px] text-slate-300 truncate">{editUrl}</code>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(editUrl);
+                setCopied(true);
+              }}
+              className="shrink-0 text-slate-400 hover:text-white transition"
+            >
+              {copied ? (
+                <Check className="size-4" style={{ color: ACCENT }} />
+              ) : (
+                <Copy className="size-4" />
+              )}
+            </button>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition"
+            style={{ background: ACCENT, color: "#0a0a0a" }}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
@@ -354,18 +438,141 @@ function ClaimModal({
               className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
             />
           </div>
+
+          <label className="flex items-start gap-2.5 mt-1 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={attestationConfirmed}
+              onChange={(e) => setAttestationConfirmed(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-emerald-400"
+            />
+            <span className="text-[11px] text-slate-400 leading-snug">
+              I confirm I am {candidate.name}, or their authorized agent, standing in this ward's
+              2026 election. I understand a false claim is fraud, will be removed on report, and
+              won't be refunded.
+            </span>
+          </label>
         </div>
 
         {error && <p className="text-xs font-semibold text-rose-400 mt-3">{error}</p>}
 
         <button
           onClick={handlePay}
-          disabled={submitting}
-          className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:opacity-60"
+          disabled={submitting || !attestationConfirmed}
+          className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:opacity-40"
           style={{ background: ACCENT, color: "#0a0a0a" }}
         >
           {submitting ? "Processing…" : `Pay R${CLAIM_PRICE_ZAR} with card`}
         </button>
+      </div>
+    </div>
+  );
+}
+
+function ReportModal({
+  candidate,
+  onClose,
+}: {
+  candidate: CandidateListItem;
+  onClose: () => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [reporterEmail, setReporterEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = () => {
+    if (!reason.trim()) {
+      setError("Please describe why this profile looks wrong.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    submitShadowCouncillorReport({
+      data: {
+        candidateId: candidate.id,
+        reason: reason.trim(),
+        reporterEmail: reporterEmail.trim(),
+      },
+    })
+      .then(() => setSent(true))
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : "Could not send this report.");
+      })
+      .finally(() => setSubmitting(false));
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+      <div
+        className="relative w-full max-w-md rounded-2xl p-6"
+        style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-slate-500 hover:text-white transition"
+        >
+          <X className="size-5" />
+        </button>
+
+        {sent ? (
+          <>
+            <Check className="size-8 mx-auto mb-3" style={{ color: ACCENT }} />
+            <h2 className="font-extrabold text-lg text-white text-center">Report sent</h2>
+            <p className="text-xs text-slate-400 mt-1.5 text-center">
+              Thanks — this will be reviewed.
+            </p>
+            <button
+              onClick={onClose}
+              className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition"
+              style={{ background: ACCENT, color: "#0a0a0a" }}
+            >
+              Close
+            </button>
+          </>
+        ) : (
+          <>
+            <h2 className="font-extrabold text-lg text-white">Report this profile</h2>
+            <p className="text-xs text-slate-400 mt-1">
+              {candidate.name} · {candidate.party}
+            </p>
+            <div className="mt-4 flex flex-col gap-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+                  What's wrong with this profile?
+                </label>
+                <textarea
+                  rows={3}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="e.g. I am the real candidate and didn't claim this"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+                  Your email (optional, so we can follow up)
+                </label>
+                <input
+                  type="email"
+                  value={reporterEmail}
+                  onChange={(e) => setReporterEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                />
+              </div>
+            </div>
+            {error && <p className="text-xs font-semibold text-rose-400 mt-3">{error}</p>}
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition disabled:opacity-60 bg-rose-600 hover:bg-rose-500"
+            >
+              {submitting ? "Sending…" : "Send report"}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
