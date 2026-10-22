@@ -1,7 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Vote } from "lucide-react";
+import { ArrowLeft, Mail, Phone, ShieldCheck, Vote, X } from "lucide-react";
 import { getCandidatesForWard, type CandidateListItem } from "@/lib/electionCandidateDirectory";
+import {
+  getShadowClaimsForCandidates,
+  submitShadowCouncillorClaim,
+  CLAIM_PRICE_ZAR,
+  type ShadowCouncillorClaim,
+} from "@/lib/shadowCouncillorClaims";
+import { generatePaystackReference, openPaystackCheckout } from "@/lib/paystackClient";
 
 export const Route = createFileRoute("/candidates/$municipalitySlug/$wardNumber")({
   head: () => ({
@@ -26,6 +33,8 @@ type WardData = { areas: string | null; candidates: CandidateListItem[] } | null
 function WardCandidatesPage() {
   const { municipalitySlug, wardNumber } = Route.useParams();
   const [data, setData] = useState<WardData>("loading");
+  const [claims, setClaims] = useState<Record<number, ShadowCouncillorClaim>>({});
+  const [claimingCandidate, setClaimingCandidate] = useState<CandidateListItem | null>(null);
 
   useEffect(() => {
     setData("loading");
@@ -33,6 +42,24 @@ function WardCandidatesPage() {
       .then(setData)
       .catch(() => setData(null));
   }, [municipalitySlug, wardNumber]);
+
+  const candidateIds = useMemo(
+    () => (data && data !== "loading" ? data.candidates.map((c) => c.id) : []),
+    [data],
+  );
+
+  const refreshClaims = () => {
+    if (candidateIds.length === 0) return;
+    getShadowClaimsForCandidates({ data: { candidateIds } })
+      .then((rows) => {
+        const map: Record<number, ShadowCouncillorClaim> = {};
+        for (const row of rows) map[row.candidateId] = row;
+        setClaims(map);
+      })
+      .catch(() => setClaims({}));
+  };
+
+  useEffect(refreshClaims, [candidateIds]);
 
   return (
     <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
@@ -91,27 +118,255 @@ function WardCandidatesPage() {
             </div>
 
             <div className="mt-5 flex flex-col gap-2.5">
-              {data.candidates.map((c, i) => (
-                <div
-                  key={`${c.name}-${i}`}
-                  className="flex items-center justify-between gap-4 rounded-2xl p-4"
-                  style={{ background: CARD, border: `1px solid ${BORDER}` }}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-white truncate">{c.name}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{c.party}</p>
-                  </div>
-                  {c.age != null && (
-                    <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
-                      {c.age} years old
-                    </span>
-                  )}
-                </div>
+              {data.candidates.map((c) => (
+                <CandidateRow
+                  key={c.id}
+                  candidate={c}
+                  claim={claims[c.id] ?? null}
+                  onClaim={() => setClaimingCandidate(c)}
+                />
               ))}
             </div>
           </>
         )}
       </main>
+
+      {claimingCandidate && (
+        <ClaimModal
+          candidate={claimingCandidate}
+          onClose={() => setClaimingCandidate(null)}
+          onClaimed={() => {
+            setClaimingCandidate(null);
+            refreshClaims();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function CandidateRow({
+  candidate,
+  claim,
+  onClaim,
+}: {
+  candidate: CandidateListItem;
+  claim: ShadowCouncillorClaim | null;
+  onClaim: () => void;
+}) {
+  return (
+    <div className="rounded-2xl p-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 flex items-center gap-3">
+          {claim?.photoUrl ? (
+            <img
+              src={claim.photoUrl}
+              alt={candidate.name}
+              className="size-10 rounded-xl object-cover shrink-0"
+              style={{ border: `1px solid ${BORDER}` }}
+            />
+          ) : null}
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-white truncate">{candidate.name}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{candidate.party}</p>
+          </div>
+        </div>
+        {candidate.age != null && (
+          <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
+            {candidate.age} years old
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${BORDER}` }}>
+        {claim ? (
+          <div>
+            <div
+              className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
+              style={{ color: ACCENT }}
+            >
+              <ShieldCheck className="size-3.5" />
+              Shadow Councillor — claimed
+            </div>
+            {claim.bio && <p className="text-xs text-slate-300 mt-1.5">{claim.bio}</p>}
+            <div className="flex flex-wrap gap-2 mt-2">
+              {claim.email && (
+                <a
+                  href={`mailto:${claim.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
+                >
+                  <Mail className="size-3.5" /> Email
+                </a>
+              )}
+              {claim.whatsappNumber && (
+                <a
+                  href={`https://wa.me/${claim.whatsappNumber.replace(/[^\d]/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
+                >
+                  <Phone className="size-3.5" /> WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <button
+            onClick={onClaim}
+            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition"
+            style={{ background: ACCENT, color: "#0a0a0a" }}
+          >
+            Claim your Shadow Councillor profile — R{CLAIM_PRICE_ZAR}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ClaimModal({
+  candidate,
+  onClose,
+  onClaimed,
+}: {
+  candidate: CandidateListItem;
+  onClose: () => void;
+  onClaimed: () => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [bio, setBio] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handlePay = () => {
+    if (!email.trim()) {
+      setError("Email is required for your payment receipt.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+
+    openPaystackCheckout({
+      email: email.trim(),
+      amountZar: CLAIM_PRICE_ZAR,
+      reference: generatePaystackReference(),
+      metadata: {
+        candidateId: candidate.id,
+        candidateName: candidate.name,
+        purpose: "shadow_councillor_claim",
+      },
+      onSuccess: (reference) => {
+        submitShadowCouncillorClaim({
+          data: {
+            candidateId: candidate.id,
+            paymentReference: reference,
+            email: email.trim(),
+            whatsappNumber: whatsappNumber.trim(),
+            bio: bio.trim(),
+            photoUrl: photoUrl.trim(),
+          },
+        })
+          .then(onClaimed)
+          .catch((err: unknown) => {
+            setError(
+              err instanceof Error ? err.message : "Could not finish claiming this profile.",
+            );
+          })
+          .finally(() => setSubmitting(false));
+      },
+      onCancel: () => setSubmitting(false),
+    }).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : "Could not open the payment window.");
+      setSubmitting(false);
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+      <div
+        className="relative w-full max-w-md rounded-2xl p-6"
+        style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-slate-500 hover:text-white transition"
+        >
+          <X className="size-5" />
+        </button>
+
+        <h2 className="font-extrabold text-lg text-white">Claim your Shadow Councillor profile</h2>
+        <p className="text-xs text-slate-400 mt-1">
+          {candidate.name} · {candidate.party}
+        </p>
+        <p className="text-xs text-slate-500 mt-3">
+          R{CLAIM_PRICE_ZAR} once-off. Your profile goes live on your ward's candidate page right
+          after payment. Only one person can claim a profile — first paid claim wins.
+        </p>
+
+        <div className="mt-4 flex flex-col gap-3">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+              Email (for your receipt)
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+              WhatsApp number (optional, shown publicly)
+            </label>
+            <input
+              type="tel"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="082 123 4567"
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+              Short pitch to voters (optional)
+            </label>
+            <textarea
+              rows={3}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="What will you do for this ward?"
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
+              Photo URL (optional)
+            </label>
+            <input
+              type="url"
+              value={photoUrl}
+              onChange={(e) => setPhotoUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            />
+          </div>
+        </div>
+
+        {error && <p className="text-xs font-semibold text-rose-400 mt-3">{error}</p>}
+
+        <button
+          onClick={handlePay}
+          disabled={submitting}
+          className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:opacity-60"
+          style={{ background: ACCENT, color: "#0a0a0a" }}
+        >
+          {submitting ? "Processing…" : `Pay R${CLAIM_PRICE_ZAR} with card`}
+        </button>
+      </div>
     </div>
   );
 }

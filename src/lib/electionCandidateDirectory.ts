@@ -74,6 +74,7 @@ export const getCandidateWards = createServerFn({ method: "POST" })
   });
 
 export interface CandidateListItem {
+  id: number;
   name: string;
   age: number | null;
   party: string;
@@ -97,7 +98,7 @@ export const getCandidatesForWard = createServerFn({ method: "POST" })
       const admin = getSupabaseAdmin();
       const { data: rows, error } = await admin
         .from("election_2026_candidates")
-        .select("areas, candidate_name, candidate_age, party")
+        .select("id, areas, candidate_name, candidate_age, party")
         .eq("municipality_slug", data.municipalitySlug)
         .eq("ward_number", data.wardNumber)
         .order("party");
@@ -107,6 +108,7 @@ export const getCandidatesForWard = createServerFn({ method: "POST" })
       return {
         areas: rows[0]?.areas ?? null,
         candidates: rows.map((r) => ({
+          id: r.id,
           name: r.candidate_name,
           age: r.candidate_age,
           party: r.party,
