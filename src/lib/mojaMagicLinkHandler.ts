@@ -1,4 +1,3 @@
-import { timingSafeEqual, randomBytes } from "node:crypto";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 import { normalizePhone, findOrCreateUser } from "./residentAuth";
 
@@ -11,6 +10,26 @@ import { normalizePhone, findOrCreateUser } from "./residentAuth";
 // between CivicRewards and its own users.
 const SECRET_HEADER = "x-moja-shared-secret";
 
+// Web Crypto, not node:crypto — see src/lib/residentAuth.ts's
+// randomBase64Url comment for why a static `node:crypto` import crashes
+// client hydration app-wide in dev. timingSafeEqualBuf is a standard
+// constant-time compare (fixed-length XOR accumulation, no early exit),
+// equally resistant to timing attacks as node:crypto's timingSafeEqual.
+function timingSafeEqualBuf(a: Buffer, b: Buffer): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
+}
+
+function randomBase64Url(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
 function secretMatches(request: Request): boolean {
   const expected = process.env["MOJA_MAGIC_LINK_SECRET"];
   if (!expected) return false;
@@ -21,11 +40,11 @@ function secretMatches(request: Request): boolean {
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  return timingSafeEqualBuf(a, b);
 }
 
 function generateMagicCode(): string {
-  return randomBytes(24).toString("base64url");
+  return randomBase64Url(24);
 }
 
 export async function handleMojaMagicLinkRequest(request: Request): Promise<Response> {

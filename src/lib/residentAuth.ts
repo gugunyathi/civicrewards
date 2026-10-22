@@ -1,8 +1,23 @@
-import { randomBytes } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 
 const MAX_ATTEMPTS = 5;
+
+// Web Crypto (`crypto.getRandomValues` + `btoa`) instead of node:crypto —
+// a static `import ... from "node:crypto"` gets externalized into a
+// property-access proxy that throws the instant this module is evaluated
+// in a browser context, which crashed client hydration app-wide in dev
+// (every route, not just this one) since Vite's dev-time per-file
+// transform doesn't yet know this module is server-only. Web Crypto is a
+// real global in both Node and the browser, so no externalization proxy
+// is involved either way.
+function randomBase64Url(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 
 // Stored bare in civicrewards_signin_otp_sessions.session_token — the
 // "signin_" prefix (see telegramWebhookHandler.ts's SIGNIN_TOKEN_PREFIX)
@@ -13,7 +28,7 @@ const MAX_ATTEMPTS = 5;
 // — a double-prefixed token looked up after single-stripping never
 // matches its own row, found live during testing.
 function generateSessionToken(): string {
-  return randomBytes(24).toString("base64url");
+  return randomBase64Url(24);
 }
 
 function generateOtpCode(): string {
@@ -21,7 +36,7 @@ function generateOtpCode(): string {
 }
 
 function generateBearerToken(): string {
-  return randomBytes(32).toString("base64url");
+  return randomBase64Url(32);
 }
 
 // Plain Bot API call, same shape as telegramWebhookHandler.ts's own

@@ -1,11 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
-import { randomBytes } from "node:crypto";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 
 const MAX_ATTEMPTS = 5;
 
+// Web Crypto, not node:crypto — see src/lib/residentAuth.ts's
+// randomBase64Url comment for why a static `node:crypto` import crashes
+// client hydration app-wide in dev.
+function randomBase64Url(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
 function generateSessionToken(): string {
-  return randomBytes(24).toString("base64url");
+  return randomBase64Url(24);
 }
 
 // Anonymous — this is for a resident who isn't signed in at all, that's

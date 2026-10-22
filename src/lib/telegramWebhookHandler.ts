@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 
 // Telegram's documented mechanism for authenticating inbound webhook
@@ -6,6 +5,18 @@ import { getSupabaseAdmin } from "./supabaseAdmin";
 // call as this header. Anyone without it gets rejected before we look at
 // the body at all.
 const SECRET_HEADER = "x-telegram-bot-api-secret-token";
+
+// Standard constant-time compare (fixed-length XOR accumulation, no early
+// exit) instead of node:crypto's timingSafeEqual — see
+// src/lib/residentAuth.ts's randomBase64Url comment for why a static
+// `node:crypto` import is worth avoiding here too, even though this file
+// isn't currently reachable from client code.
+function timingSafeEqualBuf(a: Buffer, b: Buffer): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
+}
 
 function secretMatches(request: Request): boolean {
   const expected = process.env["TELEGRAM_WEBHOOK_SECRET"];
@@ -17,7 +28,7 @@ function secretMatches(request: Request): boolean {
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  return timingSafeEqualBuf(a, b);
 }
 
 interface TelegramUpdate {
