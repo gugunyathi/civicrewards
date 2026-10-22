@@ -14,8 +14,10 @@ import { Route as ReportAppRouteImport } from './routes/ReportApp'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as CandidatesIndexRouteImport } from './routes/candidates/index'
 import { Route as CouncillorIndexRouteImport } from './routes/councillor/index'
 import { Route as CouncillorDashboardRouteImport } from './routes/councillor/dashboard'
+import { Route as CandidatesMunicipalitySlugWardNumberRouteImport } from './routes/candidates/$municipalitySlug.$wardNumber'
 import { Route as CouncillorMunicipalityIdWardNumberRouteImport } from './routes/councillor/$municipalityId.$wardNumber'
 
 const IndexRoute = IndexRouteImport.update({
@@ -43,6 +45,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CandidatesIndexRoute = CandidatesIndexRouteImport.update({
+  id: '/candidates/',
+  path: '/candidates/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CouncillorIndexRoute = CouncillorIndexRouteImport.update({
   id: '/councillor/',
   path: '/councillor/',
@@ -53,6 +60,12 @@ const CouncillorDashboardRoute = CouncillorDashboardRouteImport.update({
   path: '/councillor/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CandidatesMunicipalitySlugWardNumberRoute =
+  CandidatesMunicipalitySlugWardNumberRouteImport.update({
+    id: '/candidates/$municipalitySlug/$wardNumber',
+    path: '/candidates/$municipalitySlug/$wardNumber',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CouncillorMunicipalityIdWardNumberRoute =
   CouncillorMunicipalityIdWardNumberRouteImport.update({
     id: '/councillor/$municipalityId/$wardNumber',
@@ -67,7 +80,9 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/councillor/dashboard': typeof CouncillorDashboardRoute
+  '/candidates/': typeof CandidatesIndexRoute
   '/councillor/': typeof CouncillorIndexRoute
+  '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRoutesByTo {
@@ -77,7 +92,9 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/councillor/dashboard': typeof CouncillorDashboardRoute
+  '/candidates': typeof CandidatesIndexRoute
   '/councillor': typeof CouncillorIndexRoute
+  '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRoutesById {
@@ -88,7 +105,9 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/councillor/dashboard': typeof CouncillorDashboardRoute
+  '/candidates/': typeof CandidatesIndexRoute
   '/councillor/': typeof CouncillorIndexRoute
+  '/candidates/$municipalitySlug/$wardNumber': typeof CandidatesMunicipalitySlugWardNumberRoute
   '/councillor/$municipalityId/$wardNumber': typeof CouncillorMunicipalityIdWardNumberRoute
 }
 export interface FileRouteTypes {
@@ -100,7 +119,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/councillor/dashboard'
+    | '/candidates/'
     | '/councillor/'
+    | '/candidates/$municipalitySlug/$wardNumber'
     | '/councillor/$municipalityId/$wardNumber'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,7 +131,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/councillor/dashboard'
+    | '/candidates'
     | '/councillor'
+    | '/candidates/$municipalitySlug/$wardNumber'
     | '/councillor/$municipalityId/$wardNumber'
   id:
     | '__root__'
@@ -120,7 +143,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/councillor/dashboard'
+    | '/candidates/'
     | '/councillor/'
+    | '/candidates/$municipalitySlug/$wardNumber'
     | '/councillor/$municipalityId/$wardNumber'
   fileRoutesById: FileRoutesById
 }
@@ -131,7 +156,9 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   CouncillorDashboardRoute: typeof CouncillorDashboardRoute
+  CandidatesIndexRoute: typeof CandidatesIndexRoute
   CouncillorIndexRoute: typeof CouncillorIndexRoute
+  CandidatesMunicipalitySlugWardNumberRoute: typeof CandidatesMunicipalitySlugWardNumberRoute
   CouncillorMunicipalityIdWardNumberRoute: typeof CouncillorMunicipalityIdWardNumberRoute
 }
 
@@ -172,6 +199,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/candidates/': {
+      id: '/candidates/'
+      path: '/candidates'
+      fullPath: '/candidates/'
+      preLoaderRoute: typeof CandidatesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/councillor/': {
       id: '/councillor/'
       path: '/councillor'
@@ -184,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/councillor/dashboard'
       fullPath: '/councillor/dashboard'
       preLoaderRoute: typeof CouncillorDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/candidates/$municipalitySlug/$wardNumber': {
+      id: '/candidates/$municipalitySlug/$wardNumber'
+      path: '/candidates/$municipalitySlug/$wardNumber'
+      fullPath: '/candidates/$municipalitySlug/$wardNumber'
+      preLoaderRoute: typeof CandidatesMunicipalitySlugWardNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/councillor/$municipalityId/$wardNumber': {
@@ -203,7 +244,10 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   CouncillorDashboardRoute: CouncillorDashboardRoute,
+  CandidatesIndexRoute: CandidatesIndexRoute,
   CouncillorIndexRoute: CouncillorIndexRoute,
+  CandidatesMunicipalitySlugWardNumberRoute:
+    CandidatesMunicipalitySlugWardNumberRoute,
   CouncillorMunicipalityIdWardNumberRoute:
     CouncillorMunicipalityIdWardNumberRoute,
 }

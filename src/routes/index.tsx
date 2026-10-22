@@ -35,6 +35,7 @@ import {
   Check,
   Smartphone,
   LayoutDashboard,
+  Vote,
 } from "lucide-react";
 
 import heroClay from "@/assets/hero-clay.jpg";
@@ -760,6 +761,15 @@ function Index() {
               <span>Councillor Page</span>
             </Link>
 
+            {/* 2026 election candidates, nationwide — separate from the sitting-councillor directory above */}
+            <Link
+              to="/candidates"
+              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-brand px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+            >
+              <Vote className="size-3.5 sm:size-4" />
+              <span>2026 Candidates</span>
+            </Link>
+
             {/* Become a Partner */}
             <button
               onClick={() => handleOpenModal("Partner Inquiry", "General Partnership")}
@@ -898,6 +908,15 @@ function Index() {
               >
                 <Building2 className="size-4" />
                 Councillor Page
+              </Link>
+
+              <Link
+                to="/candidates"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)]"
+              >
+                <Vote className="size-4" />
+                2026 Election Candidates
               </Link>
 
               <button

@@ -38,3 +38,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Large scraped source dumps — regenerate with the matching scripts/*.py
+# script rather than committing the raw output. The import scripts read
+# from here.
+scripts/.data/
