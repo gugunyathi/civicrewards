@@ -1,9 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, LayoutGrid, Search, Smartphone, Users } from "lucide-react";
+import { ArrowLeft, ChevronDown, LayoutGrid, Search, Smartphone, Users, Vote } from "lucide-react";
 import { TOP_MUNICIPALITIES, WARDS_BY_MUNICIPALITY, getPublicWardSummary, type WardListing } from "@/lib/wardDirectory";
+import { getCandidateMunicipalities, type CandidateMunicipality } from "@/lib/electionCandidateDirectory";
 
 type ExplorerTab = "wards" | "councillors";
+
+// The 9 municipalities above already have real sitting-councillor data (see
+// TOP_MUNICIPALITIES) — their matching slugs in the nationwide 2026
+// candidate directory, confirmed by direct lookup against
+// election_2026_municipalities so the "all other municipalities" list below
+// never double-lists one of these 9 under a slightly different name.
+const TOP_MUNICIPALITY_CANDIDATE_SLUGS: Record<string, string> = {
+  coj: "city-of-johannesburg-jhb",
+  coct: "city-of-cape-town-cpt",
+  ethekwini: "ethekwini-eth",
+  tshwane: "city-of-tshwane-tsh",
+  ekurhuleni: "ekurhuleni-eku",
+  "nelson-mandela-bay": "nelson-mandela-bay-nma",
+  "buffalo-city": "buffalo-city-buf",
+  mangaung: "mangaung-man",
+  msunduzi: "the-msunduzi-kzn225",
+};
+const TOP_MUNICIPALITY_SLUG_SET = new Set(Object.values(TOP_MUNICIPALITY_CANDIDATE_SLUGS));
 
 export const Route = createFileRoute("/councillor/")({
   head: () => ({
@@ -27,9 +46,27 @@ function CouncillorDirectoryPage() {
   const [search, setSearch] = useState("");
   const [openCounts, setOpenCounts] = useState<Record<string, number | null>>({});
   const [tab, setTab] = useState<ExplorerTab>("wards");
+  const [moreMunicipalities, setMoreMunicipalities] = useState<CandidateMunicipality[]>([]);
+  const [showMore, setShowMore] = useState(false);
+  const [moreSearch, setMoreSearch] = useState("");
 
   const wards = WARDS_BY_MUNICIPALITY[selectedId] ?? [];
   const selected = TOP_MUNICIPALITIES.find((m) => m.id === selectedId)!;
+  const candidateSlugForSelected = TOP_MUNICIPALITY_CANDIDATE_SLUGS[selectedId];
+
+  useEffect(() => {
+    getCandidateMunicipalities()
+      .then((list) => setMoreMunicipalities(list.filter((m) => !TOP_MUNICIPALITY_SLUG_SET.has(m.slug))))
+      .catch(() => setMoreMunicipalities([]));
+  }, []);
+
+  const filteredMoreMunicipalities = useMemo(() => {
+    const q = moreSearch.trim().toLowerCase();
+    if (!q) return moreMunicipalities;
+    return moreMunicipalities.filter(
+      (m) => m.name.toLowerCase().includes(q) || (m.province ?? "").toLowerCase().includes(q),
+    );
+  }, [moreMunicipalities, moreSearch]);
 
   useEffect(() => {
     // Keyed by municipalityId+wardNumber, not wardNumber alone — ward
@@ -127,6 +164,58 @@ function CouncillorDirectoryPage() {
               );
             })}
           </nav>
+
+          <button
+            onClick={() => setShowMore((v) => !v)}
+            className="mt-3 flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition"
+            style={{ border: `1px solid ${BORDER}`, color: "rgba(226,232,240,0.6)" }}
+          >
+            <span>
+              {showMore
+                ? "Hide other municipalities"
+                : `Show all municipalities${moreMunicipalities.length ? ` (+${moreMunicipalities.length} more)` : ""}`}
+            </span>
+            <ChevronDown
+              className="size-3.5 shrink-0 transition-transform"
+              style={{ transform: showMore ? "rotate(180deg)" : "none" }}
+            />
+          </button>
+
+          {showMore && (
+            <div className="mt-2">
+              <p className="text-[11px] text-slate-500 px-1 mb-2">
+                No sitting-councillor data yet for these — tap one to see its 2026 election
+                candidates instead.
+              </p>
+              <div className="relative mb-2">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-500" />
+                <input
+                  type="text"
+                  value={moreSearch}
+                  onChange={(e) => setMoreSearch(e.target.value)}
+                  placeholder="Search municipality or province..."
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-8 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                />
+              </div>
+              <nav className="flex flex-col gap-1 max-h-[50vh] overflow-y-auto pr-1">
+                {filteredMoreMunicipalities.map((m) => (
+                  <Link
+                    key={m.slug}
+                    to="/candidates"
+                    search={{ m: m.slug }}
+                    className="text-left rounded-xl px-3.5 py-2 text-xs font-semibold transition"
+                    style={{ border: `1px solid ${BORDER}`, color: "rgba(226,232,240,0.6)" }}
+                  >
+                    <span className="block truncate">{m.name}</span>
+                    <span className="block text-[10px] font-normal text-slate-500">{m.province}</span>
+                  </Link>
+                ))}
+                {filteredMoreMunicipalities.length === 0 && moreMunicipalities.length > 0 && (
+                  <p className="text-xs text-slate-500 px-1 py-2">No municipality matches "{moreSearch}".</p>
+                )}
+              </nav>
+            </div>
+          )}
         </aside>
 
         {/* Right panel — ward explorer, ~75% width */}
@@ -173,6 +262,15 @@ function CouncillorDirectoryPage() {
                 <Users className="size-3.5" />
                 Councillors
               </button>
+              <Link
+                to="/candidates"
+                search={candidateSlugForSelected ? { m: candidateSlugForSelected } : {}}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                style={{ background: "transparent", border: "1px solid transparent", color: "rgba(226,232,240,0.55)" }}
+              >
+                <Vote className="size-3.5" />
+                Candidates
+              </Link>
             </div>
           </div>
 

@@ -8,7 +8,13 @@ import {
   type CandidateWardSummary,
 } from "@/lib/electionCandidateDirectory";
 
+function validateSearch(search: Record<string, unknown>): { m?: string } {
+  const m = search["m"];
+  return typeof m === "string" && m.trim() ? { m: m.trim() } : {};
+}
+
 export const Route = createFileRoute("/candidates/")({
+  validateSearch,
   head: () => ({
     meta: [
       { title: "2026 Election Candidates — CivicRewards" },
@@ -27,9 +33,10 @@ const CARD = "#161b22";
 const BORDER = "rgba(255,255,255,0.08)";
 
 function CandidateDirectoryPage() {
+  const { m: preselectedSlug } = Route.useSearch();
   const [municipalities, setMunicipalities] = useState<CandidateMunicipality[]>([]);
   const [muniSearch, setMuniSearch] = useState("");
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(preselectedSlug ?? null);
   const [wards, setWards] = useState<CandidateWardSummary[] | "loading">("loading");
   const [wardSearch, setWardSearch] = useState("");
 
