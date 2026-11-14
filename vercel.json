@@ -1,11 +1,11 @@
 {
   "rewrites": [
-    { "source": "/app", "destination": "https://civicrewardsapp.vercel.app/app" },
-    { "source": "/app/:path*", "destination": "https://civicrewardsapp.vercel.app/app/:path*" },
-    { "source": "/api/civic/resolve-ward", "destination": "https://civicrewardsapp.vercel.app/api/civic/resolve-ward" },
-    { "source": "/api/civic/submit-report", "destination": "https://civicrewardsapp.vercel.app/api/civic/submit-report" },
-    { "source": "/api/forensics/analyze", "destination": "https://civicrewardsapp.vercel.app/api/forensics/analyze" },
-    { "source": "/api/chat", "destination": "https://civicrewardsapp.vercel.app/api/chat" },
-    { "source": "/api/social/summarize", "destination": "https://civicrewardsapp.vercel.app/api/social/summarize" }
+    { "source": "/app", "destination": "https://civicrewardsapp-theta.vercel.app/app" },
+    { "source": "/app/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/app/:path*" },
+    { "source": "/api/civic/resolve-ward", "destination": "https://civicrewardsapp-theta.vercel.app/api/civic/resolve-ward" },
+    { "source": "/api/civic/submit-report", "destination": "https://civicrewardsapp-theta.vercel.app/api/civic/submit-report" },
+    { "source": "/api/forensics/analyze", "destination": "https://civicrewardsapp-theta.vercel.app/api/forensics/analyze" },
+    { "source": "/api/chat", "destination": "https://civicrewardsapp-theta.vercel.app/api/chat" },
+    { "source": "/api/social/summarize", "destination": "https://civicrewardsapp-theta.vercel.app/api/social/summarize" }
   ]
 }
