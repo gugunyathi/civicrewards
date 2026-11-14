@@ -51,8 +51,14 @@ async function civicFetch(path: string, actor: string, body: unknown) {
 async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
   const query = `${address}, Johannesburg, South Africa`;
   try {
+    // limit=3 (not 1) is deliberate, not cosmetic: confirmed empirically
+    // (signal-desk-v4, 14 Nov 2026) that Nominatim's own result ranking
+    // differs by limit value — the identical query can return the correct
+    // street as result #1 of 3, but a different, wrong, same-named street
+    // elsewhere in the city when limit=1. Always take rows[0] of a limit=3+
+    // request, never request limit=1 directly.
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=za&q=${encodeURIComponent(query)}`,
+      `https://nominatim.openstreetmap.org/search?format=json&limit=3&countrycodes=za&q=${encodeURIComponent(query)}`,
       {
         headers: { "User-Agent": "CivicRewards-Pilot/1.0 (civicrewards.co.za)" },
         signal: AbortSignal.timeout(8_000),
