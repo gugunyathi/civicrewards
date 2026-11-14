@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/app", "destination": "https://civicrewardsapp.vercel.app" },
+    { "source": "/app/:path*", "destination": "https://civicrewardsapp.vercel.app/:path*" }
+  ]
+}

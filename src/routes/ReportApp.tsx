@@ -719,13 +719,14 @@ async function detectWardFromLocation(): Promise<{
 export default function ReportAppPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   // The installable app is CivicRewardsApp (Buildvessel/civicrewardsapp,
-  // deployed separately under Signal Desk's own Vercel team) — it already
-  // has its own complete PWA manifest/icons/service worker. This site
-  // (civicrewards.co.za) isn't itself a PWA; the button below just opens
-  // CivicRewardsApp, where its own install prompt takes over. The URL isn't
-  // live yet (first deploy still pending), so this is env-driven rather
-  // than hardcoded.
-  const CIVIC_APP_URL = import.meta.env["VITE_CIVIC_APP_URL"] as string | undefined;
+  // deployed under Signal Desk's own Vercel team) — it already has its own
+  // complete PWA manifest/icons/service worker. This site (civicrewards.co.za)
+  // isn't itself a PWA; the button below just opens CivicRewardsApp at /app
+  // (see vercel.json's rewrite to the civicrewardsapp deployment — one
+  // domain, not a separate vercel.app URL), where its own install prompt
+  // takes over. Not live until that deploy exists; VITE_CIVIC_APP_URL can
+  // override/disable before then.
+  const CIVIC_APP_URL = (import.meta.env["VITE_CIVIC_APP_URL"] as string | undefined) ?? "/app";
   const [activeTab, setActiveTab] = useState<
     "report" | "resolved" | "rewards" | "specials" | "profile"
   >("report");

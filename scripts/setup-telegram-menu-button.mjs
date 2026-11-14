@@ -26,16 +26,10 @@ function loadEnvLocal() {
 
 const env = { ...loadEnvLocal(), ...process.env };
 const token = env.TELEGRAM_BOT_TOKEN;
-const appUrl = env.CIVIC_APP_URL;
+const appUrl = env.CIVIC_APP_URL || "https://civicrewards.co.za/app";
 
 if (!token) {
   console.error("TELEGRAM_BOT_TOKEN not found in .env.local or environment");
-  process.exit(1);
-}
-if (!appUrl) {
-  console.error(
-    "CIVIC_APP_URL not found in .env.local or environment — set it once CivicRewardsApp is deployed",
-  );
   process.exit(1);
 }
 

@@ -86,10 +86,13 @@ async function sendTelegramMessage(
 // account) — it has a real Telegram Mini-App SDK integration (initData/
 // start_param detection, see src/utils/telegram.ts there) and its own
 // complete PWA manifest/icons/service worker, unlike this repo's
-// /ReportApp page. CIVIC_APP_URL isn't set until that project's first
-// deploy — sendCivicReportEntry degrades to a plain-text message with no
-// button rather than sending a broken link.
-const CIVIC_APP_URL = process.env["CIVIC_APP_URL"];
+// /ReportApp page. Served at /app on this same domain (see vercel.json's
+// rewrite to the civicrewardsapp deployment) rather than a separate
+// vercel.app URL — one domain for residents and for the bot. Degrades to a
+// plain-text message with no button if that deploy doesn't exist yet
+// (CIVIC_APP_URL unset lets a non-production environment override/disable
+// the default before the first real deploy).
+const CIVIC_APP_URL = process.env["CIVIC_APP_URL"] ?? "https://civicrewards.co.za/app";
 
 async function sendCivicReportEntry(chatId: number): Promise<void> {
   if (!CIVIC_APP_URL) {
