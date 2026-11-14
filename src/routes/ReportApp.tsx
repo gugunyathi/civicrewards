@@ -718,22 +718,14 @@ async function detectWardFromLocation(): Promise<{
 
 export default function ReportAppPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  // PWA install prompt — Chrome/Android fire beforeinstallprompt instead of
-  // showing their own UI once an app is installable (manifest + registered
-  // service worker, see __root.tsx); capturing it lets this page show its
-  // own "Install App" button instead of relying on the browser's address-bar
-  // icon, which residents on an unfamiliar phone may never notice. Safari/iOS
-  // never fires this event (no native install-prompt API) — installButton
-  // just never appears there, matching standard PWA behaviour everywhere.
-  const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
-  useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setInstallPrompt(e);
-    };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
+  // The installable app is CivicRewardsApp (Buildvessel/civicrewardsapp,
+  // deployed separately under Signal Desk's own Vercel team) — it already
+  // has its own complete PWA manifest/icons/service worker. This site
+  // (civicrewards.co.za) isn't itself a PWA; the button below just opens
+  // CivicRewardsApp, where its own install prompt takes over. The URL isn't
+  // live yet (first deploy still pending), so this is env-driven rather
+  // than hardcoded.
+  const CIVIC_APP_URL = import.meta.env["VITE_CIVIC_APP_URL"] as string | undefined;
   const [activeTab, setActiveTab] = useState<
     "report" | "resolved" | "rewards" | "specials" | "profile"
   >("report");
@@ -1254,18 +1246,16 @@ export default function ReportAppPage() {
             </div>
           </div>
 
-          {installPrompt && (
-            <button
-              onClick={async () => {
-                // @ts-expect-error -- BeforeInstallPromptEvent isn't in lib.dom.d.ts
-                await installPrompt.prompt();
-                setInstallPrompt(null);
-              }}
+          {CIVIC_APP_URL && (
+            <a
+              href={CIVIC_APP_URL}
+              target="_blank"
+              rel="noreferrer"
               className="flex items-center gap-1.5 rounded-full border border-lime-500/50 bg-lime-500/10 px-3.5 py-1.5 text-xs font-semibold text-lime-400 hover:bg-lime-500/20 transition mr-2"
             >
               <Download className="size-3.5" />
               <span>Install App</span>
-            </button>
+            </a>
           )}
 
           {/* Light / Dark Mode Switcher matching screenshot */}

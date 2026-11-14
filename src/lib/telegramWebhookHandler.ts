@@ -80,22 +80,30 @@ async function sendTelegramMessage(
   }
 }
 
-// Ward 115 proof-of-concept only (DA has not approved wider rollout).
-// Points at this SAME site's existing /ReportApp page (already hosted under
-// the Signal Desk Vercel team at civicrewards.co.za, already wired to the
-// real civic backend via submitCivicReport.ts) — not a separate third-party
-// app or account. ReportApp.tsx verifies identity via its own existing
-// Telegram OTP flow (open Telegram, get a code, type it back on the page),
-// not the Mini-App initData bridge, so a plain `url` button is the correct
-// type here, not `web_app` — there is no Mini-App SDK integration on that
-// page to open into.
-const CIVIC_REPORT_URL = process.env["CIVIC_REPORT_URL"] ?? "https://civicrewards.co.za/ReportApp";
+// Ward 115 proof-of-concept only (DA has not approved wider rollout). Points
+// at CivicRewardsApp (Buildvessel/civicrewardsapp — Signal Desk's own copy,
+// deployed under the same Vercel team as this site, not a third-party
+// account) — it has a real Telegram Mini-App SDK integration (initData/
+// start_param detection, see src/utils/telegram.ts there) and its own
+// complete PWA manifest/icons/service worker, unlike this repo's
+// /ReportApp page. CIVIC_APP_URL isn't set until that project's first
+// deploy — sendCivicReportEntry degrades to a plain-text message with no
+// button rather than sending a broken link.
+const CIVIC_APP_URL = process.env["CIVIC_APP_URL"];
 
 async function sendCivicReportEntry(chatId: number): Promise<void> {
+  if (!CIVIC_APP_URL) {
+    console.error("CIVIC_APP_URL is not configured — sending without a button");
+    await sendTelegramMessage(
+      chatId,
+      "🌟 Welcome to CivicRewards. Report a municipal issue directly to your ward councillor — this pilot covers Ward 115 (Fourways area) only for now.",
+    );
+    return;
+  }
   await sendTelegramMessage(
     chatId,
     "🌟 <b>Welcome to CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
-    [[{ text: "📣 Report a problem", url: CIVIC_REPORT_URL }]],
+    [[{ text: "📣 Report a problem", web_app: { url: CIVIC_APP_URL } }]],
     "HTML",
   );
 }
