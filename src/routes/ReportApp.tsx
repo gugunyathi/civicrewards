@@ -9,6 +9,7 @@ import {
   Clock,
   Coins,
   Compass,
+  Download,
   FileText,
   Flame,
   Gift,
@@ -717,6 +718,22 @@ async function detectWardFromLocation(): Promise<{
 
 export default function ReportAppPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // PWA install prompt — Chrome/Android fire beforeinstallprompt instead of
+  // showing their own UI once an app is installable (manifest + registered
+  // service worker, see __root.tsx); capturing it lets this page show its
+  // own "Install App" button instead of relying on the browser's address-bar
+  // icon, which residents on an unfamiliar phone may never notice. Safari/iOS
+  // never fires this event (no native install-prompt API) — installButton
+  // just never appears there, matching standard PWA behaviour everywhere.
+  const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
   const [activeTab, setActiveTab] = useState<
     "report" | "resolved" | "rewards" | "specials" | "profile"
   >("report");
@@ -1236,6 +1253,20 @@ export default function ReportAppPage() {
               </h1>
             </div>
           </div>
+
+          {installPrompt && (
+            <button
+              onClick={async () => {
+                // @ts-expect-error -- BeforeInstallPromptEvent isn't in lib.dom.d.ts
+                await installPrompt.prompt();
+                setInstallPrompt(null);
+              }}
+              className="flex items-center gap-1.5 rounded-full border border-lime-500/50 bg-lime-500/10 px-3.5 py-1.5 text-xs font-semibold text-lime-400 hover:bg-lime-500/20 transition mr-2"
+            >
+              <Download className="size-3.5" />
+              <span>Install App</span>
+            </button>
+          )}
 
           {/* Light / Dark Mode Switcher matching screenshot */}
           <button
