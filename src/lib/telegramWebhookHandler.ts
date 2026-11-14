@@ -80,32 +80,22 @@ async function sendTelegramMessage(
   }
 }
 
-// Ward 115 proof-of-concept only (DA has not approved wider rollout) —
-// gugunyathi/CivicRewardsApp is the same Next.js app serving both the
-// installable PWA and this bot's Mini App. A `web_app` inline button works
-// directly off any HTTPS URL in a private chat (Telegram rejects it outside
-// private chats, which is the only place this is sent) — no BotFather
-// short_name registration required for the button itself. The plain `url`
-// button is a same-destination fallback that opens in a normal browser
-// instead of Telegram's embedded webview, for anyone whose client misbehaves
-// with web_app buttons.
+// Ward 115 proof-of-concept only (DA has not approved wider rollout).
+// Points at this SAME site's existing /ReportApp page (already hosted under
+// the Signal Desk Vercel team at civicrewards.co.za, already wired to the
+// real civic backend via submitCivicReport.ts) — not a separate third-party
+// app or account. ReportApp.tsx verifies identity via its own existing
+// Telegram OTP flow (open Telegram, get a code, type it back on the page),
+// not the Mini-App initData bridge, so a plain `url` button is the correct
+// type here, not `web_app` — there is no Mini-App SDK integration on that
+// page to open into.
+const CIVIC_REPORT_URL = process.env["CIVIC_REPORT_URL"] ?? "https://civicrewards.co.za/ReportApp";
+
 async function sendCivicReportEntry(chatId: number): Promise<void> {
-  const miniAppUrl = process.env["CIVIC_MINIAPP_URL"];
-  if (!miniAppUrl) {
-    console.error("CIVIC_MINIAPP_URL is not configured — cannot send report entry");
-    await sendTelegramMessage(
-      chatId,
-      "🌟 Welcome to CivicRewards. Report a municipal issue directly to your ward councillor — this pilot covers Ward 115 (Fourways area) only for now.",
-    );
-    return;
-  }
   await sendTelegramMessage(
     chatId,
     "🌟 <b>Welcome to CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
-    [
-      [{ text: "📣 Report a problem", web_app: { url: miniAppUrl } }],
-      [{ text: "🌐 Open in browser", url: miniAppUrl }],
-    ],
+    [[{ text: "📣 Report a problem", url: CIVIC_REPORT_URL }]],
     "HTML",
   );
 }
