@@ -340,34 +340,3 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
 
   return new Response("OK", { status: 200 });
 }
-
-// Temporary diagnostic, not a permanent route: confirms which bot token is
-// actually live and what Telegram's own webhook record says, with zero
-// secret values ever in the response. Added 2026-11-17 to debug a report
-// that the Mini App opens for one tester and not another; remove once
-// resolved.
-export async function handleTelegramDebug(): Promise<Response> {
-  const token = process.env["TELEGRAM_BOT_TOKEN"];
-  if (!token) {
-    return Response.json({ ok: false, error: "TELEGRAM_BOT_TOKEN not configured" });
-  }
-  const [meRes, webhookRes] = await Promise.all([
-    fetch(`https://api.telegram.org/bot${token}/getMe`),
-    fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`),
-  ]);
-  const me = await meRes.json();
-  const webhook = await webhookRes.json();
-  return Response.json({
-    ok: true,
-    bot: { id: me?.result?.id, username: me?.result?.username, first_name: me?.result?.first_name },
-    webhook: {
-      url: webhook?.result?.url,
-      has_custom_certificate: webhook?.result?.has_custom_certificate,
-      pending_update_count: webhook?.result?.pending_update_count,
-      last_error_date: webhook?.result?.last_error_date,
-      last_error_message: webhook?.result?.last_error_message,
-      max_connections: webhook?.result?.max_connections,
-    },
-    civicAppUrl: CIVIC_APP_URL,
-  });
-}

@@ -2,7 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { handleTelegramWebhook, handleTelegramDebug } from "./lib/telegramWebhookHandler";
+import { handleTelegramWebhook } from "./lib/telegramWebhookHandler";
 import { handleMojaMagicLinkRequest } from "./lib/mojaMagicLinkHandler";
 
 // Intercepted before TanStack Start's own router sees it: this version of
@@ -14,7 +14,6 @@ import { handleMojaMagicLinkRequest } from "./lib/mojaMagicLinkHandler";
 // request, so a raw external webhook is handled directly here instead.
 const TELEGRAM_WEBHOOK_PATH = "/api/telegram-webhook";
 const MOJA_MAGIC_LINK_PATH = "/api/moja-magic-link";
-const TELEGRAM_DEBUG_PATH = "/api/telegram-debug";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -65,9 +64,6 @@ export default {
     }
     if (url.pathname === MOJA_MAGIC_LINK_PATH) {
       return handleMojaMagicLinkRequest(request);
-    }
-    if (url.pathname === TELEGRAM_DEBUG_PATH) {
-      return handleTelegramDebug();
     }
 
     try {
