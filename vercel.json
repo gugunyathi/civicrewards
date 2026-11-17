@@ -2,9 +2,6 @@
   "rewrites": [
     { "source": "/app", "destination": "https://civicrewardsapp-theta.vercel.app/app" },
     { "source": "/app/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/app/:path*" },
-    { "source": "/api/telegram-webhook", "destination": "/api/telegram-webhook" },
-    { "source": "/api/telegram-debug", "destination": "/api/telegram-debug" },
-    { "source": "/api/moja-magic-link", "destination": "/api/moja-magic-link" },
-    { "source": "/api/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/api/:path*" }
+    { "source": "/api/((?!telegram-webhook|telegram-debug|moja-magic-link).*)", "destination": "https://civicrewardsapp-theta.vercel.app/api/$1" }
   ]
 }
