@@ -43,6 +43,11 @@ interface TelegramUpdate {
 const LINK_COMMAND = /^\s*\/link\s+([A-Za-z0-9]+)\s*$/i;
 const START_COMMAND = /^\s*\/start\s+(\S+)\s*$/i;
 const REPORT_ENTRY_TRIGGER = /^\s*(\/start|\/report|hi|hello|hey|howzit)\s*[!.?]*\s*$/i;
+// Group/supergroup commands always reach the webhook regardless of the
+// bot's privacy mode setting (unlike plain-text greetings, which privacy
+// mode can hide from us) — Telegram also appends "@botusername" to
+// commands typed in a group, so that suffix must be optional here.
+const GROUP_APP_TRIGGER = /^\s*\/(report|app)(@\w+)?\s*$/i;
 
 function generateOtpCode(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -107,6 +112,31 @@ async function sendCivicReportEntry(chatId: number): Promise<void> {
     chatId,
     "🌟 <b>Welcome to CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
     [[{ text: "📣 Report a problem", web_app: { url: CIVIC_APP_URL } }]],
+    "HTML",
+  );
+}
+
+// Group/supergroup counterpart to sendCivicReportEntry. Telegram's Bot API
+// does not allow an inline keyboard button of type web_app outside a
+// private chat (InlineKeyboardButton.web_app is documented as "available
+// only in private chats"), so group messages get a plain url button
+// instead — it opens the same civicrewards.co.za/app, just as a normal
+// link/installed-PWA launch rather than an embedded Telegram Mini App
+// WebView. This is why sendCivicReportEntry's web_app button was never
+// usable here; it's a platform rule, not something this file got wrong.
+async function sendCivicAppLinkToGroup(chatId: number): Promise<void> {
+  if (!CIVIC_APP_URL) {
+    console.error("CIVIC_APP_URL is not configured — sending without a button");
+    await sendTelegramMessage(
+      chatId,
+      "🌟 CivicRewards: report a municipal issue directly to your ward councillor. Pilot stage, Ward 115 (Fourways area) only.",
+    );
+    return;
+  }
+  await sendTelegramMessage(
+    chatId,
+    "🌟 <b>CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor. Tap below to open the app.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
+    [[{ text: "📣 Open CivicRewards", url: CIVIC_APP_URL }]],
     "HTML",
   );
 }
@@ -280,6 +310,8 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
       const code = linkMatch?.[1];
       if (code) {
         await handleLinkCommand(code, message.chat.id, message.chat.title ?? null);
+      } else if (message.text && GROUP_APP_TRIGGER.test(message.text)) {
+        await sendCivicAppLinkToGroup(message.chat.id);
       } else {
         await storeGroupMessage(message);
       }
