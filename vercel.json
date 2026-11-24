@@ -4,6 +4,9 @@
     { "source": "/app/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/app/:path*" },
     { "source": "/setup", "destination": "https://civicrewardsapp-theta.vercel.app/setup" },
     { "source": "/setup/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/setup/:path*" },
-    { "source": "/api/((?!telegram-webhook|telegram-debug|moja-magic-link).*)", "destination": "https://civicrewardsapp-theta.vercel.app/api/$1" }
+    { "source": "/api/((?!telegram-webhook|telegram-debug|moja-magic-link|ensure-escalate-pins).*)", "destination": "https://civicrewardsapp-theta.vercel.app/api/$1" }
+  ],
+  "crons": [
+    { "path": "/api/ensure-escalate-pins", "schedule": "0 5 * * *" }
   ]
 }
