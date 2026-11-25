@@ -1,25 +1,30 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Home, LayoutGrid, Moon, Rows3, Sun, Vote } from "lucide-react";
 import {
-  AlertTriangle,
-  ArrowLeft,
-  Check,
-  Copy,
-  Mail,
-  Phone,
-  ShieldCheck,
-  Vote,
-  X,
-} from "lucide-react";
-import { getCandidatesForWard, type CandidateListItem } from "@/lib/electionCandidateDirectory";
+  getCandidatesForWard,
+  type CandidateListItem,
+  type WardCandidatesPayload,
+} from "@/lib/electionCandidateDirectory";
 import {
   getShadowClaimsForCandidates,
-  submitShadowCouncillorClaim,
-  submitShadowCouncillorReport,
-  CLAIM_PRICE_ZAR,
   type ShadowCouncillorClaim,
 } from "@/lib/shadowCouncillorClaims";
-import { generatePaystackReference, openPaystackCheckout } from "@/lib/paystackClient";
+import {
+  useDirectoryTheme,
+  usePersistedPreference,
+} from "@/components/councillor/useDirectoryTheme";
+import {
+  CandidateLongCard,
+  CandidateLongCardModal,
+  CandidateShortCard,
+  ClaimModal,
+  ReportModal,
+  type CandidateCardSubject,
+} from "@/components/candidates/CandidateCards";
+
+type WardCardFormat = "short" | "long";
+const isValidWardCardFormat = (v: string): v is WardCardFormat => v === "short" || v === "long";
 
 export const Route = createFileRoute("/candidates/$municipalitySlug/$wardNumber")({
   head: () => ({
@@ -35,16 +40,20 @@ export const Route = createFileRoute("/candidates/$municipalitySlug/$wardNumber"
   component: WardCandidatesPage,
 });
 
-const ACCENT = "#C6FF3D";
-const CARD = "#161b22";
-const BORDER = "rgba(255,255,255,0.08)";
-
-type WardData = { areas: string | null; candidates: CandidateListItem[] } | null | "loading";
+type WardData = WardCandidatesPayload | null | "loading";
 
 function WardCandidatesPage() {
   const { municipalitySlug, wardNumber } = Route.useParams();
+  const { theme, setTheme, isDark } = useDirectoryTheme();
+  const [cardFormat, setCardFormat] = usePersistedPreference<WardCardFormat>(
+    "civicrewards_candidate_ward_format",
+    "short",
+    isValidWardCardFormat,
+  );
+
   const [data, setData] = useState<WardData>("loading");
   const [claims, setClaims] = useState<Record<number, ShadowCouncillorClaim>>({});
+  const [activeLongCard, setActiveLongCard] = useState<CandidateCardSubject | null>(null);
   const [claimingCandidate, setClaimingCandidate] = useState<CandidateListItem | null>(null);
   const [reportingCandidate, setReportingCandidate] = useState<CandidateListItem | null>(null);
 
@@ -60,7 +69,7 @@ function WardCandidatesPage() {
     [data],
   );
 
-  const refreshClaims = () => {
+  const refreshClaims = useCallback(() => {
     if (candidateIds.length === 0) return;
     getShadowClaimsForCandidates({ data: { candidateIds } })
       .then((rows) => {
@@ -69,40 +78,161 @@ function WardCandidatesPage() {
         setClaims(map);
       })
       .catch(() => setClaims({}));
-  };
+  }, [candidateIds]);
 
-  useEffect(refreshClaims, [candidateIds]);
+  useEffect(() => {
+    refreshClaims();
+  }, [refreshClaims]);
+
+  const subjects: CandidateCardSubject[] = useMemo(() => {
+    if (!data || data === "loading") return [];
+    return data.candidates.map((c) => ({
+      ...c,
+      wardNumber,
+      areas: data.areas,
+    }));
+  }, [data, wardNumber]);
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
-      <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
-        <div className="mx-auto flex max-w-3xl items-center gap-4">
-          <Link
-            to="/candidates"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm"
-          >
-            <ArrowLeft className="size-3.5" />
-            Directory
-          </Link>
-          <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards</p>
+    <div
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+        isDark
+          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-cream text-ink selection:bg-brand selection:text-white"
+      }`}
+    >
+      {/* Sticky Header */}
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+          isDark
+            ? "border-slate-800 bg-[#161b22]/90"
+            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+        }`}
+      >
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link
+              to="/candidates"
+              search={{ m: municipalitySlug }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
+                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+              }`}
+            >
+              <ArrowLeft className="size-3.5" />
+              Directory
+            </Link>
+
+            <Link to="/" className="flex items-center gap-2 min-w-0 group">
+              <div
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
+                  isDark
+                    ? "bg-emerald-500 text-slate-950"
+                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                }`}
+              >
+                C
+              </div>
+              <p
+                className={`font-display text-sm sm:text-base font-extrabold truncate ${
+                  isDark ? "text-white" : "text-brand-deep"
+                }`}
+              >
+                CivicRewards
+              </p>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Light / Dark Mode Selector (Light Default) */}
+            <div
+              role="group"
+              aria-label="Color theme"
+              className={`inline-flex items-center rounded-xl p-0.5 border ${
+                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setTheme("light")}
+                aria-pressed={theme === "light"}
+                title="Light mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Sun className="size-3.5 text-accent-warm" />
+                <span className="hidden sm:inline">Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme("dark")}
+                aria-pressed={theme === "dark"}
+                title="Dark mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                }`}
+              >
+                <Moon className="size-3.5" />
+                <span className="hidden sm:inline">Dark</span>
+              </button>
+            </div>
+
+            <Link
+              to="/"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
+                isDark
+                  ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
+                  : "bg-white text-ink/80 hover:text-brand-deep border-ink/15 hover:border-brand/30"
+              }`}
+            >
+              <Home className="size-3.5" />
+              <span className="hidden sm:inline">Website Home</span>
+              <span className="sm:hidden">Home</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
-        {data === "loading" && <p className="text-sm text-slate-400">Loading candidates…</p>}
+      <main className="mx-auto max-w-4xl px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+        {data === "loading" && (
+          <div
+            className={`rounded-2xl border border-dashed p-10 text-center ${
+              isDark ? "border-slate-700" : "border-ink/15"
+            }`}
+          >
+            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}>
+              Loading Ward {wardNumber} candidates…
+            </p>
+          </div>
+        )}
 
         {data === null && (
           <div
-            className="rounded-2xl p-8 text-center"
-            style={{ background: CARD, border: `1px solid ${BORDER}` }}
+            className={`rounded-2xl border p-8 text-center ${
+              isDark
+                ? "border-slate-800 bg-[#161b22]"
+                : "border-ink/10 bg-white shadow-[0_10px_25px_rgba(42,50,56,0.08)]"
+            }`}
           >
-            <p className="text-sm font-semibold text-slate-200">We don't have this ward yet</p>
-            <p className="text-xs text-slate-500 mt-1.5">
+            <p
+              className={`font-display text-base font-bold ${
+                isDark ? "text-slate-200" : "text-ink"
+              }`}
+            >
+              We don't have this ward yet
+            </p>
+            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
               Ward {wardNumber} isn't in our 2026 candidate list for that municipality.
             </p>
             <Link
               to="/candidates"
-              className="inline-block mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+              className={`inline-block mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
+                isDark
+                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"
+              }`}
             >
               Back to Directory
             </Link>
@@ -111,469 +241,159 @@ function WardCandidatesPage() {
 
         {data && data !== "loading" && (
           <>
-            <div
-              className="rounded-2xl p-6"
-              style={{ background: CARD, border: `1px solid ${BORDER}` }}
+            {/* Ward Header Banner */}
+            <section
+              className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 border transition-colors ${
+                isDark
+                  ? "border-slate-800 bg-[#161b22]"
+                  : "border-white/80 bg-white shadow-[0_16px_36px_-24px_rgba(42,50,56,0.3)]"
+              }`}
             >
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <Vote className="size-3.5" style={{ color: ACCENT }} />
-                2026 Local Government Elections
-              </div>
-              <h1 className="font-extrabold text-xl sm:text-2xl text-white mt-1">
-                Ward {wardNumber} — {data.areas ?? "Candidates"}
-              </h1>
-              <p className="text-xs text-slate-500 mt-2">
-                {data.candidates.length} candidate{data.candidates.length === 1 ? "" : "s"}{" "}
-                standing, from the IEC's certified 16 September 2026 list. Listed alphabetically by
-                party.
-              </p>
-            </div>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                        isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+                      }`}
+                    >
+                      <Vote className="size-3" />
+                      2026 Local Government Elections
+                    </span>
+                    {data.municipalityName && (
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          isDark ? "bg-slate-800 text-slate-300" : "bg-cream text-ink/80"
+                        }`}
+                      >
+                        {data.municipalityName}
+                      </span>
+                    )}
+                  </div>
+                  <h1
+                    className={`mt-2 font-display text-xl sm:text-2xl font-extrabold tracking-tight ${
+                      isDark ? "text-white" : "text-ink"
+                    }`}
+                  >
+                    Ward {wardNumber} — {data.areas ?? "Candidates"}
+                  </h1>
+                  <p
+                    className={`text-xs sm:text-sm mt-1 ${isDark ? "text-slate-400" : "text-ink/70"}`}
+                  >
+                    {data.candidates.length} certified candidate
+                    {data.candidates.length === 1 ? "" : "s"} standing (IEC 16 Sep 2026 list).
+                    Switch between compact short cards and full candidate cards below.
+                  </p>
+                </div>
 
-            <div className="mt-5 flex flex-col gap-2.5">
-              {data.candidates.map((c) => (
-                <CandidateRow
-                  key={c.id}
-                  candidate={c}
-                  claim={claims[c.id] ?? null}
-                  onClaim={() => setClaimingCandidate(c)}
-                  onReport={() => setReportingCandidate(c)}
-                />
-              ))}
-            </div>
+                {/* Short Card vs Long Card Selector */}
+                <div
+                  role="group"
+                  aria-label="Card display mode"
+                  className={`inline-flex items-center gap-1 rounded-xl p-1 border self-start sm:self-center shrink-0 ${
+                    isDark ? "border-slate-800 bg-[#0d1117]" : "border-ink/10 bg-cream"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCardFormat("short")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                      cardFormat === "short"
+                        ? isDark
+                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                          : "bg-brand text-white shadow-xs"
+                        : isDark
+                          ? "text-slate-400 hover:text-white"
+                          : "text-ink/70 hover:text-ink"
+                    }`}
+                  >
+                    <LayoutGrid className="size-3.5" />
+                    Short Cards
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCardFormat("long")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                      cardFormat === "long"
+                        ? isDark
+                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                          : "bg-brand text-white shadow-xs"
+                        : isDark
+                          ? "text-slate-400 hover:text-white"
+                          : "text-ink/70 hover:text-ink"
+                    }`}
+                  >
+                    <Rows3 className="size-3.5" />
+                    Long Cards
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Candidate Cards Display */}
+            {cardFormat === "short" ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                {subjects.map((c) => (
+                  <CandidateShortCard
+                    key={c.id}
+                    candidate={c}
+                    municipalityName={data.municipalityName}
+                    claim={claims[c.id] ?? null}
+                    isDark={isDark}
+                    onOpenLongCard={() => setActiveLongCard(c)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mx-auto max-w-[680px] space-y-5">
+                {subjects.map((c) => (
+                  <CandidateLongCard
+                    key={c.id}
+                    candidate={c}
+                    municipalitySlug={municipalitySlug}
+                    municipalityName={data.municipalityName}
+                    claim={claims[c.id] ?? null}
+                    isDark={isDark}
+                    showWardBallotButton={false}
+                    onClaim={() => setClaimingCandidate(c)}
+                    onReport={() => setReportingCandidate(c)}
+                  />
+                ))}
+              </div>
+            )}
           </>
         )}
       </main>
 
+      {activeLongCard && data && data !== "loading" && (
+        <CandidateLongCardModal
+          candidate={activeLongCard}
+          municipalitySlug={municipalitySlug}
+          municipalityName={data.municipalityName}
+          claim={claims[activeLongCard.id] ?? null}
+          isDark={isDark}
+          onClose={() => setActiveLongCard(null)}
+          onClaim={() => setClaimingCandidate(activeLongCard)}
+          onReport={() => setReportingCandidate(activeLongCard)}
+        />
+      )}
+
       {claimingCandidate && (
         <ClaimModal
           candidate={claimingCandidate}
+          isDark={isDark}
           onClose={() => setClaimingCandidate(null)}
           onClaimed={refreshClaims}
         />
       )}
 
       {reportingCandidate && (
-        <ReportModal candidate={reportingCandidate} onClose={() => setReportingCandidate(null)} />
+        <ReportModal
+          candidate={reportingCandidate}
+          isDark={isDark}
+          onClose={() => setReportingCandidate(null)}
+        />
       )}
-    </div>
-  );
-}
-
-function CandidateRow({
-  candidate,
-  claim,
-  onClaim,
-  onReport,
-}: {
-  candidate: CandidateListItem;
-  claim: ShadowCouncillorClaim | null;
-  onClaim: () => void;
-  onReport: () => void;
-}) {
-  return (
-    <div className="rounded-2xl p-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-        <div className="min-w-0 flex items-center gap-3">
-          {claim?.photoUrl ? (
-            <img
-              src={claim.photoUrl}
-              alt={candidate.name}
-              className="size-10 rounded-xl object-cover shrink-0"
-              style={{ border: `1px solid ${BORDER}` }}
-            />
-          ) : null}
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-white truncate">{candidate.name}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{candidate.party}</p>
-          </div>
-        </div>
-        {candidate.age != null && (
-          <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
-            {candidate.age} years old
-          </span>
-        )}
-      </div>
-
-      <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${BORDER}` }}>
-        {claim ? (
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div
-                className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
-                style={{ color: ACCENT }}
-              >
-                <ShieldCheck className="size-3.5" />
-                Shadow Councillor — claimed
-              </div>
-              <button
-                onClick={onReport}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-rose-400 transition"
-              >
-                <AlertTriangle className="size-3" /> Not them?
-              </button>
-            </div>
-            {claim.bio && <p className="text-xs text-slate-300 mt-1.5">{claim.bio}</p>}
-            <div className="flex flex-wrap gap-2 mt-2">
-              {claim.email && (
-                <a
-                  href={`mailto:${claim.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                >
-                  <Mail className="size-3.5" /> Email
-                </a>
-              )}
-              {claim.whatsappNumber && (
-                <a
-                  href={`https://wa.me/${claim.whatsappNumber.replace(/[^\d]/g, "")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                >
-                  <Phone className="size-3.5" /> WhatsApp
-                </a>
-              )}
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={onClaim}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-center whitespace-normal transition"
-            style={{ background: ACCENT, color: "#0a0a0a" }}
-          >
-            Claim your Shadow Councillor profile — R{CLAIM_PRICE_ZAR}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ClaimModal({
-  candidate,
-  onClose,
-  onClaimed,
-}: {
-  candidate: CandidateListItem;
-  onClose: () => void;
-  onClaimed: () => void;
-}) {
-  const [email, setEmail] = useState("");
-  const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [bio, setBio] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
-  const [attestationConfirmed, setAttestationConfirmed] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [editToken, setEditToken] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  const editUrl = editToken ? `${window.location.origin}/candidates/claim/${editToken}` : "";
-
-  const handlePay = () => {
-    if (!email.trim()) {
-      setError("Email is required for your payment receipt.");
-      return;
-    }
-    if (!attestationConfirmed) {
-      setError("You must confirm the statement above to claim this profile.");
-      return;
-    }
-    setError(null);
-    setSubmitting(true);
-
-    openPaystackCheckout({
-      email: email.trim(),
-      amountZar: CLAIM_PRICE_ZAR,
-      reference: generatePaystackReference(),
-      metadata: {
-        candidateId: candidate.id,
-        candidateName: candidate.name,
-        purpose: "shadow_councillor_claim",
-      },
-      onSuccess: (reference) => {
-        submitShadowCouncillorClaim({
-          data: {
-            candidateId: candidate.id,
-            paymentReference: reference,
-            email: email.trim(),
-            whatsappNumber: whatsappNumber.trim(),
-            bio: bio.trim(),
-            photoUrl: photoUrl.trim(),
-            attestationConfirmed: true,
-          },
-        })
-          .then((result) => {
-            setEditToken(result.editToken);
-            onClaimed();
-          })
-          .catch((err: unknown) => {
-            setError(
-              err instanceof Error ? err.message : "Could not finish claiming this profile.",
-            );
-          })
-          .finally(() => setSubmitting(false));
-      },
-      onCancel: () => setSubmitting(false),
-    }).catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : "Could not open the payment window.");
-      setSubmitting(false);
-    });
-  };
-
-  if (editToken) {
-    return (
-      <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
-        <div
-          className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 text-center"
-          style={{ background: CARD, border: `1px solid ${BORDER}` }}
-        >
-          <ShieldCheck className="size-8 mx-auto mb-3" style={{ color: ACCENT }} />
-          <h2 className="font-extrabold text-lg text-white">You're claimed!</h2>
-          <p className="text-xs text-slate-400 mt-1.5">
-            Your Shadow Councillor profile is live on this ward's page.
-          </p>
-          <p className="text-xs text-slate-500 mt-4">
-            Save this link — it's the only way to edit your profile later. We can't recover it if
-            you lose it.
-          </p>
-          <div
-            className="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5"
-            style={{ background: "#0d1117", border: `1px solid ${BORDER}` }}
-          >
-            <code className="flex-1 text-left text-[11px] text-slate-300 truncate">{editUrl}</code>
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(editUrl);
-                setCopied(true);
-              }}
-              className="shrink-0 text-slate-400 hover:text-white transition"
-            >
-              {copied ? (
-                <Check className="size-4" style={{ color: ACCENT }} />
-              ) : (
-                <Copy className="size-4" />
-              )}
-            </button>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition"
-            style={{ background: ACCENT, color: "#0a0a0a" }}
-          >
-            Done
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
-      <div
-        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6"
-        style={{ background: CARD, border: `1px solid ${BORDER}` }}
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-500 hover:text-white transition"
-        >
-          <X className="size-5" />
-        </button>
-
-        <h2 className="font-extrabold text-lg text-white">Claim your Shadow Councillor profile</h2>
-        <p className="text-xs text-slate-400 mt-1">
-          {candidate.name} · {candidate.party}
-        </p>
-        <p className="text-xs text-slate-500 mt-3">
-          R{CLAIM_PRICE_ZAR} once-off. Your profile goes live on your ward's candidate page right
-          after payment. Only one person can claim a profile — first paid claim wins.
-        </p>
-
-        <div className="mt-4 flex flex-col gap-3">
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-              Email (for your receipt)
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-              WhatsApp number (optional, shown publicly)
-            </label>
-            <input
-              type="tel"
-              value={whatsappNumber}
-              onChange={(e) => setWhatsappNumber(e.target.value)}
-              placeholder="082 123 4567"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-              Short pitch to voters (optional)
-            </label>
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="What will you do for this ward?"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-              Photo URL (optional)
-            </label>
-            <input
-              type="url"
-              value={photoUrl}
-              onChange={(e) => setPhotoUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-            />
-          </div>
-
-          <label className="flex items-start gap-2.5 mt-1 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={attestationConfirmed}
-              onChange={(e) => setAttestationConfirmed(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-emerald-400"
-            />
-            <span className="text-[11px] text-slate-400 leading-snug">
-              I confirm I am {candidate.name}, or their authorized agent, standing in this ward's
-              2026 election. I understand a false claim is fraud, will be removed on report, and
-              won't be refunded.
-            </span>
-          </label>
-        </div>
-
-        {error && <p className="text-xs font-semibold text-rose-400 mt-3">{error}</p>}
-
-        <button
-          onClick={handlePay}
-          disabled={submitting || !attestationConfirmed}
-          className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition disabled:opacity-40"
-          style={{ background: ACCENT, color: "#0a0a0a" }}
-        >
-          {submitting ? "Processing…" : `Pay R${CLAIM_PRICE_ZAR} with card`}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function ReportModal({
-  candidate,
-  onClose,
-}: {
-  candidate: CandidateListItem;
-  onClose: () => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [reporterEmail, setReporterEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = () => {
-    if (!reason.trim()) {
-      setError("Please describe why this profile looks wrong.");
-      return;
-    }
-    setError(null);
-    setSubmitting(true);
-    submitShadowCouncillorReport({
-      data: {
-        candidateId: candidate.id,
-        reason: reason.trim(),
-        reporterEmail: reporterEmail.trim(),
-      },
-    })
-      .then(() => setSent(true))
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Could not send this report.");
-      })
-      .finally(() => setSubmitting(false));
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
-      <div
-        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6"
-        style={{ background: CARD, border: `1px solid ${BORDER}` }}
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-500 hover:text-white transition"
-        >
-          <X className="size-5" />
-        </button>
-
-        {sent ? (
-          <>
-            <Check className="size-8 mx-auto mb-3" style={{ color: ACCENT }} />
-            <h2 className="font-extrabold text-lg text-white text-center">Report sent</h2>
-            <p className="text-xs text-slate-400 mt-1.5 text-center">
-              Thanks — this will be reviewed.
-            </p>
-            <button
-              onClick={onClose}
-              className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold transition"
-              style={{ background: ACCENT, color: "#0a0a0a" }}
-            >
-              Close
-            </button>
-          </>
-        ) : (
-          <>
-            <h2 className="font-extrabold text-lg text-white">Report this profile</h2>
-            <p className="text-xs text-slate-400 mt-1">
-              {candidate.name} · {candidate.party}
-            </p>
-            <div className="mt-4 flex flex-col gap-3">
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-                  What's wrong with this profile?
-                </label>
-                <textarea
-                  rows={3}
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="e.g. I am the real candidate and didn't claim this"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-                  Your email (optional, so we can follow up)
-                </label>
-                <input
-                  type="email"
-                  value={reporterEmail}
-                  onChange={(e) => setReporterEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-                />
-              </div>
-            </div>
-            {error && <p className="text-xs font-semibold text-rose-400 mt-3">{error}</p>}
-            <button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="w-full mt-5 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition disabled:opacity-60 bg-rose-600 hover:bg-rose-500"
-            >
-              {submitting ? "Sending…" : "Send report"}
-            </button>
-          </>
-        )}
-      </div>
     </div>
   );
 }

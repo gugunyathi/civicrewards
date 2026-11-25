@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getSupabaseAdmin } from "./supabaseAdmin";
+import { getSupabaseAdmin, getSupabasePublicReader } from "./supabaseAdmin";
 
 // "Shadow Councillor" — any 2026 election candidate (election_2026_candidates)
 // can claim their own public profile for a once-off R20 payment via
@@ -76,15 +76,34 @@ export const getShadowClaimsForCandidates = createServerFn({ method: "POST" })
   .validator(validateClaimLookup)
   .handler(async ({ data }): Promise<ShadowCouncillorClaim[]> => {
     if (data.candidateIds.length === 0) return [];
-    const admin = getSupabaseAdmin();
-    const { data: rows, error } = await admin
-      .from("shadow_councillor_claims")
-      .select(
-        "candidate_id, full_name, phone_number, email, whatsapp_number, photo_url, bio, paid_at",
-      )
-      .in("candidate_id", data.candidateIds);
-    if (error) throw new Error(error.message);
-    return (rows ?? []).map(toClaim);
+    const client = getSupabasePublicReader();
+    const chunks: number[][] = [];
+    const CHUNK_SIZE = 200;
+    for (let i = 0; i < data.candidateIds.length; i += CHUNK_SIZE) {
+      chunks.push(data.candidateIds.slice(i, i + CHUNK_SIZE));
+    }
+    const results: ShadowCouncillorClaim[] = [];
+    const BATCH = 10;
+    for (let i = 0; i < chunks.length; i += BATCH) {
+      const batch = chunks.slice(i, i + BATCH);
+      const responses = await Promise.all(
+        batch.map((chunk) =>
+          client
+            .from("shadow_councillor_claims")
+            .select(
+              "candidate_id, full_name, phone_number, email, whatsapp_number, photo_url, bio, paid_at",
+            )
+            .in("candidate_id", chunk),
+        ),
+      );
+      for (const { data: rows, error } of responses) {
+        if (error) throw new Error(error.message);
+        for (const row of rows ?? []) {
+          results.push(toClaim(row));
+        }
+      }
+    }
+    return results;
   });
 
 function validateSubmitClaim(data: unknown): {
@@ -291,8 +310,8 @@ function validateReport(data: unknown): {
 export const submitShadowCouncillorReport = createServerFn({ method: "POST" })
   .validator(validateReport)
   .handler(async ({ data }): Promise<{ success: true }> => {
-    const admin = getSupabaseAdmin();
-    const { error } = await admin.from("shadow_councillor_claim_reports").insert({
+    const client = getSupabasePublicReader();
+    const { error } = await client.from("shadow_councillor_claim_reports").insert({
       candidate_id: data.candidateId,
       reason: data.reason,
       reporter_email: data.reporterEmail || null,
