@@ -37,6 +37,7 @@ import {
   Zap,
 } from "lucide-react";
 import { submitWardReport, type WardReportCategory } from "@/lib/submitWardReport";
+import { saveLocalWardReport } from "@/lib/publicWardActivity";
 import { createOtpSession, getOtpSessionStatus, verifyOtpCode } from "@/lib/reportOtp";
 import { TOP_MUNICIPALITIES, WARDS_BY_MUNICIPALITY } from "@/lib/wardDirectory";
 import {
@@ -991,6 +992,14 @@ export default function ReportAppPage() {
         },
       });
       setSubmittedReport(result);
+      saveLocalWardReport({
+        municipalityId: "coj",
+        wardNumber: "115",
+        referenceNumber: result.reference,
+        category: dept.category,
+        suburb: reporterSuburb.trim(),
+        description: description.trim(),
+      });
       // reset form
       setDepartment("");
       setReporterName("");

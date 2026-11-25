@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OfflineIndicator } from "../components/PWAInstallUI";
+import { FloatingReportButton } from "../components/councillor/FloatingReportButton";
 
 function NotFoundComponent() {
   return (
@@ -144,6 +145,14 @@ function RootShell({ children }: { children: ReactNode }) {
               'try{if(location.pathname==="/"){if("scrollRestoration"in history){history.scrollRestoration="manual";}if(location.hash){history.replaceState(null,"",location.pathname+location.search);}window.scrollTo(0,0);}}catch(e){}',
           }}
         />
+        {import.meta.env.DEV && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                'try{if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if("caches"in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k==="pages-cache"||k.indexOf("workbox")!==-1){caches.delete(k);}});}).catch(function(){});}}catch(e){}',
+            }}
+          />
+        )}
       </head>
       <body>
         {children}
@@ -158,21 +167,44 @@ function RootComponent() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    import("virtual:pwa-register")
-      .then(({ registerSW }) => {
-        registerSW({ immediate: true });
-      })
-      .catch(() => {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("/sw.js").catch(() => {});
-        }
-      });
+    if (import.meta.env.PROD) {
+      import("virtual:pwa-register")
+        .then(({ registerSW }) => {
+          registerSW({ immediate: true });
+        })
+        .catch(() => {
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js").catch(() => {});
+          }
+        });
+      return;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+        .catch(() => {});
+    }
+    if ("caches" in window) {
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k === "pages-cache" || k.includes("workbox"))
+              .map((k) => caches.delete(k)),
+          ),
+        )
+        .catch(() => {});
+    }
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <FloatingReportButton />
       <OfflineIndicator />
     </QueryClientProvider>
   );

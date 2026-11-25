@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Smartphone } from "lucide-react";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -65,6 +65,13 @@ function TermsPage() {
             Back to Home
           </Link>
           <p className="font-display text-sm font-extrabold text-ink">CivicRewards</p>
+          <Link
+            to="/ReportApp"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep transition shrink-0"
+          >
+            <Smartphone className="size-3.5 shrink-0" />
+            <span>Reporting App</span>
+          </Link>
         </div>
       </header>
 

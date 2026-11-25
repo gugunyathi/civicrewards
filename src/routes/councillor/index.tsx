@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ChevronDown,
+  Home,
   LayoutGrid,
   MapPin,
   Moon,
@@ -149,16 +150,22 @@ function CouncillorDirectoryPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
-              to="/"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              to="/councillor"
+              onClick={() => {
+                setSearch("");
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              aria-label="Councillor Landing Page"
+              title="Councillor Landing Page"
+              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 ${
                 isDark
                   ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
                   : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
               }`}
             >
-              <ArrowLeft className="size-3.5" />
-              <span className="hidden sm:inline">Website Home</span>
-              <span className="sm:hidden">Home</span>
+              <ArrowLeft className="size-4" />
             </Link>
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
@@ -171,7 +178,7 @@ function CouncillorDirectoryPage() {
               >
                 C
               </div>
-              <div className="leading-tight min-w-0">
+              <div className="hidden sm:block leading-tight min-w-0">
                 <div className="flex items-center gap-1.5">
                   <p
                     className={`font-display text-sm sm:text-base font-extrabold truncate ${
@@ -228,27 +235,25 @@ function CouncillorDirectoryPage() {
             </div>
 
             <Link
-              to="/ReportApp"
-              className={`hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border transition ${
+              to="/"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
                 isDark
-                  ? "text-slate-300 hover:text-emerald-400 bg-slate-800/80 border-slate-700"
-                  : "text-ink/80 hover:text-brand-deep bg-white border-ink/15 hover:border-brand/30"
+                  ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
+                  : "bg-white text-ink/80 hover:text-brand-deep border-ink/15 hover:border-brand/30"
               }`}
             >
-              <Smartphone className="size-3.5" />
-              Reporting App
+              <Home className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline">Website Home</span>
+              <span className="sm:hidden">Home</span>
             </Link>
 
             <Link
-              to="/councillor/dashboard"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-display text-xs sm:text-sm font-bold transition ${
-                isDark
-                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
-              }`}
+              to="/ReportApp"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
             >
-              <span className="hidden sm:inline">Councillor Sign In</span>
-              <span className="sm:hidden">Sign In</span>
+              <Smartphone className="size-3.5 shrink-0" />
+              <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
+              <span className="md:hidden">Report</span>
             </Link>
           </div>
         </div>

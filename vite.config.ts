@@ -158,9 +158,65 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
-        type: "module",
+        enabled: false,
       },
     }),
+    {
+      name: "civicrewards-dev-sw-cleanup",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const urlPath = (req.url ?? "").split("?", 1)[0];
+          if (urlPath !== "/dev-sw.js" && urlPath !== "/sw.js") {
+            return next();
+          }
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+          res.setHeader("Cache-Control", "no-store, max-age=0");
+          res.end(
+            [
+              'self.addEventListener("install", () => self.skipWaiting());',
+              'self.addEventListener("activate", async () => {',
+              "  try {",
+              "    const keys = await caches.keys();",
+              "    await Promise.all(keys.map((k) => caches.delete(k)));",
+              "    await self.registration.unregister();",
+              "  } catch {}",
+              "});",
+            ].join("\n"),
+          );
+        });
+      },
+    },
   ],
+  vite: {
+    server: {
+      watch: {
+        ignored: [
+          "**/.output/**",
+          "**/dist/**",
+          "**/dev-dist/**",
+          "**/.wrangler/**",
+          "**/.tanstack/**",
+        ],
+      },
+    },
+    optimizeDeps: {
+      include: [
+        "@tanstack/react-router",
+        "@tanstack/react-query",
+        "@supabase/supabase-js",
+        "lucide-react",
+        "qrcode",
+        "recharts",
+        "react-map-gl/mapbox",
+        "sonner",
+        "zod",
+        "clsx",
+        "tailwind-merge",
+        "class-variance-authority",
+        "date-fns",
+      ],
+    },
+  },
 });

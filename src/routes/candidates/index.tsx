@@ -380,14 +380,15 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/ReportApp"
-              className={`hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border transition ${
+              className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border transition ${
                 isDark
-                  ? "text-slate-300 hover:text-emerald-400 bg-slate-800/80 border-slate-700"
-                  : "text-ink/80 hover:text-brand-deep bg-white border-ink/15 hover:border-brand/30"
+                  ? "text-emerald-300 hover:text-emerald-200 bg-slate-800/90 border-slate-700"
+                  : "text-brand-deep hover:bg-brand hover:text-white bg-mint/70 border-brand/25"
               }`}
             >
-              <Smartphone className="size-3.5" />
-              Reporting App
+              <Smartphone className="size-3.5 shrink-0" />
+              <span className="hidden min-[440px]:inline whitespace-nowrap">Reporting App</span>
+              <span className="min-[440px]:hidden">Report</span>
             </Link>
 
             <Link

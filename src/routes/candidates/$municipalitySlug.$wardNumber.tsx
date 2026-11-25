@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Home, LayoutGrid, Moon, Rows3, Sun, Vote } from "lucide-react";
+import { ArrowLeft, Home, LayoutGrid, Moon, Rows3, Smartphone, Sun, Vote } from "lucide-react";
 import {
   getCandidatesForWard,
   type CandidateListItem,
@@ -114,14 +114,15 @@ function WardCandidatesPage() {
             <Link
               to="/candidates"
               search={{ m: municipalitySlug }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              aria-label="Back to Directory"
+              title="Back to Directory"
+              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 ${
                 isDark
                   ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
                   : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
               }`}
             >
-              <ArrowLeft className="size-3.5" />
-              Directory
+              <ArrowLeft className="size-4" />
             </Link>
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
@@ -135,7 +136,7 @@ function WardCandidatesPage() {
                 C
               </div>
               <p
-                className={`font-display text-sm sm:text-base font-extrabold truncate ${
+                className={`hidden sm:block font-display text-sm sm:text-base font-extrabold truncate ${
                   isDark ? "text-white" : "text-brand-deep"
                 }`}
               >
@@ -144,7 +145,7 @@ function WardCandidatesPage() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Light / Dark Mode Selector (Light Default) */}
             <div
               role="group"
@@ -190,6 +191,15 @@ function WardCandidatesPage() {
               <Home className="size-3.5" />
               <span className="hidden sm:inline">Website Home</span>
               <span className="sm:hidden">Home</span>
+            </Link>
+
+            <Link
+              to="/ReportApp"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
+            >
+              <Smartphone className="size-3.5 shrink-0" />
+              <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
+              <span className="md:hidden">Report</span>
             </Link>
           </div>
         </div>

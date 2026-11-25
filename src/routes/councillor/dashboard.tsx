@@ -1,6 +1,14 @@
 import { useEffect, useState, Suspense, lazy } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Clock, LogOut, ShieldCheck, Smartphone } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Home,
+  LogOut,
+  ShieldCheck,
+  Smartphone,
+} from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import {
   syncCouncillorProfile,
@@ -108,12 +116,12 @@ export default function CouncillorPage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm shrink-0"
+              to="/councillor"
+              aria-label="Back to Councillor Directory"
+              title="Back to Councillor Directory"
+              className="grid size-8 sm:size-9 place-items-center rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm shrink-0"
             >
-              <ArrowLeft className="size-3.5" />
-              <span className="hidden sm:inline">Back to Website Home</span>
-              <span className="sm:hidden">Home</span>
+              <ArrowLeft className="size-4" />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -127,21 +135,30 @@ export default function CouncillorPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800/80 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+            >
+              <Home className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline">Website Home</span>
+              <span className="sm:hidden">Home</span>
+            </Link>
             <Link
               to="/ReportApp"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-emerald-400 font-semibold px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
             >
-              <Smartphone className="size-3.5" />
-              Resident App
+              <Smartphone className="size-3.5 shrink-0" />
+              <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
+              <span className="md:hidden">Report</span>
             </Link>
             {view.kind === "dashboard" || view.kind === "pending" ? (
               <button
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
               >
                 <LogOut className="size-3.5" />
-                Sign Out
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             ) : null}
           </div>

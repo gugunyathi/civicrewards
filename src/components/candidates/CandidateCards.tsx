@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
+  BarChart3,
   Check,
   Copy,
   ExternalLink,
+  FileCheck2,
   Mail,
+  Map as MapIcon,
   Phone,
   Share2,
   ShieldCheck,
@@ -27,6 +30,21 @@ import {
   getMunicipalityBadge,
   getPartyTheme,
 } from "@/components/councillor/partyTheme";
+import {
+  buildSampleWardActivity,
+  getLocalWardReports,
+  getPublicWardActivity,
+  mergeLocalReportsIntoActivity,
+  type PublicWardActivityPayload,
+} from "@/lib/publicWardActivity";
+import { WardTabPanel } from "@/components/councillor/WardTabPanel";
+import { ProofOfAddressTabPanel } from "@/components/councillor/ProofOfAddressTabPanel";
+
+const ChartsTabPanel = lazy(() =>
+  import("@/components/councillor/ChartsTabPanel").then((m) => ({ default: m.ChartsTabPanel })),
+);
+
+type ModalCardTab = "councillor" | "ward" | "charts" | "poa";
 
 export interface CandidateCardSubject extends CandidateListItem {
   wardNumber: string;
@@ -799,6 +817,36 @@ export function CandidateLongCardModal({
   onClaim: () => void;
   onReport: () => void;
 }) {
+  const [activeTab, setActiveTab] = useState<ModalCardTab>("councillor");
+  const [activity, setActivity] = useState<PublicWardActivityPayload | null>(null);
+  const [showSamplePreview, setShowSamplePreview] = useState(false);
+
+  useEffect(() => {
+    setActiveTab("councillor");
+    setShowSamplePreview(false);
+    setActivity(null);
+    getPublicWardActivity({
+      data: {
+        municipalityId: municipalitySlug,
+        municipalitySlug,
+        wardNumber: candidate.wardNumber,
+        ...(candidate.areas ? { regionName: candidate.areas } : {}),
+      },
+    })
+      .then(setActivity)
+      .catch(() => setActivity(null));
+  }, [municipalitySlug, candidate.wardNumber, candidate.areas]);
+
+  const effectiveActivity = useMemo<PublicWardActivityPayload | null>(() => {
+    if (!activity) return null;
+    const base =
+      !activity.hasLiveFeed && showSamplePreview ? buildSampleWardActivity(activity) : activity;
+    const localReports = getLocalWardReports(activity.municipalityId, candidate.wardNumber);
+    return mergeLocalReportsIntoActivity(base, localReports);
+  }, [activity, showSamplePreview, candidate.wardNumber]);
+
+  const modalMaxWidth = activeTab === "councillor" ? "max-w-[700px]" : "max-w-4xl";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/65 backdrop-blur-sm p-3 sm:p-5"
@@ -806,8 +854,10 @@ export function CandidateLongCardModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-[700px] max-h-[92dvh] overflow-y-auto rounded-2xl">
-        <div className="flex items-center justify-between gap-2 mb-2 px-1">
+      <div
+        className={`relative w-full ${modalMaxWidth} max-h-[92dvh] overflow-y-auto rounded-2xl space-y-3 transition-all`}
+      >
+        <div className="flex items-center justify-between gap-2 px-1">
           <Link
             to="/candidates/$municipalitySlug/$wardNumber"
             params={{ municipalitySlug, wardNumber: candidate.wardNumber }}
@@ -827,15 +877,130 @@ export function CandidateLongCardModal({
           </button>
         </div>
 
-        <CandidateLongCard
-          candidate={candidate}
-          municipalitySlug={municipalitySlug}
-          municipalityName={municipalityName}
-          claim={claim}
-          isDark={isDark}
-          onClaim={onClaim}
-          onReport={onReport}
-        />
+        {/* 4-Tab Bar Above Card */}
+        <nav
+          aria-label="Candidate Card Sections"
+          className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5 border ${
+            isDark
+              ? "bg-[#161b22] border-slate-800"
+              : "bg-white border-ink/10 shadow-[0_8px_22px_-12px_rgba(42,50,56,0.25)]"
+          }`}
+        >
+          {(
+            [
+              { id: "councillor", label: "Councillor", icon: User },
+              { id: "ward", label: "Ward", icon: MapIcon },
+              { id: "charts", label: "Charts", icon: BarChart3 },
+              { id: "poa", label: "Proof Of Address", icon: FileCheck2 },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 font-display text-xs sm:text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                  active
+                    ? isDark
+                      ? "bg-emerald-500 text-slate-950 shadow-xs"
+                      : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                    : isDark
+                      ? "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      : "text-ink/75 hover:bg-mint/60 hover:text-brand-deep"
+                }`}
+              >
+                <Icon className="size-3.5 sm:size-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {activeTab === "councillor" && (
+          <CandidateLongCard
+            candidate={candidate}
+            municipalitySlug={municipalitySlug}
+            municipalityName={municipalityName}
+            claim={claim}
+            isDark={isDark}
+            onClaim={onClaim}
+            onReport={onReport}
+          />
+        )}
+
+        {activeTab === "ward" && (
+          <div
+            className={`rounded-2xl p-3 sm:p-4 border ${
+              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+            }`}
+          >
+            {effectiveActivity ? (
+              <WardTabPanel
+                activity={effectiveActivity}
+                municipalityName={municipalityName ?? municipalitySlug}
+                wardNumber={candidate.wardNumber}
+                isDark={isDark}
+                showSamplePreview={showSamplePreview}
+                onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+              />
+            ) : (
+              <p className="py-8 text-center text-xs font-semibold text-slate-400">
+                Loading Ward {candidate.wardNumber} map, suburbs &amp; timeline…
+              </p>
+            )}
+          </div>
+        )}
+
+        {activeTab === "charts" && (
+          <div
+            className={`rounded-2xl p-3 sm:p-4 border ${
+              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+            }`}
+          >
+            {effectiveActivity ? (
+              <Suspense
+                fallback={
+                  <p className="py-8 text-center text-xs font-semibold text-slate-400">
+                    Loading Ward {candidate.wardNumber} charts…
+                  </p>
+                }
+              >
+                <ChartsTabPanel
+                  activity={effectiveActivity}
+                  wardNumber={candidate.wardNumber}
+                  isDark={isDark}
+                  showSamplePreview={showSamplePreview}
+                  onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+                />
+              </Suspense>
+            ) : (
+              <p className="py-8 text-center text-xs font-semibold text-slate-400">
+                Loading Ward {candidate.wardNumber} charts…
+              </p>
+            )}
+          </div>
+        )}
+
+        {activeTab === "poa" && (
+          <div
+            className={`rounded-2xl p-3 sm:p-4 border ${
+              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+            }`}
+          >
+            <ProofOfAddressTabPanel
+              councillorName={candidate.name}
+              municipalityName={municipalityName ?? municipalitySlug}
+              municipalityId={effectiveActivity?.municipalityId ?? municipalitySlug}
+              wardNumber={candidate.wardNumber}
+              suburbs={effectiveActivity?.suburbs ?? []}
+              whatsappNumber={claim?.whatsappNumber ?? null}
+              email={claim?.email ?? null}
+              isDark={isDark}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
