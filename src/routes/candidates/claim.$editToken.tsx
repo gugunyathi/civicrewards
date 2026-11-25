@@ -70,7 +70,7 @@ function EditClaimPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
       <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link

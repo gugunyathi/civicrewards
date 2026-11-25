@@ -1,13 +1,6 @@
 import { useEffect, useState, Suspense, lazy } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  LogOut,
-  ShieldCheck,
-  Smartphone,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, LogOut, ShieldCheck, Smartphone } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import {
   syncCouncillorProfile,
@@ -26,7 +19,9 @@ function validateSearch(search: Record<string, unknown>): { ward?: string; munic
   const municipality = search["municipality"];
   return {
     ...(typeof ward === "string" && ward.trim() ? { ward: ward.trim() } : {}),
-    ...(typeof municipality === "string" && municipality.trim() ? { municipality: municipality.trim() } : {}),
+    ...(typeof municipality === "string" && municipality.trim()
+      ? { municipality: municipality.trim() }
+      : {}),
   };
 }
 
@@ -50,7 +45,12 @@ type ViewState =
   | { kind: "checking" }
   | { kind: "signedOut"; mode: "login" | "signup" }
   | { kind: "pending"; profile: CouncillorProfile }
-  | { kind: "dashboard"; profile: CouncillorProfile; reports: WardReportSummary[]; accessToken: string };
+  | {
+      kind: "dashboard";
+      profile: CouncillorProfile;
+      reports: WardReportSummary[];
+      accessToken: string;
+    };
 
 async function loadCouncillorState(): Promise<ViewState> {
   if (!supabaseBrowser) return { kind: "signedOut", mode: "login" };
@@ -103,22 +103,24 @@ export default function CouncillorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
-      <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
+      <header className="border-b border-slate-800 bg-[#161b22] px-3 sm:px-6 py-3 sticky top-0 z-40">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm shrink-0"
             >
               <ArrowLeft className="size-3.5" />
               <span className="hidden sm:inline">Back to Website Home</span>
-              <span className="sm:hidden">Back</span>
+              <span className="sm:hidden">Home</span>
             </Link>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards</p>
-                <span className="rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                <p className="font-extrabold text-sm sm:text-base text-white truncate">
+                  CivicRewards
+                </p>
+                <span className="hidden min-[380px]:inline-block rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
                   Councillor Desk
                 </span>
               </div>
@@ -245,7 +247,9 @@ function AuthForms({
         const { data, error: signUpError } = await supabaseBrowser.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName, ward_number: wardNumber, municipality_id: municipalityId } },
+          options: {
+            data: { full_name: fullName, ward_number: wardNumber, municipality_id: municipalityId },
+          },
         });
         if (signUpError) throw new Error(signUpError.message);
         if (data.session) {
@@ -327,9 +331,9 @@ function AuthForms({
                 className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
               />
               <p className="mt-1 text-[11px] text-slate-500">
-                Ward numbers repeat across municipalities, so pick your municipality above too — only
-                City of Johannesburg Ward 115 has real report data connected today. Other wards can
-                sign up but won't see report data yet.
+                Ward numbers repeat across municipalities, so pick your municipality above too —
+                only City of Johannesburg Ward 115 has real report data connected today. Other wards
+                can sign up but won't see report data yet.
               </p>
             </div>
           </>
@@ -382,4 +386,3 @@ function AuthForms({
     </div>
   );
 }
-

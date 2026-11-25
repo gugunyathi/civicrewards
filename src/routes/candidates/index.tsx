@@ -75,9 +75,9 @@ function CandidateDirectoryPage() {
   }, [wards, wardSearch]);
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
       <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3">
             <Link
               to="/"
@@ -113,7 +113,7 @@ function CandidateDirectoryPage() {
               className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-9 pr-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
             />
           </div>
-          <nav className="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1">
+          <nav className="flex flex-col gap-1 max-h-[38vh] md:max-h-[65vh] overflow-y-auto pr-1">
             {filteredMunicipalities.map((m) => {
               const active = m.slug === selectedSlug;
               return (

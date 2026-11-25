@@ -929,19 +929,6 @@ export const getPublicWardSummary = createServerFn({ method: "POST" })
     if (!ward) return null;
 
     let openReportCount: number | null = null;
-    const admin = getSupabaseAdmin();
-    if (ward.approved) {
-      const { data: rows, error } = await admin
-        .from("ward_reports")
-        .select("status, dismissed_at")
-        .eq("ward_number", ward.wardNumber);
-      if (!error && rows) {
-        openReportCount = rows.filter(
-          (r) => !["resolved", "closed", "ignored"].includes(r.status) && r.dismissed_at == null,
-        ).length;
-      }
-    }
-
     let claimed: {
       photo_url: string | null;
       email: string | null;
@@ -952,17 +939,33 @@ export const getPublicWardSummary = createServerFn({ method: "POST" })
       instagram_handle: string | null;
       linkedin_url: string | null;
     } | null = null;
+
     if (ward.approved) {
-      const { data: row } = await admin
-        .from("civicrewards_councillors")
-        .select(
-          "photo_url, email, whatsapp_number, telegram_username, twitter_handle, facebook_url, instagram_handle, linkedin_url",
-        )
-        .eq("ward_number", ward.wardNumber)
-        .eq("municipality", ward.municipalityId)
-        .eq("approved", true)
-        .maybeSingle();
-      claimed = row ?? null;
+      try {
+        const admin = getSupabaseAdmin();
+        const { data: rows, error } = await admin
+          .from("ward_reports")
+          .select("status, dismissed_at")
+          .eq("ward_number", ward.wardNumber);
+        if (!error && rows) {
+          openReportCount = rows.filter(
+            (r) => !["resolved", "closed", "ignored"].includes(r.status) && r.dismissed_at == null,
+          ).length;
+        }
+
+        const { data: row } = await admin
+          .from("civicrewards_councillors")
+          .select(
+            "photo_url, email, whatsapp_number, telegram_username, twitter_handle, facebook_url, instagram_handle, linkedin_url",
+          )
+          .eq("ward_number", ward.wardNumber)
+          .eq("municipality", ward.municipalityId)
+          .eq("approved", true)
+          .maybeSingle();
+        claimed = row ?? null;
+      } catch {
+        // Supabase is optional for public ward directory viewing; fall back to static ward data.
+      }
     }
 
     return {

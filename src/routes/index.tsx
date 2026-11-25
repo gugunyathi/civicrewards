@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Menu,
@@ -45,6 +45,7 @@ import repairCrew from "@/assets/repair-crew.jpg";
 import multilingualCivicUnity from "@/assets/images/multilingual_civic_unity_1789144566953.jpg";
 import { CardPaymentModal, TierInfo, ReceiptData } from "@/components/CardPaymentModal";
 import { ReceiptHistoryModal } from "@/components/ReceiptHistoryModal";
+import { PWAInstallButton } from "@/components/PWAInstallUI";
 import { submitPartnerInquiry } from "@/lib/partnerInquiry";
 
 const steps = [
@@ -620,6 +621,44 @@ function Index() {
   const [activeTrackTab, setActiveTrackTab] = useState<string>("all");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
+  // Ensure the home page always lands at the very top on load/refresh
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prevScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
+    const scrollTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    scrollTop();
+    const raf = window.requestAnimationFrame(scrollTop);
+    const t1 = window.setTimeout(scrollTop, 50);
+    const t2 = window.setTimeout(scrollTop, 180);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.history.scrollRestoration = prevScrollRestoration;
+    };
+  }, []);
+
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   // Modal State
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("Become a CivicRewards Partner");
@@ -722,130 +761,202 @@ function Index() {
   return (
     <div className="min-h-screen bg-cream font-body text-ink overflow-x-hidden selection:bg-brand selection:text-white">
       {/* Sticky Responsive Nav Header */}
-      <header className="sticky top-3 z-50 mx-auto max-w-6xl px-4 sm:px-6 space-y-2">
-        {/* Top Banner: Logo & Primary Action */}
-        <div className="flex items-center justify-between rounded-2xl sm:rounded-3xl bg-white/90 backdrop-blur-md px-4 sm:px-6 py-2.5 sm:py-3 shadow-[0_10px_25px_-10px_rgba(42,50,56,0.25)] border border-white/60">
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
-            <div className="grid size-10 sm:size-11 place-items-center rounded-xl sm:rounded-2xl bg-brand font-display text-xl sm:text-2xl font-extrabold text-white shadow-[0_5px_0_oklch(0.475_0.094_162.9)] transition group-hover:scale-105">
-              C
-            </div>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <p className="font-display text-base sm:text-lg font-extrabold text-brand-deep">
-                  CivicRewards
-                </p>
-                <AnimatedSAFlag />
+      <header className="sticky top-2 sm:top-3 z-50 mx-auto max-w-6xl px-3 sm:px-6 space-y-1.5 sm:space-y-2">
+        {/* Top Banner: Logo & Primary Actions */}
+        <div className="rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-md px-3 sm:px-5 py-2.5 sm:py-3 shadow-[0_10px_25px_-10px_rgba(42,50,56,0.25)] border border-white/70 space-y-2.5 lg:space-y-0">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
+            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 shrink-0">
+              <div className="size-10 sm:size-11 rounded-xl sm:rounded-2xl bg-white p-1 shadow-[0_4px_0_oklch(0.475_0.094_162.9)] border border-brand/25 transition group-hover:scale-105 shrink-0 flex items-center justify-center overflow-hidden">
+                <img
+                  src="/assets/aistudio/Civic_Rewards_Official_Icon_48065d19.png"
+                  alt="CivicRewards Official Icon"
+                  className="size-full object-contain"
+                />
               </div>
-              <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/75">
-                South Africa
-              </p>
-            </div>
-          </Link>
+              <div className="leading-tight min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <p className="font-display text-base sm:text-lg font-extrabold text-brand-deep whitespace-nowrap">
+                    CivicRewards
+                  </p>
+                  <AnimatedSAFlag className="h-4 sm:h-5 w-6 sm:w-8" />
+                </div>
+                <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70 whitespace-nowrap">
+                  South Africa
+                </p>
+              </div>
+            </Link>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Reporting App Button requested by user */}
+            {/* Desktop Primary Actions (lg+) */}
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
+              <Link
+                to="/ReportApp"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-brand px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap"
+              >
+                <Smartphone className="size-4 shrink-0" />
+                <span>Reporting App</span>
+              </Link>
+
+              <Link
+                to="/councillor"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-brand px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap"
+              >
+                <Building2 className="size-4 shrink-0" />
+                <span>Councillor Page</span>
+              </Link>
+
+              <Link
+                to="/candidates"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-brand px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap"
+              >
+                <Vote className="size-4 shrink-0" />
+                <span>2026 Candidates</span>
+              </Link>
+
+              <PWAInstallButton variant="header" />
+
+              <button
+                onClick={() => handleOpenModal("Partner Inquiry", "General Partnership")}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-accent-warm px-4 py-2 text-xs xl:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.616_0.144_47.6)] transition hover:bg-accent-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap"
+              >
+                <Sparkles className="size-4 shrink-0" />
+                <span>Become a Partner</span>
+              </button>
+            </div>
+
+            {/* Mobile/Tablet Right Controls (< lg) */}
+            <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+              <PWAInstallButton variant="compact" />
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="grid size-9 sm:size-10 place-items-center rounded-xl bg-cream text-ink border border-ink/10 transition hover:bg-mint shrink-0"
+                aria-label="Toggle Navigation Menu"
+              >
+                {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile & Tablet Quick-Action Grid (< lg): Keeps Reporting App + Councillor Page side by side cleanly */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 lg:hidden">
             <Link
               to="/ReportApp"
-              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-brand px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 py-2 text-[11px] sm:text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap truncate"
             >
-              <Smartphone className="size-3.5 sm:size-4" />
-              <span>Reporting App</span>
+              <Smartphone className="size-3.5 shrink-0" />
+              <span className="truncate">Reporting App</span>
             </Link>
 
-            {/* Councillor Button requested by user with identical button style */}
             <Link
               to="/councillor"
-              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-brand px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 py-2 text-[11px] sm:text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap truncate"
             >
-              <Building2 className="size-3.5 sm:size-4" />
-              <span>Councillor Page</span>
+              <Building2 className="size-3.5 shrink-0" />
+              <span className="truncate">Councillor Page</span>
             </Link>
 
-            {/* 2026 election candidates, nationwide — separate from the sitting-councillor directory above */}
             <Link
               to="/candidates"
-              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-brand px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 py-2 text-[11px] sm:text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap truncate"
             >
-              <Vote className="size-3.5 sm:size-4" />
-              <span>2026 Candidates</span>
+              <Vote className="size-3.5 shrink-0" />
+              <span className="truncate">2026 Candidates</span>
             </Link>
 
-            {/* Become a Partner */}
             <button
               onClick={() => handleOpenModal("Partner Inquiry", "General Partnership")}
-              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-accent-warm px-3 sm:px-4.5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_4px_0_oklch(0.616_0.144_47.6)] transition hover:bg-accent-deep active:translate-y-0.5 active:shadow-none"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent-warm px-2.5 py-2 text-[11px] sm:text-xs font-bold text-white shadow-[0_3px_0_oklch(0.616_0.144_47.6)] transition hover:bg-accent-deep active:translate-y-0.5 active:shadow-none whitespace-nowrap truncate"
             >
-              <Sparkles className="size-3.5 sm:size-4" />
-              <span>Become a Partner</span>
-            </button>
-
-            {/* Mobile Hamburger Toggle */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="grid size-10 place-items-center rounded-xl bg-cream text-ink md:hidden transition hover:bg-mint"
-              aria-label="Toggle Navigation Menu"
-            >
-              {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              <Sparkles className="size-3.5 shrink-0" />
+              <span className="truncate">Become a Partner</span>
             </button>
           </div>
         </div>
 
         {/* Lower Banner: Menu Navigation Items */}
-        <div className="hidden md:flex items-center rounded-2xl sm:rounded-3xl bg-white/85 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-sm border border-white/50">
+        <div className="hidden lg:flex items-center rounded-2xl sm:rounded-3xl bg-white/85 backdrop-blur-md px-5 py-2 shadow-sm border border-white/50">
           <nav className="w-full flex items-center justify-between text-xs sm:text-sm font-bold text-ink/75">
-            <a href="#how" className="transition hover:text-brand-deep">
+            <a
+              href="#how"
+              onClick={(e) => scrollToSection(e, "how")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               How it works
             </a>
-            <a href="#stakeholders" className="transition hover:text-brand-deep">
+            <a
+              href="#stakeholders"
+              onClick={(e) => scrollToSection(e, "stakeholders")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Stakeholders
             </a>
             <a
               href="#redemption"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gold/30 px-2.5 py-1 text-brand-deep font-extrabold hover:bg-gold/50 transition border border-gold/40 shadow-2xs"
+              onClick={(e) => scrollToSection(e, "redemption")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gold/30 px-2.5 py-1 text-brand-deep font-extrabold hover:bg-gold/50 transition border border-gold/40 shadow-2xs whitespace-nowrap"
             >
               <Coins className="size-3.5 text-accent-warm" />
               Redeem Points
             </a>
-            <a href="#intelligence" className="transition hover:text-brand-deep">
+            <a
+              href="#intelligence"
+              onClick={(e) => scrollToSection(e, "intelligence")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Network
             </a>
-            <a href="#unity" className="transition hover:text-brand-deep">
+            <a
+              href="#unity"
+              onClick={(e) => scrollToSection(e, "unity")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Civic Unity
             </a>
-            <a href="#tracks" className="transition hover:text-brand-deep">
+            <a
+              href="#tracks"
+              onClick={(e) => scrollToSection(e, "tracks")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Partners
             </a>
-            <a href="#coverage" className="transition hover:text-brand-deep">
+            <a
+              href="#coverage"
+              onClick={(e) => scrollToSection(e, "coverage")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Coverage
             </a>
-            <a href="#tiers" className="transition hover:text-brand-deep">
+            <a
+              href="#tiers"
+              onClick={(e) => scrollToSection(e, "tiers")}
+              className="transition hover:text-brand-deep whitespace-nowrap"
+            >
               Tiers
             </a>
           </nav>
         </div>
 
-        {/* Mobile Dropdown Drawer */}
+        {/* Mobile/Tablet Dropdown Drawer */}
         {isMobileMenuOpen && (
-          <div className="mt-2 rounded-2xl bg-white p-5 shadow-clay border border-ink/10 md:hidden animate-in fade-in slide-in-from-top-2 duration-200">
-            <nav className="flex flex-col gap-3 font-display font-bold text-base text-ink">
+          <div className="mt-2 max-h-[75dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-5 shadow-clay border border-ink/10 lg:hidden animate-in fade-in slide-in-from-top-2 duration-200">
+            <nav className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-display font-bold text-sm sm:text-base text-ink">
               <a
                 href="#how"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "how")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 How it works
               </a>
               <a
                 href="#stakeholders"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "stakeholders")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Stakeholder Value
               </a>
               <a
                 href="#redemption"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between rounded-xl px-4 py-2.5 bg-mint/40 font-extrabold text-brand-deep hover:bg-mint transition border border-brand/20"
+                onClick={(e) => scrollToSection(e, "redemption")}
+                className="flex items-center justify-between rounded-xl px-3.5 py-2.5 bg-mint/40 font-extrabold text-brand-deep hover:bg-mint transition border border-brand/20"
               >
                 <span className="flex items-center gap-2">
                   <Coins className="size-4 text-accent-warm" />
@@ -857,67 +968,42 @@ function Index() {
               </a>
               <a
                 href="#intelligence"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "intelligence")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Civic Intelligence Network
               </a>
               <a
                 href="#unity"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "unity")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Civic Unity
               </a>
               <a
                 href="#tracks"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "tracks")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Partner Tracks
               </a>
               <a
                 href="#coverage"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "coverage")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Municipal Coverage
               </a>
               <a
                 href="#tiers"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-2.5 hover:bg-cream transition"
+                onClick={(e) => scrollToSection(e, "tiers")}
+                className="rounded-xl px-3.5 py-2.5 hover:bg-cream transition"
               >
                 Sponsorship Tiers
               </a>
             </nav>
             <div className="mt-4 pt-3 border-t border-ink/10 flex flex-col gap-2.5">
-              <Link
-                to="/ReportApp"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)]"
-              >
-                <Smartphone className="size-4" />
-                Open Resident Reporting App
-              </Link>
-
-              <Link
-                to="/councillor"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)]"
-              >
-                <Building2 className="size-4" />
-                Councillor Page
-              </Link>
-
-              <Link
-                to="/candidates"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-brand py-3 font-display text-sm font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)]"
-              >
-                <Vote className="size-4" />
-                2026 Election Candidates
-              </Link>
+              <PWAInstallButton variant="drawer" />
 
               <button
                 onClick={() => {
@@ -935,81 +1021,84 @@ function Index() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-10 pt-8 sm:pt-12 md:pt-16">
+      <section className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 pb-8 sm:pb-10 pt-5 sm:pt-10 md:pt-14">
         <div className="text-center max-w-5xl mx-auto">
-          <span className="inline-flex items-center gap-2.5 rounded-full bg-mint px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-bold uppercase tracking-wide text-brand-deep shadow-sm">
-            <ShieldCheck className="size-4.5 sm:size-5 text-brand-deep" />A Public Service Delivery
-            Loyalty Platform
+          <span className="inline-flex items-center gap-2 rounded-full bg-mint px-3.5 sm:px-5 py-1.5 sm:py-2.5 text-[11px] sm:text-sm md:text-base font-bold uppercase tracking-wide text-brand-deep shadow-sm max-w-full">
+            <ShieldCheck className="size-4 sm:size-5 text-brand-deep shrink-0" />
+            <span className="truncate sm:whitespace-normal">
+              A Public Service Delivery Loyalty Platform
+            </span>
           </span>
-          <h1 className="mt-4 sm:mt-5 font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.15] text-ink tracking-tight">
+          <h1 className="mt-4 sm:mt-5 font-display text-[1.85rem] sm:text-5xl lg:text-6xl font-extrabold leading-[1.15] text-ink tracking-tight">
             <span>Fix South Africa.</span> <span className="text-brand-deep">Reward Citizens.</span>{" "}
             <span className="text-accent-warm">Grow Your Business.</span>
           </h1>
-          <p className="mt-4 sm:mt-6 max-w-3xl mx-auto text-base sm:text-lg leading-relaxed text-ink/80 font-medium">
+          <p className="mt-3.5 sm:mt-6 max-w-3xl mx-auto text-sm sm:text-lg leading-relaxed text-ink/80 font-medium px-1">
             CivicRewards is an institutional-grade public service delivery loyalty platform and
             Smart City Intelligence platform that transforms verified public service outage
             reporting and civic action into a catalyst for resilient infrastructure, efficient
             public service delivery, and thriving local economies and municipalities.
           </p>
 
-          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 px-2 sm:px-0">
             <button
               onClick={() => handleOpenModal("Partner Application", "Hero Call to Action")}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand px-6 sm:px-7 py-3.5 sm:py-4 font-display text-base font-bold text-white shadow-[0_6px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-1 active:shadow-none"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-brand px-6 sm:px-7 py-3.5 sm:py-4 font-display text-sm sm:text-base font-bold text-white shadow-[0_6px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:translate-y-1 active:shadow-none"
             >
               Become a Partner Today
-              <ArrowRight className="size-5" />
+              <ArrowRight className="size-5 shrink-0" />
             </button>
             <a
               href="#tracks"
-              className="inline-flex items-center justify-center rounded-2xl bg-white px-6 py-3.5 sm:py-4 text-base font-bold text-ink/80 shadow-[0_6px_0_rgba(42,50,56,0.12)] transition hover:bg-cream active:translate-y-1 active:shadow-none"
+              onClick={(e) => scrollToSection(e, "tracks")}
+              className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl bg-white px-6 py-3.5 sm:py-4 text-sm sm:text-base font-bold text-ink/80 shadow-[0_6px_0_rgba(42,50,56,0.12)] transition hover:bg-cream active:translate-y-1 active:shadow-none"
             >
               Choose Your Track
             </a>
           </div>
 
-          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs">
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs">
             <span className="text-ink/75 font-semibold">Live Applications:</span>
             <Link
               to="/ReportApp"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 font-bold text-brand-deep hover:bg-mint transition border border-brand/20 shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 font-bold text-brand-deep hover:bg-mint transition border border-brand/20 shadow-2xs"
             >
-              <Smartphone className="size-3.5 text-brand" />
+              <Smartphone className="size-3.5 text-brand shrink-0" />
               <span>Resident Reporting App (Ward 115)</span>
             </Link>
             <Link
               to="/councillor"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 font-bold text-ink hover:bg-cream transition border border-ink/15 shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 font-bold text-ink hover:bg-cream transition border border-ink/15 shadow-2xs"
             >
-              <Building2 className="size-3.5 text-accent-warm" />
+              <Building2 className="size-3.5 text-accent-warm shrink-0" />
               <span>Councillor Signal Desk</span>
             </Link>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-12 border-t border-ink/10 pt-6">
+          <div className="mt-7 sm:mt-8 grid grid-cols-3 sm:flex sm:flex-wrap items-center justify-center gap-3 sm:gap-12 border-t border-ink/10 pt-5 sm:pt-6">
             <div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-brand-deep">
+              <p className="font-display text-lg sm:text-3xl font-extrabold text-brand-deep">
                 48,200+
               </p>
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
                 Faults resolved
               </p>
             </div>
             <div className="h-8 w-px bg-ink/10 hidden sm:block" />
             <div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-accent-warm">
+              <p className="font-display text-lg sm:text-3xl font-extrabold text-accent-warm">
                 584 Wards
               </p>
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
                 Across 7 Metros
               </p>
             </div>
             <div className="h-8 w-px bg-ink/10 hidden sm:block" />
             <div>
-              <p className="font-display text-2xl sm:text-3xl font-extrabold text-brand">
+              <p className="font-display text-lg sm:text-3xl font-extrabold text-brand">
                 9 Provinces
               </p>
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-ink/75">
                 Nationwide Impact
               </p>
             </div>
@@ -1017,35 +1106,37 @@ function Index() {
         </div>
 
         {/* Clay Hero Visual Object */}
-        <div className="relative mt-10 sm:mt-12 max-w-4xl mx-auto">
-          <div className="relative rounded-[2rem] sm:rounded-[2.5rem] bg-sky p-4 sm:p-6 shadow-[0_25px_50px_-20px_rgba(42,50,56,0.35)]">
+        <div className="relative mt-8 sm:mt-12 max-w-4xl mx-auto">
+          <div className="relative rounded-3xl sm:rounded-[2.5rem] bg-sky p-3 sm:p-6 shadow-[0_25px_50px_-20px_rgba(42,50,56,0.35)]">
             <img
               src={saProvincesMap}
               alt="3D clay map model of South Africa with provinces and metro pins"
               width={1024}
               height={820}
               referrerPolicy="no-referrer"
-              className="aspect-[16/10] sm:aspect-[2/1] w-full rounded-[1.5rem] sm:rounded-[1.8rem] bg-mint object-cover"
+              className="aspect-[16/10] sm:aspect-[2/1] w-full rounded-2xl sm:rounded-[1.8rem] bg-mint object-cover"
             />
 
-            {/* Floating Points Badge */}
-            <div className="absolute left-2 sm:left-6 top-4 sm:top-8 rounded-xl sm:rounded-2xl bg-white px-3 sm:px-4 py-2 sm:py-3 shadow-[0_10px_25px_-12px_rgba(42,50,56,0.5)] border border-sky">
-              <p className="font-display text-base sm:text-xl font-extrabold text-accent-warm">
-                +120 pts
-              </p>
-              <p className="text-[10px] sm:text-[11px] font-semibold text-ink/75">
-                Pothole fixed · Ward 12
-              </p>
-            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-0 sm:block">
+              {/* Floating Points Badge */}
+              <div className="sm:absolute sm:left-6 sm:top-8 rounded-xl sm:rounded-2xl bg-white px-3 sm:px-4 py-2 sm:py-3 shadow-[0_10px_25px_-12px_rgba(42,50,56,0.5)] border border-sky">
+                <p className="font-display text-sm sm:text-xl font-extrabold text-accent-warm">
+                  +120 pts
+                </p>
+                <p className="text-[10px] sm:text-[11px] font-semibold text-ink/75">
+                  Pothole fixed · Ward 12
+                </p>
+              </div>
 
-            {/* Floating Champion Badge */}
-            <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-6 rounded-xl sm:rounded-2xl bg-gold px-3 sm:px-4 py-2 sm:py-3 shadow-[0_10px_25px_-12px_rgba(42,50,56,0.5)] border border-white">
-              <p className="font-display text-xs sm:text-sm font-extrabold text-ink">
-                Community Champion
-              </p>
-              <p className="text-[10px] sm:text-[11px] font-semibold text-ink/75">
-                Soweto · Bronze Tier
-              </p>
+              {/* Floating Champion Badge */}
+              <div className="sm:absolute sm:bottom-6 sm:right-6 rounded-xl sm:rounded-2xl bg-gold px-3 sm:px-4 py-2 sm:py-3 shadow-[0_10px_25px_-12px_rgba(42,50,56,0.5)] border border-white">
+                <p className="font-display text-xs sm:text-sm font-extrabold text-ink">
+                  Community Champion
+                </p>
+                <p className="text-[10px] sm:text-[11px] font-semibold text-ink/75">
+                  Soweto · Bronze Tier
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1170,7 +1261,7 @@ function Index() {
                     <CheckCircle2 className="size-3.5 text-brand" />
                     Proof Metric
                   </p>
-                  <p className="font-mono text-xs font-extrabold text-ink/80 bg-white/80 rounded-xl px-3 py-2 border border-ink/5">
+                  <p className="font-mono text-xs font-extrabold text-ink/80 bg-white/80 rounded-xl px-3 py-2 border border-ink/5 break-words">
                     {item.proofMetric}
                   </p>
                 </div>
@@ -1315,48 +1406,47 @@ function Index() {
         </div>
 
         {/* Cards Grid */}
-        <div className="mt-10 sm:mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 sm:mt-12 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {redemptionCards.map((card) => {
-            const IconComp = card.LucideIcon;
             return (
               <div
                 key={card.id}
-                className={`group relative overflow-hidden rounded-[2.2rem] p-6 sm:p-7 border ${card.borderColor} ${card.cardBg} ${card.shadowColor} shadow-clay transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl flex flex-col justify-between`}
+                className={`group relative min-w-0 overflow-hidden rounded-3xl sm:rounded-[2.2rem] p-5 sm:p-7 border ${card.borderColor} ${card.cardBg} ${card.shadowColor} shadow-clay transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl flex flex-col justify-between`}
               >
-                <div>
+                <div className="min-w-0">
                   {/* Top Bar with Icon & Asset Badge */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="grid size-12 sm:size-14 place-items-center rounded-2xl bg-white shadow-sm border border-ink/5 text-2xl sm:text-3xl shrink-0 group-hover:scale-110 transition-transform">
                       {card.iconSymbol}
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex flex-col items-end gap-1.5 min-w-0">
                       {card.comingSoon && (
-                        <span className="rounded-full bg-red-600 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-sm border border-red-700 animate-pulse">
+                        <span className="rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-sm border border-red-700 animate-pulse whitespace-nowrap">
                           Coming Soon
                         </span>
                       )}
-                      <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink/75 border border-ink/10 shadow-xs">
+                      <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-ink/75 border border-ink/10 shadow-xs whitespace-nowrap">
                         Min {card.minPoints}
                       </span>
                     </div>
                   </div>
 
-                  <h3 className="mt-5 font-display text-xl sm:text-2xl font-extrabold text-ink leading-snug">
+                  <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-2xl font-extrabold text-ink leading-snug break-words">
                     {card.title}
                   </h3>
 
                   {/* Asset Type pill */}
-                  <div className="mt-2.5 inline-block">
-                    <span className="font-mono text-[11px] font-bold text-brand-deep bg-white/80 rounded-lg px-2.5 py-1 border border-ink/10">
+                  <div className="mt-2.5 max-w-full">
+                    <span className="inline-block max-w-full break-words font-mono text-[11px] font-bold text-brand-deep bg-white/80 rounded-lg px-2.5 py-1 border border-ink/10">
                       {card.assetType}
                     </span>
                   </div>
 
-                  <div className="mt-6 space-y-4">
+                  <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-4">
                     {/* Personal Wealth Benefit */}
-                    <div className="rounded-2xl bg-white/85 p-4 border border-ink/5 shadow-xs space-y-1">
+                    <div className="rounded-2xl bg-white/85 p-3.5 sm:p-4 border border-ink/5 shadow-xs space-y-1">
                       <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-deep">
-                        <TrendingUp className="size-3.5 text-brand" />
+                        <TrendingUp className="size-3.5 text-brand shrink-0" />
                         Personal Wealth Benefit
                       </div>
                       <p className="text-xs sm:text-sm font-semibold text-ink/90 leading-relaxed">
@@ -1365,9 +1455,9 @@ function Index() {
                     </div>
 
                     {/* Community Impact */}
-                    <div className="rounded-2xl bg-white/85 p-4 border border-ink/5 shadow-xs space-y-1">
+                    <div className="rounded-2xl bg-white/85 p-3.5 sm:p-4 border border-ink/5 shadow-xs space-y-1">
                       <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-accent-deep">
-                        <ShieldCheck className="size-3.5 text-accent-warm" />
+                        <ShieldCheck className="size-3.5 text-accent-warm shrink-0" />
                         Community Impact
                       </div>
                       <p className="text-xs sm:text-sm text-ink/80 leading-relaxed">
@@ -1378,19 +1468,19 @@ function Index() {
                 </div>
 
                 {/* Card Action Footer */}
-                <div className="mt-6 pt-4 border-t border-ink/10">
+                <div className="mt-5 sm:mt-6 pt-4 border-t border-ink/10">
                   {card.id === "local-merchants" ? (
                     <button
                       onClick={() => setMerchantModalOpen(true)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-700 to-emerald-700 px-4 py-3 text-xs sm:text-sm font-extrabold text-white shadow-md transition hover:from-purple-800 hover:to-emerald-800 active:scale-[0.99]"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-700 to-emerald-700 px-3.5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-md transition hover:from-purple-800 hover:to-emerald-800 active:scale-[0.99]"
                     >
-                      <Store className="size-4" />
-                      CLAIM Discounts &amp; Giveaways
-                      <ArrowRight className="size-4" />
+                      <Store className="size-4 shrink-0" />
+                      <span>CLAIM Discounts &amp; Giveaways</span>
+                      <ArrowRight className="size-4 shrink-0" />
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-ink/75">
                           Est. Annual Yield
                         </span>
@@ -1405,7 +1495,7 @@ function Index() {
                           setSelectedRedemptionCard(card);
                           setRedemptionModalOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-deep"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-deep shrink-0"
                       >
                         Simulate Yield
                         <ArrowRight className="size-3.5" />
@@ -1831,7 +1921,7 @@ function Index() {
               referrerPolicy="no-referrer"
               className="w-full rounded-[1.8rem] sm:rounded-[2rem] bg-cream object-cover shadow-clay"
             />
-            <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 rounded-xl sm:rounded-2xl bg-white/90 backdrop-blur-md px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-md border border-white">
+            <div className="mt-2.5 sm:mt-0 sm:absolute sm:bottom-4 sm:left-4 rounded-xl sm:rounded-2xl bg-white/90 backdrop-blur-md px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-md border border-white">
               <p className="font-display text-base sm:text-lg font-extrabold text-brand-deep">
                 {filteredRegions.reduce((sum, r) => sum + r.wards, 0)} Wards
               </p>
@@ -1981,29 +2071,36 @@ function Index() {
       </section>
 
       {/* Footer */}
-      <footer className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-10">
-        <div className="flex flex-col items-center justify-between gap-4 rounded-[2rem] bg-brand-deep px-6 sm:px-8 py-8 text-white md:flex-row text-center md:text-left">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-2xl bg-white/15 font-display text-xl font-extrabold">
-              C
+      <footer className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 pb-10">
+        <div className="flex flex-col items-center justify-between gap-4 rounded-3xl sm:rounded-[2rem] bg-brand-deep px-5 sm:px-8 py-6 sm:py-8 text-white md:flex-row text-center md:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <div className="size-12 rounded-2xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
+              <img
+                src="/assets/aistudio/Civic_Rewards_Official_Icon_48065d19.png"
+                alt="CivicRewards Official Icon"
+                className="size-full object-contain"
+              />
             </div>
             <div>
               <p className="font-display text-base sm:text-lg font-extrabold">
                 CivicRewards South Africa
               </p>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-white/75">
                 Fix South Africa. Reward Citizens. Grow Your Business.
               </p>
             </div>
           </div>
-          <button
-            onClick={() => handleOpenModal("Footer Partner Inquiry", "Footer CTA")}
-            className="rounded-2xl bg-gold px-6 py-3 font-display text-xs sm:text-sm font-bold text-ink shadow-[0_4px_0_oklch(0.72_0.12_80)] transition hover:bg-gold-deep hover:text-white active:translate-y-0.5 active:shadow-none"
-          >
-            Become a Partner Today
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <PWAInstallButton variant="compact" />
+            <button
+              onClick={() => handleOpenModal("Footer Partner Inquiry", "Footer CTA")}
+              className="rounded-2xl bg-gold px-5 sm:px-6 py-2.5 sm:py-3 font-display text-xs sm:text-sm font-bold text-ink shadow-[0_4px_0_oklch(0.72_0.12_80)] transition hover:bg-gold-deep hover:text-white active:translate-y-0.5 active:shadow-none"
+            >
+              Become a Partner Today
+            </button>
+          </div>
         </div>
-        <div className="mt-4 flex items-center justify-center md:justify-start gap-4 text-xs text-ink/75">
+        <div className="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-ink/75">
           <Link to="/privacy" className="hover:text-brand-deep hover:underline">
             Privacy Policy
           </Link>
@@ -2015,8 +2112,8 @@ function Index() {
 
       {/* Interactive Partner Inquiry Modal */}
       {partnerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-[2rem] bg-white p-6 sm:p-8 shadow-clay-lg border border-white/80 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl sm:rounded-[2rem] bg-white p-5 sm:p-8 shadow-clay-lg border border-white/80">
             <button
               onClick={() => setPartnerModalOpen(false)}
               className="absolute right-4 top-4 grid size-8 place-items-center rounded-full bg-cream text-ink hover:bg-mint transition"
@@ -2190,21 +2287,21 @@ function Index() {
 
       {/* Points Redemption Simulation Modal */}
       {redemptionModalOpen && selectedRedemptionCard && (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-[2.5rem] bg-white p-6 sm:p-8 shadow-2xl border border-white/60">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl sm:rounded-[2.5rem] bg-white p-5 sm:p-8 shadow-2xl border border-white/60">
             <button
               onClick={() => setRedemptionModalOpen(false)}
-              className="absolute top-5 right-5 grid size-9 place-items-center rounded-full bg-cream text-ink hover:bg-mint transition"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 grid size-9 place-items-center rounded-full bg-cream text-ink hover:bg-mint transition"
             >
               <X className="size-5" />
             </button>
 
-            <div className="flex items-center gap-3">
-              <div className="grid size-12 place-items-center rounded-2xl bg-cream border border-ink/10 text-2xl shadow-xs">
+            <div className="flex items-center gap-3 pr-10">
+              <div className="grid size-12 place-items-center rounded-2xl bg-cream border border-ink/10 text-2xl shadow-xs shrink-0">
                 {selectedRedemptionCard.iconSymbol}
               </div>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-deep">
                     Infrastructure Portfolio Redemption
                   </span>
@@ -2214,15 +2311,15 @@ function Index() {
                     </span>
                   )}
                 </div>
-                <h3 className="font-display text-xl font-extrabold text-ink leading-tight">
+                <h3 className="font-display text-lg sm:text-xl font-extrabold text-ink leading-tight">
                   {selectedRedemptionCard.title}
                 </h3>
               </div>
             </div>
 
-            <div className="mt-6 space-y-4">
+            <div className="mt-5 sm:mt-6 space-y-4">
               <div className="rounded-2xl bg-cream/70 p-4 border border-ink/5 space-y-3">
-                <div className="flex justify-between items-center text-xs font-bold text-ink">
+                <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-ink">
                   <span>Simulated Civic Points Balance:</span>
                   <span className="font-mono text-sm font-extrabold text-brand-deep">
                     {simulatedPoints.toLocaleString()} Points
@@ -2245,7 +2342,7 @@ function Index() {
               </div>
 
               {/* Yield & Equity Calculation */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="rounded-2xl bg-mint/30 p-4 border border-mint/50">
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-deep">
                     Estimated Asset Value
@@ -2273,8 +2370,8 @@ function Index() {
 
               <div className="rounded-2xl bg-cream p-4 text-xs space-y-1.5 text-ink/80 border border-ink/5">
                 <p className="font-bold text-ink flex items-center gap-1.5">
-                  <ShieldCheck className="size-4 text-brand" />
-                  {selectedRedemptionCard.assetType}
+                  <ShieldCheck className="size-4 text-brand shrink-0" />
+                  <span>{selectedRedemptionCard.assetType}</span>
                 </p>
                 <p>
                   • <strong>Personal Benefit:</strong>{" "}
@@ -2304,11 +2401,11 @@ function Index() {
 
       {/* Local Merchant Partners & Claim Modal */}
       {merchantModalOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl rounded-[2.5rem] bg-white p-6 sm:p-8 shadow-2xl border border-white/60 my-8">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-3xl sm:rounded-[2.5rem] bg-white p-5 sm:p-8 shadow-2xl border border-white/60 my-4 sm:my-8">
             <button
               onClick={() => setMerchantModalOpen(false)}
-              className="absolute top-5 right-5 grid size-9 place-items-center rounded-full bg-cream text-ink hover:bg-rose-100 hover:text-rose-700 transition"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 grid size-9 place-items-center rounded-full bg-cream text-ink hover:bg-rose-100 hover:text-rose-700 transition"
             >
               <X className="size-5" />
             </button>
@@ -2455,7 +2552,7 @@ function Index() {
                       </div>
 
                       {/* Footer Actions */}
-                      <div className="mt-4 pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
+                      <div className="mt-4 pt-3 border-t border-ink/10 flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs font-extrabold text-brand-deep flex items-center gap-1">
                           <Coins className="size-3.5 text-accent-warm" />
                           {deal.pointsCost} Points
@@ -2468,7 +2565,9 @@ function Index() {
                             </span>
                             <button
                               onClick={() => {
-                                navigator.clipboard.writeText(claimedCodes[deal.id]);
+                                const code = claimedCodes[deal.id];
+                                if (!code) return;
+                                navigator.clipboard.writeText(code);
                                 setCopiedCode(deal.id);
                                 setTimeout(() => setCopiedCode(null), 2000);
                               }}

@@ -138,7 +138,9 @@ function TelegramOtpStep({
   };
 
   const boxClass = `rounded-xl border px-3.5 py-3 text-xs ${
-    isDark ? "border-zinc-800 bg-zinc-900/40 text-zinc-300" : "border-zinc-300 bg-zinc-50 text-zinc-700"
+    isDark
+      ? "border-zinc-800 bg-zinc-900/40 text-zinc-300"
+      : "border-zinc-300 bg-zinc-50 text-zinc-700"
   }`;
 
   if (state.kind === "verified") {
@@ -203,7 +205,9 @@ function TelegramOtpStep({
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               placeholder="123456"
               className={`w-28 rounded-lg border px-2.5 py-1.5 text-sm font-mono tracking-widest ${
-                isDark ? "border-zinc-700 bg-zinc-900 text-zinc-100" : "border-zinc-300 bg-white text-zinc-900"
+                isDark
+                  ? "border-zinc-700 bg-zinc-900 text-zinc-100"
+                  : "border-zinc-300 bg-white text-zinc-900"
               }`}
             />
             <button
@@ -318,7 +322,8 @@ function ResidentSignIn({
       ? "bg-zinc-950 text-zinc-100 border border-zinc-700 placeholder:text-zinc-500"
       : "bg-zinc-50 text-zinc-900 border border-zinc-300 placeholder:text-zinc-400"
   }`;
-  const buttonClass = "w-full rounded-xl bg-[#c4f224] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95 disabled:opacity-50";
+  const buttonClass =
+    "w-full rounded-xl bg-[#c4f224] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95 disabled:opacity-50";
 
   return (
     <div
@@ -358,7 +363,10 @@ function ResidentSignIn({
           <button onClick={submitWhatsAppPhone} disabled={busy} className={buttonClass}>
             {busy ? "Sending…" : "Send WhatsApp code"}
           </button>
-          <button onClick={() => setState({ kind: "choose" })} className="text-[11px] underline opacity-70 self-start">
+          <button
+            onClick={() => setState({ kind: "choose" })}
+            className="text-[11px] underline opacity-70 self-start"
+          >
             Back
           </button>
         </div>
@@ -415,9 +423,12 @@ const ACTIVITY_LABEL: Record<string, string> = {
 // exactly what's in civicrewards_activity_log for this resident, nothing
 // more, nothing invented.
 function ResidentActivityFeed({ isDark, bearerToken }: { isDark: boolean; bearerToken: string }) {
-  const [activity, setActivity] = useState<
-    Array<{ id: string; activityType: string; pointsDelta: number; createdAt: string }> | null
-  >(null);
+  const [activity, setActivity] = useState<Array<{
+    id: string;
+    activityType: string;
+    pointsDelta: number;
+    createdAt: string;
+  }> | null>(null);
 
   useEffect(() => {
     getResidentActivity({ data: { bearerToken } })
@@ -427,26 +438,50 @@ function ResidentActivityFeed({ isDark, bearerToken }: { isDark: boolean; bearer
 
   return (
     <div>
-      <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 mb-3">
+      <h3
+        className={`text-sm font-bold uppercase tracking-wider mb-3 ${
+          isDark ? "text-zinc-400" : "text-zinc-600"
+        }`}
+      >
         Recent Activity
       </h3>
       {activity === null && <p className="text-xs text-zinc-500">Loading…</p>}
       {activity?.length === 0 && (
-        <p className="text-xs text-zinc-500">No activity yet — claim an offer or redeem a reward to see it here.</p>
+        <p className="text-xs text-zinc-500">
+          No activity yet — claim an offer or redeem a reward to see it here.
+        </p>
       )}
       <div className="space-y-2">
         {activity?.map((a) => (
           <div
             key={a.id}
-            className={`rounded-xl border p-3 flex items-center justify-between ${
+            className={`rounded-xl border p-3 flex items-center justify-between gap-3 ${
               isDark ? "border-zinc-800 bg-zinc-900/60" : "border-zinc-200 bg-white"
             }`}
           >
-            <div>
-              <p className="text-xs font-bold text-zinc-200">{ACTIVITY_LABEL[a.activityType] ?? a.activityType}</p>
-              <p className="text-[10px] text-zinc-500 mt-0.5">{new Date(a.createdAt).toLocaleString()}</p>
+            <div className="min-w-0">
+              <p
+                className={`text-xs font-bold truncate ${
+                  isDark ? "text-zinc-200" : "text-zinc-900"
+                }`}
+              >
+                {ACTIVITY_LABEL[a.activityType] ?? a.activityType}
+              </p>
+              <p className="text-[10px] text-zinc-500 mt-0.5">
+                {new Date(a.createdAt).toLocaleString()}
+              </p>
             </div>
-            <span className={`text-sm font-extrabold ${a.pointsDelta >= 0 ? "text-lime-400" : "text-zinc-400"}`}>
+            <span
+              className={`text-sm font-extrabold shrink-0 ${
+                a.pointsDelta >= 0
+                  ? isDark
+                    ? "text-lime-400"
+                    : "text-emerald-700"
+                  : isDark
+                    ? "text-zinc-400"
+                    : "text-zinc-600"
+              }`}
+            >
               {a.pointsDelta >= 0 ? "+" : ""}
               {a.pointsDelta}
             </span>
@@ -480,7 +515,13 @@ const DEPARTMENTS: Array<{
   example: string;
   category: WardReportCategory;
 }> = [
-  { id: "water", name: "Water & Sanitation", icon: "💧", example: "JWAPP-40128554", category: "water" },
+  {
+    id: "water",
+    name: "Water & Sanitation",
+    icon: "💧",
+    example: "JWAPP-40128554",
+    category: "water",
+  },
   {
     id: "electricity",
     name: "Electricity & Power Outages",
@@ -509,7 +550,13 @@ const DEPARTMENTS: Array<{
     example: "PIKIT-10294",
     category: "refuse",
   },
-  { id: "parks", name: "Parks, Fallen Trees & Verges", icon: "🌳", example: "CPARK-4491", category: "other" },
+  {
+    id: "parks",
+    name: "Parks, Fallen Trees & Verges",
+    icon: "🌳",
+    example: "CPARK-4491",
+    category: "other",
+  },
   {
     id: "safety",
     name: "Metro Police & Public Safety Hazard",
@@ -559,8 +606,7 @@ function wardLabel(w: WardOption): string {
   return `Ward ${w.wardNumber} (${w.regionName}) — ${w.municipalityName}`;
 }
 
-const DEFAULT_WARD =
-  ALL_WARDS.find((w) => w.isLive) ?? ALL_WARDS[0]!;
+const DEFAULT_WARD = ALL_WARDS.find((w) => w.isLive) ?? ALL_WARDS[0]!;
 
 interface AdvertSlide {
   id: string;
@@ -629,7 +675,10 @@ const HYPERLOCAL_ADVERTS: AdvertSlide[] = [
 // a text-match approximation, not real ward-boundary geometry (no ward
 // boundary polygons exist in this app), so it's a starting guess for the
 // dropdown, never silently trusted — the user can always override it.
-async function detectWardFromLocation(): Promise<{ ward: WardOption | null; suburb: string } | null> {
+async function detectWardFromLocation(): Promise<{
+  ward: WardOption | null;
+  suburb: string;
+} | null> {
   if (!("geolocation" in navigator)) return null;
 
   const position = await new Promise<GeolocationPosition | null>((resolve) => {
@@ -863,7 +912,9 @@ export default function ReportAppPage() {
   const activeAdverts: AdvertSlide[] = [
     ...GLOBAL_ADVERTS,
     ...HYPERLOCAL_ADVERTS.filter(
-      (a) => a.wardNumber === selectedWard.wardNumber && a.municipalityId === selectedWard.municipalityId,
+      (a) =>
+        a.wardNumber === selectedWard.wardNumber &&
+        a.municipalityId === selectedWard.municipalityId,
     ),
   ];
 
@@ -909,7 +960,12 @@ export default function ReportAppPage() {
       alert("Please select a municipal department.");
       return;
     }
-    if (!reporterName.trim() || !reporterSuburb.trim() || !locationText.trim() || !description.trim()) {
+    if (
+      !reporterName.trim() ||
+      !reporterSuburb.trim() ||
+      !locationText.trim() ||
+      !description.trim()
+    ) {
       alert("Please fill in your name, suburb, address, and description.");
       return;
     }
@@ -957,33 +1013,33 @@ export default function ReportAppPage() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-200 font-sans ${
+      className={`min-h-screen overflow-x-hidden transition-colors duration-200 font-sans ${
         isDark ? "bg-[#0c0e12] text-zinc-100" : "bg-[#f4f6f8] text-zinc-900"
       }`}
     >
       {/* Top Prototype Context Bar */}
       <header
-        className={`border-b px-4 py-2.5 text-xs ${
+        className={`border-b px-3 sm:px-4 py-2.5 text-xs ${
           isDark
             ? "border-zinc-800/80 bg-zinc-950/80 text-zinc-400"
             : "border-zinc-200 bg-white/90 text-zinc-600"
         }`}
       >
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition whitespace-nowrap ${
                 isDark
                   ? "bg-lime-400 text-black hover:bg-lime-300"
                   : "bg-emerald-600 text-white hover:bg-emerald-700"
               }`}
             >
               <ArrowLeft className="size-3.5" />
-              <span>Back to Website Home</span>
+              <span>Back to Home</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <span
               className={`hidden sm:inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${
                 isDark ? "bg-zinc-800 text-lime-400" : "bg-zinc-100 text-emerald-700"
@@ -991,7 +1047,12 @@ export default function ReportAppPage() {
             >
               Resident Portal (Ward 115)
             </span>
-            <Link to="/councillor" className="text-zinc-400 hover:text-white transition text-xs">
+            <Link
+              to="/councillor"
+              className={`transition text-xs font-semibold whitespace-nowrap ${
+                isDark ? "text-zinc-400 hover:text-white" : "text-zinc-700 hover:text-zinc-950"
+              }`}
+            >
               Councillor Desk ↗
             </Link>
           </div>
@@ -999,33 +1060,35 @@ export default function ReportAppPage() {
       </header>
 
       {/* Main Container Mobile App Frame */}
-      <main className="mx-auto max-w-xl px-4 py-6 sm:py-8">
+      <main className="mx-auto max-w-xl px-3 sm:px-4 py-5 sm:py-8">
         {/* App Top Bar */}
-        <div className="flex items-center justify-between pb-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-2.5 pb-3">
+          <div className="min-w-0 flex-1">
             {/* Ward Selector */}
-            <div className="relative inline-block">
+            <div className="relative inline-block max-w-full">
               <button
                 onClick={() => setShowWardSelect(!showWardSelect)}
-                className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition ${
-                  isDark ? "text-zinc-400 hover:text-zinc-200" : "text-zinc-500 hover:text-zinc-800"
+                className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition max-w-full ${
+                  isDark ? "text-zinc-400 hover:text-zinc-200" : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
-                <span>
+                <span className="truncate">
                   WARD {selectedWard.wardNumber} · {selectedWard.municipalityName}
                 </span>
-                <ChevronDown className="size-3.5" />
+                <ChevronDown className="size-3.5 shrink-0" />
               </button>
               {locationStatus === "detecting" && (
                 <p className="mt-0.5 text-[10px] text-zinc-500">Detecting your location…</p>
               )}
               {locationAutoDetected && locationStatus === "detected" && (
-                <p className="mt-0.5 text-[10px] text-lime-500">📍 Auto-detected from your location</p>
+                <p className="mt-0.5 text-[10px] text-lime-500">
+                  📍 Auto-detected from your location
+                </p>
               )}
 
               {showWardSelect && (
                 <div
-                  className={`absolute left-0 top-6 z-30 w-80 rounded-xl border p-2 shadow-2xl ${
+                  className={`absolute left-0 top-6 z-30 w-[min(20rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] rounded-xl border p-2 shadow-2xl ${
                     isDark
                       ? "border-zinc-800 bg-zinc-900 text-zinc-200"
                       : "border-zinc-200 bg-white text-zinc-800"
@@ -1109,7 +1172,9 @@ export default function ReportAppPage() {
                             </button>
                           ))}
                           {filtered.length === 0 && (
-                            <p className="px-2 py-3 text-center text-xs text-zinc-500">No wards match "{wardSearch}"</p>
+                            <p className="px-2 py-3 text-center text-xs text-zinc-500">
+                              No wards match "{wardSearch}"
+                            </p>
                           )}
                         </>
                       );
@@ -1162,7 +1227,7 @@ export default function ReportAppPage() {
 
         {/* Navigation Tabs Bar matching screenshot */}
         <nav
-          className={`flex items-center border-b text-sm font-semibold mt-2 ${
+          className={`flex items-center overflow-x-auto border-b text-sm font-semibold mt-2 ${
             isDark ? "border-zinc-800/80" : "border-zinc-200"
           }`}
         >
@@ -1180,14 +1245,14 @@ export default function ReportAppPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative pb-3 pt-2.5 px-3 sm:px-4 text-xs sm:text-sm font-bold transition ${
+                className={`relative shrink-0 whitespace-nowrap pb-3 pt-2.5 px-3 sm:px-4 text-xs sm:text-sm font-bold transition ${
                   isActive
                     ? isDark
                       ? "text-lime-400 font-extrabold"
                       : "text-emerald-700 font-extrabold"
                     : isDark
                       ? "text-zinc-400 hover:text-zinc-200"
-                      : "text-zinc-500 hover:text-zinc-800"
+                      : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
                 {tab.label}
@@ -1235,12 +1300,14 @@ export default function ReportAppPage() {
               </div>
               <div
                 key={currentAd.id}
-                className={`mt-1.5 flex items-center justify-between rounded-2xl border p-4 sm:p-5 shadow-sm transition ${
+                className={`mt-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5 shadow-sm transition ${
                   isDark ? "border-zinc-800/90 bg-zinc-900/60" : "border-zinc-200 bg-white"
                 }`}
               >
-                <div>
-                  <h3 className="text-base sm:text-lg font-bold tracking-tight">{currentAd.title}</h3>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold tracking-tight">
+                    {currentAd.title}
+                  </h3>
                   <p
                     className={`mt-0.5 text-xs font-semibold ${
                       isDark ? "text-zinc-400" : "text-zinc-500"
@@ -1254,7 +1321,9 @@ export default function ReportAppPage() {
                     onClick={async () => {
                       const claimId = currentAd.onClaimId!;
                       if (!residentToken) {
-                        alert("Sign in with WhatsApp or Telegram on the Profile tab to claim real rewards.");
+                        alert(
+                          "Sign in with WhatsApp or Telegram on the Profile tab to claim real rewards.",
+                        );
                         return;
                       }
                       if (claimedSpecials.includes(claimId)) {
@@ -1269,27 +1338,36 @@ export default function ReportAppPage() {
                       }
                       try {
                         const { pointsBalance } = await recordResidentActivity({
-                          data: { bearerToken: residentToken, activityType: "advert_claim", pointsDelta: -120, metadata: { claimId } },
+                          data: {
+                            bearerToken: residentToken,
+                            activityType: "advert_claim",
+                            pointsDelta: -120,
+                            metadata: { claimId },
+                          },
                         });
                         setCredits(pointsBalance);
                         setClaimedSpecials((prev) => [...prev, claimId]);
-                        alert("🎉 Offer Claimed! 15% discount code CR-TUES-15 saved to your Rewards.");
+                        alert(
+                          "🎉 Offer Claimed! 15% discount code CR-TUES-15 saved to your Rewards.",
+                        );
                       } catch (err) {
                         alert(err instanceof Error ? err.message : "Could not claim this offer");
                       }
                     }}
-                    className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm ${
+                    className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
                       claimedSpecials.includes(currentAd.onClaimId)
                         ? "bg-zinc-700 text-zinc-300"
                         : "bg-[#c4f224] text-black hover:bg-lime-400"
                     }`}
                   >
-                    {claimedSpecials.includes(currentAd.onClaimId) ? "Claimed ✓" : currentAd.ctaLabel}
+                    {claimedSpecials.includes(currentAd.onClaimId)
+                      ? "Claimed ✓"
+                      : currentAd.ctaLabel}
                   </button>
                 ) : (
                   <Link
                     to={currentAd.href ?? "/"}
-                    className="rounded-full bg-[#c4f224] px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap"
+                    className="rounded-full bg-[#c4f224] px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap shrink-0"
                   >
                     {currentAd.ctaLabel}
                   </Link>
@@ -1376,8 +1454,13 @@ export default function ReportAppPage() {
             <form onSubmit={handleSubmit} className="space-y-4 pt-1">
               {/* Department Selector */}
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
-                  Department <span className="text-lime-400">*</span>
+                <label
+                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                    isDark ? "text-zinc-300" : "text-zinc-800"
+                  }`}
+                >
+                  Department{" "}
+                  <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                 </label>
                 <div className="relative">
                   <select
@@ -1404,8 +1487,13 @@ export default function ReportAppPage() {
               {/* Reporter Name + Suburb */}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
-                    Your Name <span className="text-lime-400">*</span>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
+                    }`}
+                  >
+                    Your Name{" "}
+                    <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1421,8 +1509,12 @@ export default function ReportAppPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
-                    Suburb <span className="text-lime-400">*</span>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
+                    }`}
+                  >
+                    Suburb <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1441,7 +1533,11 @@ export default function ReportAppPage() {
 
               {/* Municipal Reference Number */}
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
+                <label
+                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                    isDark ? "text-zinc-300" : "text-zinc-800"
+                  }`}
+                >
                   Municipal Reference Number
                 </label>
                 <input
@@ -1455,11 +1551,7 @@ export default function ReportAppPage() {
                       : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
                   }`}
                 />
-                <p
-                  className={`mt-1.5 text-[11px] sm:text-xs leading-relaxed ${
-                    isDark ? "text-zinc-500" : "text-zinc-500"
-                  }`}
-                >
+                <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-zinc-500">
                   Only if you already logged this with the department yourself — leave blank
                   otherwise. Looks like CPWEB5012172 or JWAPP-40128554.
                 </p>
@@ -1467,16 +1559,20 @@ export default function ReportAppPage() {
 
               {/* Location */}
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
+                <label
+                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                    isDark ? "text-zinc-300" : "text-zinc-800"
+                  }`}
+                >
                   Street Address / Intersection / Landmark
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col min-[380px]:flex-row gap-2">
                   <input
                     type="text"
                     value={locationText}
                     onChange={(e) => setLocationText(e.target.value)}
                     placeholder="e.g. Corner of Witkoppen Rd & Leslie Ave"
-                    className={`flex-1 rounded-xl border px-4 py-2.5 text-sm transition focus:outline-none focus:ring-2 ${
+                    className={`min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-sm transition focus:outline-none focus:ring-2 ${
                       isDark
                         ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
                         : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
@@ -1489,21 +1585,25 @@ export default function ReportAppPage() {
                         "Corner of William Nicol Dr & Witkoppen Rd, Fourways (GPS: -26.0192, 28.0054)",
                       );
                     }}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold flex items-center gap-1 shrink-0 transition ${
+                    className={`rounded-xl border px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1 shrink-0 transition ${
                       isDark
                         ? "border-zinc-700 bg-zinc-800 text-lime-400 hover:bg-zinc-700"
                         : "border-zinc-300 bg-zinc-100 text-emerald-700 hover:bg-zinc-200"
                     }`}
                   >
                     <MapPin className="size-3.5" />
-                    <span className="hidden sm:inline">Use GPS</span>
+                    <span>Use GPS</span>
                   </button>
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
+                <label
+                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                    isDark ? "text-zinc-300" : "text-zinc-800"
+                  }`}
+                >
                   Problem Description
                 </label>
                 <textarea
@@ -1521,7 +1621,11 @@ export default function ReportAppPage() {
 
               {/* Photo Upload simulation */}
               <div>
-                <label className="block text-xs sm:text-sm font-bold text-zinc-300 mb-1.5">
+                <label
+                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                    isDark ? "text-zinc-300" : "text-zinc-800"
+                  }`}
+                >
                   Photo Evidence (Earns +50 Bonus Credits)
                 </label>
                 <div
@@ -1571,9 +1675,9 @@ export default function ReportAppPage() {
                   className="mt-0.5 size-4 shrink-0 accent-lime-400"
                 />
                 <span>
-                  I agree that my name, address, suburb and this report's details will be shared with my ward
-                  councillor and the relevant municipal department, so the issue can be followed up. CivicRewards
-                  does not sell or use this information for anything else.
+                  I agree that my name, address, suburb and this report's details will be shared
+                  with my ward councillor and the relevant municipal department, so the issue can be
+                  followed up. CivicRewards does not sell or use this information for anything else.
                 </span>
               </label>
 
@@ -1583,13 +1687,19 @@ export default function ReportAppPage() {
                   report flow. Becomes a real required gate the moment
                   that's configured. */}
               {TELEGRAM_BOT_USERNAME && (
-                <TelegramOtpStep key={otpStepKey} isDark={isDark} onVerifiedChange={setOtpVerified} />
+                <TelegramOtpStep
+                  key={otpStepKey}
+                  isDark={isDark}
+                  onVerifiedChange={setOtpVerified}
+                />
               )}
 
               {/* Submit CTA */}
               <button
                 type="submit"
-                disabled={isSubmitting || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)}
+                disabled={
+                  isSubmitting || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)
+                }
                 className="w-full rounded-2xl bg-[#c4f224] py-3.5 sm:py-4 font-display text-base font-extrabold text-black shadow-md transition hover:bg-lime-400 active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
@@ -1611,11 +1721,15 @@ export default function ReportAppPage() {
         {/* Tab 2: RESOLVED (Community Feed) */}
         {activeTab === "resolved" && (
           <div className="mt-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold">
                 Recently Resolved in Ward {selectedWard.wardNumber}
               </h2>
-              <span className="text-xs text-lime-400 font-semibold">48 repairs this week</span>
+              <span
+                className={`text-xs font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
+              >
+                48 repairs this week
+              </span>
             </div>
 
             {resolvedIssues.map((item) => (
@@ -1625,21 +1739,39 @@ export default function ReportAppPage() {
                   isDark ? "border-zinc-800 bg-zinc-900/70" : "border-zinc-200 bg-white shadow-sm"
                 }`}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="inline-block rounded-md bg-lime-400/20 px-2 py-0.5 text-[10px] font-bold text-lime-400 uppercase tracking-wide">
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <span
+                      className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        isDark ? "bg-lime-400/20 text-lime-400" : "bg-emerald-100 text-emerald-800"
+                      }`}
+                    >
                       {item.dept}
                     </span>
-                    <h3 className="mt-1.5 text-sm sm:text-base font-bold text-white">
+                    <h3
+                      className={`mt-1.5 text-sm sm:text-base font-bold ${
+                        isDark ? "text-white" : "text-zinc-900"
+                      }`}
+                    >
                       {item.title}
                     </h3>
                   </div>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-400 shrink-0">
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 ${
+                      isDark
+                        ? "bg-emerald-500/20 text-emerald-400"
+                        : "bg-emerald-100 text-emerald-800"
+                    }`}
+                  >
                     Resolved ✓
                   </span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+                <div
+                  className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${
+                    isDark ? "text-zinc-400" : "text-zinc-600"
+                  }`}
+                >
                   <span className="flex items-center gap-1">
                     <Clock className="size-3.5 text-zinc-500" />
                     {item.turnaround}
@@ -1648,14 +1780,26 @@ export default function ReportAppPage() {
                     <User className="size-3.5 text-zinc-500" />
                     Reported by {item.reporter}
                   </span>
-                  <span className="font-semibold text-lime-400">
+                  <span
+                    className={`font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
+                  >
                     +{item.creditsAwarded} credits paid
                   </span>
                 </div>
 
-                <div className="mt-3.5 flex items-center justify-between border-t border-zinc-800/80 pt-3 text-xs text-zinc-400">
+                <div
+                  className={`mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs ${
+                    isDark ? "border-zinc-800/80 text-zinc-400" : "border-zinc-200 text-zinc-600"
+                  }`}
+                >
                   <span>{item.status}</span>
-                  <button className="flex items-center gap-1 text-zinc-300 hover:text-white">
+                  <button
+                    className={`flex items-center gap-1 font-semibold ${
+                      isDark
+                        ? "text-zinc-300 hover:text-white"
+                        : "text-zinc-700 hover:text-zinc-950"
+                    }`}
+                  >
                     <ThumbsUp className="size-3.5" />
                     Verify Quality (Confirm)
                   </button>
@@ -1669,11 +1813,11 @@ export default function ReportAppPage() {
         {activeTab === "rewards" && (
           <div className="mt-5 space-y-5">
             {/* Balance Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-900/60 to-zinc-900 border border-lime-500/30 p-5 text-white">
+            <div className="rounded-2xl bg-gradient-to-br from-emerald-900/90 to-zinc-900 border border-lime-500/30 p-5 text-white">
               <p className="text-xs font-bold uppercase tracking-wider text-lime-300">
                 Your CivicCredits Balance
               </p>
-              <div className="mt-2 flex items-baseline gap-2">
+              <div className="mt-2 flex flex-wrap items-baseline gap-2">
                 <span className="text-4xl sm:text-5xl font-extrabold text-[#c4f224]">
                   {credits}
                 </span>
@@ -1689,7 +1833,11 @@ export default function ReportAppPage() {
 
             {/* Redeem Options */}
             <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 mb-3">
+              <h3
+                className={`text-sm font-bold uppercase tracking-wider mb-3 ${
+                  isDark ? "text-zinc-400" : "text-zinc-600"
+                }`}
+              >
                 Redeem at Partner Stores
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1713,33 +1861,54 @@ export default function ReportAppPage() {
                         <span className="text-[10px] font-bold text-zinc-500 uppercase">
                           {rew.brand}
                         </span>
-                        <h4 className="text-sm font-bold text-zinc-100 mt-0.5">{rew.name}</h4>
+                        <h4
+                          className={`text-sm font-bold mt-0.5 ${
+                            isDark ? "text-zinc-100" : "text-zinc-900"
+                          }`}
+                        >
+                          {rew.name}
+                        </h4>
                       </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="text-xs font-extrabold text-[#c4f224]">
+                      <div className="mt-3 flex items-center justify-between gap-2">
+                        <span
+                          className={`text-xs font-extrabold ${
+                            isDark ? "text-[#c4f224]" : "text-emerald-700"
+                          }`}
+                        >
                           {rew.cost} Credits
                         </span>
                         <button
                           disabled={!canAfford}
                           onClick={async () => {
                             if (!residentToken) {
-                              alert("Sign in with WhatsApp or Telegram on the Profile tab to redeem real rewards.");
+                              alert(
+                                "Sign in with WhatsApp or Telegram on the Profile tab to redeem real rewards.",
+                              );
                               return;
                             }
                             try {
                               const { pointsBalance } = await recordResidentActivity({
-                                data: { bearerToken: residentToken, activityType: "reward_redeemed", pointsDelta: -rew.cost, metadata: { reward: rew.name } },
+                                data: {
+                                  bearerToken: residentToken,
+                                  activityType: "reward_redeemed",
+                                  pointsDelta: -rew.cost,
+                                  metadata: { reward: rew.name },
+                                },
                               });
                               setCredits(pointsBalance);
                               alert(`🎉 Redeemed ${rew.name}! Token code sent via SMS.`);
                             } catch (err) {
-                              alert(err instanceof Error ? err.message : "Could not redeem this reward");
+                              alert(
+                                err instanceof Error ? err.message : "Could not redeem this reward",
+                              );
                             }
                           }}
                           className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                             canAfford
                               ? "bg-lime-400 text-black hover:bg-lime-300"
-                              : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                              : isDark
+                                ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                                : "bg-zinc-100 text-zinc-500 cursor-not-allowed"
                           }`}
                         >
                           {canAfford ? "Redeem" : "Need Credits"}
@@ -1756,7 +1925,11 @@ export default function ReportAppPage() {
         {/* Tab 4: SPECIALS (Local Merchant Deals) */}
         {activeTab === "specials" && (
           <div className="mt-5 space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
+            <h3
+              className={`text-sm font-bold uppercase tracking-wider ${
+                isDark ? "text-zinc-400" : "text-zinc-600"
+              }`}
+            >
               Ward 115 Merchant Partner Deals
             </h3>
             {[
@@ -1785,10 +1958,20 @@ export default function ReportAppPage() {
                   isDark ? "border-zinc-800 bg-zinc-900/80" : "border-zinc-200 bg-white"
                 }`}
               >
-                <div>
-                  <h4 className="text-base font-bold text-white">{deal.title}</h4>
-                  <p className="text-xs font-semibold text-lime-400 mt-0.5">{deal.store}</p>
-                  <p className="text-xs text-zinc-400 mt-1">{deal.desc}</p>
+                <div className="min-w-0">
+                  <h4 className={`text-base font-bold ${isDark ? "text-white" : "text-zinc-900"}`}>
+                    {deal.title}
+                  </h4>
+                  <p
+                    className={`text-xs font-semibold mt-0.5 ${
+                      isDark ? "text-lime-400" : "text-emerald-700"
+                    }`}
+                  >
+                    {deal.store}
+                  </p>
+                  <p className={`text-xs mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                    {deal.desc}
+                  </p>
                 </div>
                 <button
                   onClick={() => alert(`🎉 Claimed deal at ${deal.store}!`)}
@@ -1809,18 +1992,22 @@ export default function ReportAppPage() {
             ) : (
               <>
                 <div
-                  className={`rounded-2xl border p-5 flex items-center gap-4 ${
+                  className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center gap-3.5 sm:gap-4 ${
                     isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-white"
                   }`}
                 >
-                  <div className="grid size-14 place-items-center rounded-full bg-lime-400 font-extrabold text-xl text-black">
+                  <div className="grid size-12 sm:size-14 place-items-center rounded-full bg-lime-400 font-extrabold text-lg sm:text-xl text-black shrink-0">
                     {(residentProfile.displayName ?? "Resident").slice(0, 2).toUpperCase()}
                   </div>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-extrabold text-white">
+                  <div className="flex-1 min-w-0">
+                    <h3
+                      className={`text-base sm:text-lg font-extrabold truncate ${
+                        isDark ? "text-white" : "text-zinc-900"
+                      }`}
+                    >
                       {residentProfile.displayName ?? "Resident"}
                     </h3>
-                    <p className="text-xs text-zinc-400">
+                    <p className={`text-xs ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
                       {residentProfile.wardNumber
                         ? `Ward ${residentProfile.wardNumber}${residentProfile.municipalityId ? ` · ${residentProfile.municipalityId.toUpperCase()}` : ""}`
                         : "Signed in resident"}
@@ -1842,7 +2029,13 @@ export default function ReportAppPage() {
                   <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                     CivicCredits Balance
                   </p>
-                  <p className="text-3xl font-black text-lime-400 mt-1">{credits}</p>
+                  <p
+                    className={`text-3xl font-black mt-1 ${
+                      isDark ? "text-lime-400" : "text-emerald-700"
+                    }`}
+                  >
+                    {credits}
+                  </p>
                 </div>
 
                 <ResidentActivityFeed isDark={isDark} bearerToken={residentToken} />

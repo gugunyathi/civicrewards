@@ -74,7 +74,7 @@ function WardCandidatesPage() {
   useEffect(refreshClaims, [candidateIds]);
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
       <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
         <div className="mx-auto flex max-w-3xl items-center gap-4">
           <Link
@@ -172,7 +172,7 @@ function CandidateRow({
 }) {
   return (
     <div className="rounded-2xl p-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <div className="min-w-0 flex items-center gap-3">
           {claim?.photoUrl ? (
             <img
@@ -197,7 +197,7 @@ function CandidateRow({
       <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${BORDER}` }}>
         {claim ? (
           <div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div
                 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide"
                 style={{ color: ACCENT }}
@@ -237,7 +237,7 @@ function CandidateRow({
         ) : (
           <button
             onClick={onClaim}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-center whitespace-normal transition"
             style={{ background: ACCENT, color: "#0a0a0a" }}
           >
             Claim your Shadow Councillor profile — R{CLAIM_PRICE_ZAR}
@@ -322,9 +322,9 @@ function ClaimModal({
 
   if (editToken) {
     return (
-      <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
         <div
-          className="relative w-full max-w-md rounded-2xl p-6 text-center"
+          className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 text-center"
           style={{ background: CARD, border: `1px solid ${BORDER}` }}
         >
           <ShieldCheck className="size-8 mx-auto mb-3" style={{ color: ACCENT }} />
@@ -368,9 +368,9 @@ function ClaimModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
       <div
-        className="relative w-full max-w-md rounded-2xl p-6"
+        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6"
         style={{ background: CARD, border: `1px solid ${BORDER}` }}
       >
         <button
@@ -504,9 +504,9 @@ function ReportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4">
       <div
-        className="relative w-full max-w-md rounded-2xl p-6"
+        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6"
         style={{ background: CARD, border: `1px solid ${BORDER}` }}
       >
         <button

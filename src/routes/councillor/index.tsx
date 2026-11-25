@@ -1,16 +1,38 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, LayoutGrid, Search, Smartphone, Users, Vote } from "lucide-react";
-import { TOP_MUNICIPALITIES, WARDS_BY_MUNICIPALITY, getPublicWardSummary, type WardListing } from "@/lib/wardDirectory";
-import { getCandidateMunicipalities, type CandidateMunicipality } from "@/lib/electionCandidateDirectory";
+import {
+  ArrowLeft,
+  ChevronDown,
+  LayoutGrid,
+  MapPin,
+  Moon,
+  Search,
+  Smartphone,
+  Sun,
+  User,
+  Users,
+  Vote,
+  X,
+} from "lucide-react";
+import {
+  TOP_MUNICIPALITIES,
+  WARDS_BY_MUNICIPALITY,
+  getPublicWardSummary,
+  type WardListing,
+} from "@/lib/wardDirectory";
+import {
+  getCandidateMunicipalities,
+  type CandidateMunicipality,
+} from "@/lib/electionCandidateDirectory";
+import {
+  PartyEmblem,
+  getCouncillorInitials,
+  getPartyTheme,
+} from "@/components/councillor/partyTheme";
+import { useDirectoryTheme } from "@/components/councillor/useDirectoryTheme";
 
 type ExplorerTab = "wards" | "councillors";
 
-// The 9 municipalities above already have real sitting-councillor data (see
-// TOP_MUNICIPALITIES) — their matching slugs in the nationwide 2026
-// candidate directory, confirmed by direct lookup against
-// election_2026_municipalities so the "all other municipalities" list below
-// never double-lists one of these 9 under a slightly different name.
 const TOP_MUNICIPALITY_CANDIDATE_SLUGS: Record<string, string> = {
   coj: "city-of-johannesburg-jhb",
   coct: "city-of-cape-town-cpt",
@@ -37,11 +59,8 @@ export const Route = createFileRoute("/councillor/")({
   component: CouncillorDirectoryPage,
 });
 
-const ACCENT = "#C6FF3D";
-const CARD = "#161b22";
-const BORDER = "rgba(255,255,255,0.08)";
-
 function CouncillorDirectoryPage() {
+  const { theme, setTheme, isDark } = useDirectoryTheme();
   const [selectedId, setSelectedId] = useState(TOP_MUNICIPALITIES[0]!.id);
   const [search, setSearch] = useState("");
   const [openCounts, setOpenCounts] = useState<Record<string, number | null>>({});
@@ -50,13 +69,15 @@ function CouncillorDirectoryPage() {
   const [showMore, setShowMore] = useState(false);
   const [moreSearch, setMoreSearch] = useState("");
 
-  const wards = WARDS_BY_MUNICIPALITY[selectedId] ?? [];
+  const wards = useMemo(() => WARDS_BY_MUNICIPALITY[selectedId] ?? [], [selectedId]);
   const selected = TOP_MUNICIPALITIES.find((m) => m.id === selectedId)!;
   const candidateSlugForSelected = TOP_MUNICIPALITY_CANDIDATE_SLUGS[selectedId];
 
   useEffect(() => {
     getCandidateMunicipalities()
-      .then((list) => setMoreMunicipalities(list.filter((m) => !TOP_MUNICIPALITY_SLUG_SET.has(m.slug))))
+      .then((list) =>
+        setMoreMunicipalities(list.filter((m) => !TOP_MUNICIPALITY_SLUG_SET.has(m.slug))),
+      )
       .catch(() => setMoreMunicipalities([]));
   }, []);
 
@@ -69,10 +90,6 @@ function CouncillorDirectoryPage() {
   }, [moreMunicipalities, moreSearch]);
 
   useEffect(() => {
-    // Keyed by municipalityId+wardNumber, not wardNumber alone — ward
-    // numbers restart at 1 in every municipality, so "ward 1" in Cape Town
-    // and "ward 1" in Johannesburg would otherwise silently share one
-    // cached count.
     wards.forEach((w) => {
       const key = `${w.municipalityId}-${w.wardNumber}`;
       if (openCounts[key] !== undefined) return;
@@ -94,237 +111,653 @@ function CouncillorDirectoryPage() {
       (w) =>
         w.wardNumber.toLowerCase().includes(q) ||
         w.regionName.toLowerCase().includes(q) ||
-        (w.councillorName ?? "").toLowerCase().includes(q),
+        (w.councillorName ?? "").toLowerCase().includes(q) ||
+        (w.party ?? "").toLowerCase().includes(q),
     );
   }, [wards, search]);
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
-      <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+    <div
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+        isDark
+          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-cream text-ink selection:bg-brand selection:text-white"
+      }`}
+    >
+      {/* Sticky CivicRewards Header */}
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+          isDark
+            ? "border-slate-800 bg-[#161b22]/90"
+            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+        }`}
+      >
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
+                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+              }`}
             >
               <ArrowLeft className="size-3.5" />
-              <span className="hidden sm:inline">Back to Website Home</span>
-              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Website Home</span>
+              <span className="sm:hidden">Home</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards</p>
-              <span className="hidden sm:inline-block rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                Councillor Directory
-              </span>
-            </div>
+
+            <Link to="/" className="flex items-center gap-2 min-w-0 group">
+              <div
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
+                  isDark
+                    ? "bg-emerald-500 text-slate-950"
+                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                }`}
+              >
+                C
+              </div>
+              <div className="leading-tight min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p
+                    className={`font-display text-sm sm:text-base font-extrabold truncate ${
+                      isDark ? "text-white" : "text-brand-deep"
+                    }`}
+                  >
+                    CivicRewards
+                  </p>
+                  <span
+                    className={`hidden md:inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      isDark ? "bg-emerald-500/20 text-emerald-400" : "bg-mint text-brand-deep"
+                    }`}
+                  >
+                    Councillor Directory
+                  </span>
+                </div>
+              </div>
+            </Link>
           </div>
-          <div className="flex items-center gap-2.5">
+
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Light / Dark Mode Selector (Light Default) */}
+            <div
+              role="group"
+              aria-label="Color theme"
+              className={`inline-flex items-center rounded-xl p-0.5 border ${
+                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setTheme("light")}
+                aria-pressed={theme === "light"}
+                title="Light mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
+                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Sun className="size-3.5 text-accent-warm" />
+                <span className="hidden sm:inline">Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme("dark")}
+                aria-pressed={theme === "dark"}
+                title="Dark mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
+                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                }`}
+              >
+                <Moon className="size-3.5" />
+                <span className="hidden sm:inline">Dark</span>
+              </button>
+            </div>
+
             <Link
               to="/ReportApp"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-emerald-400 font-semibold px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 transition"
+              className={`hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border transition ${
+                isDark
+                  ? "text-slate-300 hover:text-emerald-400 bg-slate-800/80 border-slate-700"
+                  : "text-ink/80 hover:text-brand-deep bg-white border-ink/15 hover:border-brand/30"
+              }`}
             >
               <Smartphone className="size-3.5" />
-              Resident App
+              Reporting App
             </Link>
+
             <Link
               to="/councillor/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-display text-xs sm:text-sm font-bold transition ${
+                isDark
+                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+              }`}
             >
-              Councillor Sign In
+              <span className="hidden sm:inline">Councillor Sign In</span>
+              <span className="sm:hidden">Sign In</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col md:flex-row gap-6">
-        {/* Left panel — Top 9 municipalities, ~25% width */}
-        <aside className="md:w-[25%] shrink-0 min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 px-1">
-            Municipalities
-          </p>
-          <nav className="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-1">
-            {TOP_MUNICIPALITIES.map((m) => {
-              const active = m.id === selectedId;
-              return (
-                <button
-                  key={m.id}
-                  onClick={() => setSelectedId(m.id)}
-                  className="shrink-0 md:shrink text-left rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap md:whitespace-normal"
-                  style={{
-                    background: active ? "rgba(198,255,61,0.1)" : "transparent",
-                    border: `1px solid ${active ? ACCENT + "60" : BORDER}`,
-                    color: active ? ACCENT : "rgba(226,232,240,0.7)",
-                  }}
+      <main className="mx-auto max-w-6xl px-3 sm:px-6 py-4 sm:py-7 space-y-5 sm:space-y-6">
+        {/* Hero Directory Intro Banner */}
+        <section
+          className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 border transition-colors ${
+            isDark
+              ? "border-slate-800 bg-[#161b22]"
+              : "border-white/70 bg-white shadow-[0_18px_40px_-28px_rgba(42,50,56,0.35)]"
+          }`}
+        >
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                    isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+                  }`}
                 >
-                  {m.name}
-                  {!m.connected && (
-                    <span className="ml-1.5 text-[10px] font-normal text-slate-500">soon</span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <button
-            onClick={() => setShowMore((v) => !v)}
-            className="mt-3 flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition"
-            style={{ border: `1px solid ${BORDER}`, color: "rgba(226,232,240,0.6)" }}
-          >
-            <span>
-              {showMore
-                ? "Hide other municipalities"
-                : `Show all municipalities${moreMunicipalities.length ? ` (+${moreMunicipalities.length} more)` : ""}`}
-            </span>
-            <ChevronDown
-              className="size-3.5 shrink-0 transition-transform"
-              style={{ transform: showMore ? "rotate(180deg)" : "none" }}
-            />
-          </button>
-
-          {showMore && (
-            <div className="mt-2">
-              <p className="text-[11px] text-slate-500 px-1 mb-2">
-                No sitting-councillor data yet for these — tap one to see its 2026 election
-                candidates instead.
-              </p>
-              <div className="relative mb-2">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-500" />
-                <input
-                  type="text"
-                  value={moreSearch}
-                  onChange={(e) => setMoreSearch(e.target.value)}
-                  placeholder="Search municipality or province..."
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-8 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-                />
+                  <MapPin className="size-3" />
+                  South Africa Municipal Directory
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    isDark ? "bg-slate-800 text-slate-300" : "bg-gold/35 text-ink"
+                  }`}
+                >
+                  LGE 2026 Ready
+                </span>
               </div>
-              <nav className="flex flex-col gap-1 max-h-[50vh] overflow-y-auto pr-1">
-                {filteredMoreMunicipalities.map((m) => (
-                  <Link
-                    key={m.slug}
-                    to="/candidates"
-                    search={{ m: m.slug }}
-                    className="text-left rounded-xl px-3.5 py-2 text-xs font-semibold transition"
-                    style={{ border: `1px solid ${BORDER}`, color: "rgba(226,232,240,0.6)" }}
-                  >
-                    <span className="block truncate">{m.name}</span>
-                    <span className="block text-[10px] font-normal text-slate-500">{m.province}</span>
-                  </Link>
-                ))}
-                {filteredMoreMunicipalities.length === 0 && moreMunicipalities.length > 0 && (
-                  <p className="text-xs text-slate-500 px-1 py-2">No municipality matches "{moreSearch}".</p>
-                )}
-              </nav>
+              <h1
+                className={`mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight ${
+                  isDark ? "text-white" : "text-ink"
+                }`}
+              >
+                Find Your Ward Councillor
+              </h1>
+              <p
+                className={`mt-1 text-xs sm:text-sm max-w-2xl leading-relaxed ${
+                  isDark ? "text-slate-400" : "text-ink/75"
+                }`}
+              >
+                Select your city and tap any ward card to view councillor details, direct WhatsApp
+                &amp; Telegram community channels, and CivicRewards service reporting.
+              </p>
             </div>
-          )}
-        </aside>
 
-        {/* Right panel — ward explorer, ~75% width */}
-        <section className="flex-1 min-w-0">
-          <div
-            className="sticky top-[61px] z-30 -mx-1 px-1 pb-3 pt-1 flex flex-col sm:flex-row gap-2.5 sm:items-center"
-            style={{ background: "#0d1117" }}
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-500" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by Ward Number (e.g. Ward 115) or Councillor Name..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 pl-9 pr-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-              />
-            </div>
-            <div
-              className="inline-flex items-center gap-1 rounded-xl p-1 shrink-0"
-              style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${BORDER}` }}
-            >
-              <button
-                onClick={() => setTab("wards")}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
-                style={
-                  tab === "wards"
-                    ? { background: "rgba(198,255,61,0.1)", border: `1px solid ${ACCENT}60`, color: ACCENT }
-                    : { background: "transparent", border: "1px solid transparent", color: "rgba(226,232,240,0.55)" }
-                }
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div
+                className={`rounded-xl px-3.5 py-2 border text-center ${
+                  isDark ? "border-slate-700 bg-slate-900/70" : "border-brand/15 bg-cream"
+                }`}
               >
-                <LayoutGrid className="size-3.5" />
-                Wards
-              </button>
-              <button
-                onClick={() => setTab("councillors")}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
-                style={
-                  tab === "councillors"
-                    ? { background: "rgba(198,255,61,0.1)", border: `1px solid ${ACCENT}60`, color: ACCENT }
-                    : { background: "transparent", border: "1px solid transparent", color: "rgba(226,232,240,0.55)" }
-                }
-              >
-                <Users className="size-3.5" />
-                Councillors
-              </button>
+                <p
+                  className={`font-display text-lg sm:text-xl font-extrabold leading-none ${
+                    isDark ? "text-emerald-400" : "text-brand-deep"
+                  }`}
+                >
+                  {wards.length}
+                </p>
+                <p
+                  className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
+                    isDark ? "text-slate-400" : "text-ink/65"
+                  }`}
+                >
+                  {selected.abbreviation} Wards
+                </p>
+              </div>
               <Link
-                to="/candidates"
-                search={candidateSlugForSelected ? { m: candidateSlugForSelected } : {}}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
-                style={{ background: "transparent", border: "1px solid transparent", color: "rgba(226,232,240,0.55)" }}
+                to="/ReportApp"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 font-display text-xs sm:text-sm font-bold transition ${
+                  isDark
+                    ? "bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700"
+                    : "bg-accent-warm text-white shadow-[0_3px_0_oklch(0.616_0.144_47.6)] hover:bg-accent-deep active:translate-y-0.5 active:shadow-none"
+                }`}
               >
-                <Vote className="size-3.5" />
-                Candidates
+                <Smartphone className="size-4" />
+                Report a Problem
               </Link>
             </div>
           </div>
+        </section>
 
-          <div className="mt-2">
-            <h1 className="font-extrabold text-lg sm:text-xl text-white">{selected.name}</h1>
-            <p className="text-xs text-slate-400 mt-1">
-              {wards.length === 0
-                ? "This municipality isn't connected yet — check back soon."
-                : `${filteredWards.length} of ${wards.length} ${tab === "wards" ? "ward" : "councillor"}${wards.length === 1 ? "" : "s"} shown.`}
-            </p>
+        <div className="flex flex-col md:flex-row gap-5 sm:gap-6 items-start">
+          {/* Mobile Municipality Horizontal Strip (< md) */}
+          <div className="w-full md:hidden space-y-2">
+            <div className="flex items-center justify-between px-0.5">
+              <p
+                className={`text-[11px] font-black uppercase tracking-wider ${
+                  isDark ? "text-slate-200" : "text-slate-950"
+                }`}
+              >
+                Municipalities
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowMore((v) => !v)}
+                className={`text-[11px] font-bold inline-flex items-center gap-1 ${
+                  isDark ? "text-emerald-400" : "text-brand-deep"
+                }`}
+              >
+                {showMore ? "Hide other cities" : `+${moreMunicipalities.length || ""} more`}
+                <ChevronDown
+                  className={`size-3.5 transition-transform ${showMore ? "rotate-180" : ""}`}
+                />
+              </button>
+            </div>
+
+            <nav className="flex gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory">
+              {TOP_MUNICIPALITIES.map((m) => {
+                const active = m.id === selectedId;
+                const count = (WARDS_BY_MUNICIPALITY[m.id] ?? []).length;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedId(m.id)}
+                    className={`snap-start shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold transition border flex items-center gap-1.5 ${
+                      active
+                        ? isDark
+                          ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300"
+                          : "bg-brand border-brand-deep text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                        : isDark
+                          ? "bg-[#161b22] border-slate-800 text-white"
+                          : "bg-white border-ink/15 text-slate-950"
+                    }`}
+                  >
+                    <span>{m.abbreviation}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                        active
+                          ? isDark
+                            ? "bg-emerald-500/30 text-emerald-200"
+                            : "bg-white/20 text-white"
+                          : isDark
+                            ? "bg-slate-800 text-slate-300"
+                            : "bg-cream text-slate-900"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {showMore && (
+              <div
+                className={`rounded-2xl p-3 border ${
+                  isDark ? "bg-[#161b22] border-slate-800" : "bg-white border-ink/10 shadow-sm"
+                }`}
+              >
+                <p className={`text-[11px] mb-2 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+                  Tap a municipality below to browse its 2026 election candidates:
+                </p>
+                <div className="relative mb-2">
+                  <Search
+                    className={`absolute left-3 top-1/2 -translate-y-1/2 size-3.5 ${
+                      isDark ? "text-slate-500" : "text-ink/45"
+                    }`}
+                  />
+                  <input
+                    type="text"
+                    value={moreSearch}
+                    onChange={(e) => setMoreSearch(e.target.value)}
+                    placeholder="Search municipality or province..."
+                    className={`w-full rounded-xl border pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 ${
+                      isDark
+                        ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
+                        : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand"
+                    }`}
+                  />
+                </div>
+                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
+                  {filteredMoreMunicipalities.map((m) => (
+                    <Link
+                      key={m.slug}
+                      to="/candidates"
+                      search={{ m: m.slug }}
+                      className={`rounded-xl px-3 py-2 text-xs font-extrabold border transition ${
+                        isDark
+                          ? "border-slate-800 text-white hover:border-emerald-500/40"
+                          : "border-ink/15 text-slate-950 hover:bg-mint/50"
+                      }`}
+                    >
+                      <span className="block truncate font-extrabold">{m.name}</span>
+                      <span
+                        className={`block text-[10px] font-semibold ${isDark ? "text-slate-400" : "text-slate-700"}`}
+                      >
+                        {m.province}
+                      </span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            )}
           </div>
 
-          {wards.length === 0 ? (
-            <div
-              className="mt-5 rounded-2xl p-8 text-center"
-              style={{ background: CARD, border: `1px solid ${BORDER}` }}
+          {/* Desktop Municipality Sidebar (md+) */}
+          <aside
+            className={`hidden md:block md:w-[250px] lg:w-[275px] shrink-0 rounded-2xl p-3 border sticky top-[76px] ${
+              isDark
+                ? "border-slate-800 bg-[#161b22]"
+                : "border-white/80 bg-white shadow-[0_14px_32px_-22px_rgba(42,50,56,0.3)]"
+            }`}
+          >
+            <p
+              className={`text-xs font-black uppercase tracking-wider mb-2.5 px-2 ${
+                isDark ? "text-slate-200" : "text-slate-950"
+              }`}
             >
-              <p className="text-sm text-slate-300 font-semibold">Not yet connected</p>
-              <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto">
-                {tab === "wards"
-                  ? `We don't have real ward or councillor data for ${selected.name} yet. City of Johannesburg's Ward 115 is live today — more municipalities are on our roadmap.`
-                  : `No councillors listed for ${selected.name} yet. City of Johannesburg's Ward 115 has a real, claimed councillor today — more municipalities are on our roadmap.`}
-              </p>
-            </div>
-          ) : tab === "wards" ? (
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {filteredWards.map((w) => (
-                <WardCard
-                  key={`${w.municipalityId}-${w.wardNumber}`}
-                  ward={w}
-                  openCount={openCounts[`${w.municipalityId}-${w.wardNumber}`]}
+              Municipalities
+            </p>
+            <nav className="flex flex-col gap-1.5">
+              {TOP_MUNICIPALITIES.map((m) => {
+                const active = m.id === selectedId;
+                const count = (WARDS_BY_MUNICIPALITY[m.id] ?? []).length;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedId(m.id)}
+                    className={`w-full text-left rounded-xl px-3 py-2.5 text-xs lg:text-[13px] font-extrabold transition flex items-center justify-between gap-2 border ${
+                      active
+                        ? isDark
+                          ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
+                          : "bg-brand border-brand-deep text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                        : isDark
+                          ? "border-transparent text-white hover:bg-slate-800/70"
+                          : "border-transparent text-slate-950 hover:bg-cream"
+                    }`}
+                  >
+                    <span className="truncate font-extrabold">{m.name}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${
+                        active
+                          ? isDark
+                            ? "bg-emerald-500/25 text-emerald-200"
+                            : "bg-white/20 text-white"
+                          : isDark
+                            ? "bg-slate-800 text-slate-300"
+                            : "bg-cream text-slate-900"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setShowMore((v) => !v)}
+              className={`mt-3 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-extrabold border transition ${
+                isDark
+                  ? "border-slate-800 text-slate-200 hover:bg-slate-800/70"
+                  : "border-ink/15 text-slate-950 hover:bg-cream"
+              }`}
+            >
+              <span className="truncate">
+                {showMore
+                  ? "Hide other municipalities"
+                  : `All municipalities${moreMunicipalities.length ? ` (+${moreMunicipalities.length})` : ""}`}
+              </span>
+              <ChevronDown
+                className={`size-3.5 shrink-0 transition-transform ${showMore ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {showMore && (
+              <div className="mt-2.5">
+                <p
+                  className={`text-[11px] px-1 mb-2 leading-snug ${
+                    isDark ? "text-slate-400" : "text-ink/70"
+                  }`}
+                >
+                  Tap any municipality below to view its 2026 election candidates.
+                </p>
+                <div className="relative mb-2">
+                  <Search
+                    className={`absolute left-3 top-1/2 -translate-y-1/2 size-3.5 ${
+                      isDark ? "text-slate-500" : "text-ink/45"
+                    }`}
+                  />
+                  <input
+                    type="text"
+                    value={moreSearch}
+                    onChange={(e) => setMoreSearch(e.target.value)}
+                    placeholder="Search municipality..."
+                    className={`w-full rounded-xl border pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 ${
+                      isDark
+                        ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
+                        : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand"
+                    }`}
+                  />
+                </div>
+                <nav className="flex flex-col gap-1 max-h-[42vh] overflow-y-auto pr-1">
+                  {filteredMoreMunicipalities.map((m) => (
+                    <Link
+                      key={m.slug}
+                      to="/candidates"
+                      search={{ m: m.slug }}
+                      className={`rounded-xl px-3 py-2 text-xs font-extrabold border transition ${
+                        isDark
+                          ? "border-slate-800 text-white hover:border-emerald-500/40"
+                          : "border-ink/15 text-slate-950 hover:bg-mint/40"
+                      }`}
+                    >
+                      <span className="block truncate font-extrabold">{m.name}</span>
+                      <span
+                        className={`block text-[10px] font-semibold ${
+                          isDark ? "text-slate-400" : "text-slate-700"
+                        }`}
+                      >
+                        {m.province}
+                      </span>
+                    </Link>
+                  ))}
+                  {filteredMoreMunicipalities.length === 0 && moreMunicipalities.length > 0 && (
+                    <p className={`text-xs px-1 py-2 ${isDark ? "text-slate-500" : "text-ink/55"}`}>
+                      No municipality matches "{moreSearch}".
+                    </p>
+                  )}
+                </nav>
+              </div>
+            )}
+          </aside>
+
+          {/* Right Panel — Ward & Councillor Explorer */}
+          <section className="flex-1 min-w-0 w-full">
+            {/* Sticky Search + View Tabs */}
+            <div
+              className={`sticky top-[52px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col lg:flex-row gap-2.5 lg:items-center ${
+                isDark ? "bg-[#0d1117]/95" : "bg-cream/95"
+              }`}
+            >
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className={`absolute left-3.5 top-1/2 -translate-y-1/2 size-4 ${
+                    isDark ? "text-slate-400" : "text-ink/45"
+                  }`}
                 />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-5 flex flex-col gap-2.5">
-              {filteredWards.map((w) => (
-                <CouncillorRow
-                  key={`${w.municipalityId}-${w.wardNumber}`}
-                  ward={w}
-                  openCount={openCounts[`${w.municipalityId}-${w.wardNumber}`]}
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search Ward #, Councillor, Party, or Suburb..."
+                  className={`w-full rounded-xl border pl-10 pr-9 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 ${
+                    isDark
+                      ? "border-slate-700 bg-[#161b22] text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
+                      : "border-ink/15 bg-white text-ink placeholder:text-ink/45 shadow-xs focus:ring-brand"
+                  }`}
                 />
-              ))}
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 transition ${
+                      isDark
+                        ? "text-slate-400 hover:bg-slate-800 hover:text-white"
+                        : "text-ink/45 hover:bg-cream hover:text-ink"
+                    }`}
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div
+                className={`grid grid-cols-3 sm:inline-flex items-center gap-1 rounded-xl p-1 border shrink-0 ${
+                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-xs"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setTab("wards")}
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition ${
+                    tab === "wards"
+                      ? isDark
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                        : "bg-brand text-white shadow-xs"
+                      : isDark
+                        ? "text-slate-400 hover:text-white"
+                        : "text-ink/70 hover:text-ink"
+                  }`}
+                >
+                  <LayoutGrid className="size-3.5 shrink-0" />
+                  <span>Wards</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("councillors")}
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition ${
+                    tab === "councillors"
+                      ? isDark
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                        : "bg-brand text-white shadow-xs"
+                      : isDark
+                        ? "text-slate-400 hover:text-white"
+                        : "text-ink/70 hover:text-ink"
+                  }`}
+                >
+                  <Users className="size-3.5 shrink-0" />
+                  <span>List</span>
+                </button>
+                <Link
+                  to="/candidates"
+                  search={candidateSlugForSelected ? { m: candidateSlugForSelected } : {}}
+                  className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition ${
+                    isDark
+                      ? "text-slate-400 hover:text-emerald-300"
+                      : "text-ink/70 hover:text-brand-deep"
+                  }`}
+                >
+                  <Vote className="size-3.5 shrink-0" />
+                  <span>Candidates</span>
+                </Link>
+              </div>
             </div>
-          )}
-        </section>
+
+            {/* Active City Heading */}
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h2
+                  className={`font-display text-xl sm:text-2xl font-extrabold tracking-tight ${
+                    isDark ? "text-white" : "text-ink"
+                  }`}
+                >
+                  {selected.name}
+                </h2>
+                <p className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+                  {wards.length === 0
+                    ? "This municipality isn't connected yet — check back soon."
+                    : `Showing ${filteredWards.length} of ${wards.length} ${
+                        tab === "wards" ? "ward" : "councillor"
+                      }${wards.length === 1 ? "" : "s"}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Results */}
+            {wards.length === 0 ? (
+              <div
+                className={`mt-5 rounded-2xl p-8 text-center border ${
+                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                }`}
+              >
+                <p
+                  className={`font-display text-base font-bold ${
+                    isDark ? "text-slate-200" : "text-ink"
+                  }`}
+                >
+                  Not yet connected
+                </p>
+                <p
+                  className={`text-xs mt-1.5 max-w-md mx-auto ${
+                    isDark ? "text-slate-400" : "text-ink/65"
+                  }`}
+                >
+                  We don't have ward data for {selected.name} yet. More municipalities are being
+                  added continuously.
+                </p>
+              </div>
+            ) : filteredWards.length === 0 ? (
+              <div
+                className={`mt-5 rounded-2xl p-8 text-center border ${
+                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                }`}
+              >
+                <p
+                  className={`font-display text-base font-bold ${
+                    isDark ? "text-slate-200" : "text-ink"
+                  }`}
+                >
+                  No wards match "{search}"
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    isDark
+                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                      : "bg-brand text-white hover:bg-brand-deep"
+                  }`}
+                >
+                  Reset Search
+                </button>
+              </div>
+            ) : tab === "wards" ? (
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
+                {filteredWards.map((w) => (
+                  <WardCard
+                    key={`${w.municipalityId}-${w.wardNumber}`}
+                    ward={w}
+                    openCount={openCounts[`${w.municipalityId}-${w.wardNumber}`]}
+                    isDark={isDark}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-col gap-2.5">
+                {filteredWards.map((w) => (
+                  <CouncillorRow
+                    key={`${w.municipalityId}-${w.wardNumber}`}
+                    ward={w}
+                    openCount={openCounts[`${w.municipalityId}-${w.wardNumber}`]}
+                    isDark={isDark}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       </main>
     </div>
   );
 }
 
-// Split "Baronetcy Estate / De Duin (+10 more)" into the individual named
-// suburbs plus the trailing count, so the card can render them as real
-// chips instead of one truncated line.
 function splitNeighbourhoods(regionName: string): { names: string[]; more: number } {
   const match = regionName.match(/^(.*?)\s*\(\+(\d+)\s*more\)$/);
   const base = match?.[1] ?? regionName;
@@ -336,110 +769,222 @@ function splitNeighbourhoods(regionName: string): { names: string[]; more: numbe
   return { names, more };
 }
 
-function PartyBadge({ party }: { party: string | null }) {
-  if (!party) return null;
-  return (
-    <span
-      className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-      style={{ background: "rgba(255,255,255,0.06)", color: "rgba(226,232,240,0.75)", border: `1px solid ${BORDER}` }}
-    >
-      {party}
-    </span>
-  );
-}
-
-function WardCard({ ward: w, openCount }: { ward: WardListing; openCount: number | null | undefined }) {
+function WardCard({
+  ward: w,
+  openCount,
+  isDark,
+}: {
+  ward: WardListing;
+  openCount: number | null | undefined;
+  isDark: boolean;
+}) {
   const { names, more } = splitNeighbourhoods(w.regionName);
+  const theme = getPartyTheme(w.party);
+  const isWard115Coj = w.municipalityId === "coj" && w.wardNumber === "115";
+  const displayName = isWard115Coj
+    ? "Councillor Mark Van der Merwe"
+    : w.councillorName
+      ? `Councillor ${w.councillorName}`
+      : "Unclaimed profile";
+  const areaText =
+    names.length > 0 && w.regionName !== "Area not yet listed"
+      ? `${names.slice(0, 2).join(" • ")}${
+          more > 0 || names.length > 2 ? ` (+${more || names.length - 2})` : ""
+        }`
+      : "Area not yet listed";
+
   return (
     <Link
       to="/councillor/$municipalityId/$wardNumber"
       params={{ municipalityId: w.municipalityId, wardNumber: w.wardNumber }}
-      className="group block rounded-2xl p-4 transition hover:border-emerald-400/40 hover:shadow-[0_0_0_1px_rgba(198,255,61,0.15),0_8px_24px_-8px_rgba(0,0,0,0.5)]"
-      style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      className={`group flex flex-col h-full bg-white rounded-2xl overflow-hidden border text-[#0f172a] transition duration-200 hover:-translate-y-0.5 ${
+        isDark
+          ? "border-slate-700/80 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
+          : "border-ink/10 shadow-[0_8px_22px_-10px_rgba(42,50,56,0.22)] hover:shadow-[0_16px_30px_-10px_rgba(42,50,56,0.3)]"
+      }`}
     >
-      <div className="flex items-center justify-between gap-2">
+      {/* Compact Party Banner */}
+      <div
+        className="text-white px-3.5 py-2 flex items-center justify-between gap-2"
+        style={{ background: theme.bannerBg }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          {theme.logoImg ? (
+            <img
+              src={theme.logoImg}
+              alt={`${theme.abbrev} Logo`}
+              className="h-5 w-auto object-contain shrink-0"
+            />
+          ) : (
+            <PartyEmblem theme={theme} compact />
+          )}
+          <span className="h-3.5 w-px bg-white/35 shrink-0" />
+          <span className="font-display text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap">
+            WARD {w.wardNumber}
+          </span>
+        </div>
         <span
-          className="inline-flex items-center justify-center rounded-lg text-[11px] font-extrabold shrink-0"
-          style={{ width: 30, height: 30, background: "rgba(198,255,61,0.1)", border: `1px solid ${ACCENT}40`, color: ACCENT }}
+          className="bg-white px-1.5 py-0.5 -skew-x-12 rounded-[2px] text-[10px] font-black tracking-tight shadow-sm shrink-0 whitespace-nowrap"
+          style={{ color: theme.badgeText }}
         >
-          {w.wardNumber}
+          LGE 2026
         </span>
-        <PartyBadge party={w.party} />
       </div>
 
-      <p className="text-sm font-bold text-white mt-3">
-        {w.councillorName ? `Cllr ${w.councillorName}` : "Unclaimed profile"}
-      </p>
-      <p className="text-[11px] mt-0.5" style={{ color: w.councillorName ? ACCENT : "rgba(226,232,240,0.4)" }}>
-        {w.councillorName ? "Ward councillor" : "Not yet claimed"}
-      </p>
-
-      {names.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-3">
-          {names.slice(0, 4).map((n) => (
-            <span key={n} className="rounded-md bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-400">
-              {n}
+      {/* Compact Profile Section */}
+      <div className="p-3.5 flex items-center gap-3 bg-white flex-1">
+        {isWard115Coj ? (
+          <img
+            src="/assets/aistudio/image_739836aa_82c30e0e.jpg"
+            alt={displayName}
+            className="size-14 rounded-full object-cover object-top border-2 shrink-0"
+            style={{ borderColor: theme.accent }}
+          />
+        ) : (
+          <div
+            className="size-14 rounded-full border-2 text-white flex flex-col items-center justify-center shrink-0 shadow-inner"
+            style={{ borderColor: theme.accent, background: theme.bannerBg }}
+          >
+            <User className="size-4 text-white/85" />
+            <span className="text-[9px] font-extrabold tracking-wider text-white/95 leading-none mt-0.5">
+              {getCouncillorInitials(w.councillorName, w.wardNumber)}
             </span>
-          ))}
-          {(more > 0 || names.length > 4) && (
-            <span className="rounded-md bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-500">
-              +{more || names.length - 4} more
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-[15px] font-bold text-[#0f172a] leading-snug line-clamp-2">
+            {displayName}
+          </p>
+          <p className="font-body text-[11px] text-[#475569] mt-0.5 truncate">{areaText}</p>
+        </div>
+      </div>
+
+      {/* Compact Footer */}
+      <div className="px-3.5 py-2 bg-[#f8fafc] border-t border-[#f1f5f9] flex items-center justify-between gap-2 text-[10px]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          {w.residentEstimate ? (
+            <span className="rounded-full bg-[#dcfce7] text-[#166534] font-semibold px-2 py-0.5 whitespace-nowrap">
+              {w.residentEstimate}
+            </span>
+          ) : openCount != null ? (
+            <span className="rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold px-2 py-0.5 whitespace-nowrap">
+              {openCount} Active Reports
+            </span>
+          ) : (
+            <span className="rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold px-2 py-0.5 whitespace-nowrap">
+              {theme.abbrev}
             </span>
           )}
         </div>
-      )}
-
-      <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: `1px solid ${BORDER}` }}>
-        {w.residentEstimate && (
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-            {w.residentEstimate}
-          </span>
-        )}
-        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-          {openCount == null ? "…" : `${openCount} Active Reports`}
+        <span
+          className="font-display text-[11px] font-extrabold whitespace-nowrap group-hover:translate-x-0.5 transition-transform"
+          style={{ color: theme.accent }}
+        >
+          View Card →
         </span>
       </div>
     </Link>
   );
 }
 
-function CouncillorRow({ ward: w, openCount }: { ward: WardListing; openCount: number | null | undefined }) {
+function CouncillorRow({
+  ward: w,
+  openCount,
+  isDark,
+}: {
+  ward: WardListing;
+  openCount: number | null | undefined;
+  isDark: boolean;
+}) {
   const unclaimed = !w.councillorName;
+  const theme = getPartyTheme(w.party);
+  const isWard115Coj = w.municipalityId === "coj" && w.wardNumber === "115";
+  const displayName = isWard115Coj
+    ? "Councillor Mark Van der Merwe"
+    : unclaimed
+      ? "Unclaimed profile"
+      : `Councillor ${w.councillorName}`;
+
   return (
     <Link
       to="/councillor/$municipalityId/$wardNumber"
       params={{ municipalityId: w.municipalityId, wardNumber: w.wardNumber }}
-      className="flex items-center justify-between gap-4 rounded-2xl p-4 transition hover:border-emerald-400/40"
-      style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      className={`group flex items-center justify-between gap-3 sm:gap-4 rounded-2xl bg-white border overflow-hidden transition hover:-translate-y-0.5 text-[#0f172a] ${
+        isDark
+          ? "border-slate-700/80 shadow-md hover:shadow-lg"
+          : "border-ink/10 shadow-[0_6px_16px_-10px_rgba(42,50,56,0.2)] hover:shadow-[0_12px_24px_-10px_rgba(42,50,56,0.28)]"
+      }`}
     >
-      <div className="min-w-0 flex items-center gap-3">
-        <span
-          className="inline-flex items-center justify-center rounded-lg text-[11px] font-extrabold shrink-0"
-          style={{ width: 30, height: 30, background: "rgba(198,255,61,0.1)", border: `1px solid ${ACCENT}40`, color: ACCENT }}
-        >
-          {w.wardNumber}
-        </span>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <p
-              className="text-sm font-bold truncate"
-              style={{ color: unclaimed ? "rgba(226,232,240,0.45)" : "white", fontStyle: unclaimed ? "italic" : "normal" }}
-            >
-              {unclaimed ? "Unclaimed profile" : `Cllr ${w.councillorName}`}
-            </p>
-            <PartyBadge party={w.party} />
+      <div className="min-w-0 flex items-center gap-3 p-3 sm:p-3.5 flex-1">
+        <div
+          className="w-1.5 self-stretch rounded-full shrink-0"
+          style={{ background: theme.bannerBg }}
+        />
+        {isWard115Coj ? (
+          <img
+            src="/assets/aistudio/image_739836aa_82c30e0e.jpg"
+            alt={displayName}
+            className="size-11 sm:size-12 rounded-full object-cover object-top border-2 shrink-0"
+            style={{ borderColor: theme.accent }}
+          />
+        ) : (
+          <div
+            className="size-11 sm:size-12 rounded-full border-2 text-white flex flex-col items-center justify-center shrink-0"
+            style={{ borderColor: theme.accent, background: theme.bannerBg }}
+          >
+            <User className="size-3.5 text-white/85" />
+            <span className="text-[9px] font-extrabold leading-none mt-0.5">
+              {getCouncillorInitials(w.councillorName, w.wardNumber)}
+            </span>
           </div>
-          <p className="text-xs mt-1 text-slate-400 truncate">{w.regionName}</p>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span
+              className="rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white shrink-0"
+              style={{ background: theme.bannerBg }}
+            >
+              WARD {w.wardNumber}
+            </span>
+            <p
+              className={`font-display text-sm sm:text-[15px] font-bold truncate ${
+                unclaimed ? "italic text-[#64748b]" : "text-[#0f172a]"
+              }`}
+            >
+              {displayName}
+            </p>
+            <span
+              className="hidden sm:inline-block rounded px-1.5 py-0.5 text-[10px] font-black border shrink-0"
+              style={{
+                color: theme.accent,
+                borderColor: `${theme.accent}33`,
+                background: "#f8fafc",
+              }}
+            >
+              {theme.abbrev}
+            </span>
+          </div>
+          <p className="font-body text-xs mt-0.5 text-[#475569] truncate">{w.regionName}</p>
         </div>
       </div>
-      <div className="flex flex-col items-end gap-1.5 shrink-0">
-        {w.residentEstimate && (
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 whitespace-nowrap">
+
+      <div className="flex flex-col items-end gap-1 pr-3 sm:pr-4 shrink-0">
+        {w.residentEstimate ? (
+          <span className="hidden sm:inline-block rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[10px] font-semibold text-[#166534] whitespace-nowrap">
             {w.residentEstimate}
           </span>
-        )}
-        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 whitespace-nowrap">
-          {openCount == null ? "…" : `${openCount} Active Reports`}
+        ) : openCount != null ? (
+          <span className="hidden sm:inline-block rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-[10px] font-semibold text-[#1d4ed8] whitespace-nowrap">
+            {openCount} Active Reports
+          </span>
+        ) : null}
+        <span
+          className="font-display text-[11px] font-extrabold whitespace-nowrap group-hover:translate-x-0.5 transition-transform"
+          style={{ color: theme.accent }}
+        >
+          View →
         </span>
       </div>
     </Link>

@@ -20,14 +20,34 @@ import {
   deactivateWardGroupLink,
 } from "@/lib/councillorAuth";
 import type { WardCommunityChannel } from "@/lib/wardDirectory";
-import { getMyWardCommunityChannels, saveWardCommunityChannel, deactivateWardCommunityChannel } from "@/lib/wardDirectory";
+import {
+  getMyWardCommunityChannels,
+  saveWardCommunityChannel,
+  deactivateWardCommunityChannel,
+} from "@/lib/wardDirectory";
 import type { TelegramLinkStatus, TelegramMessage } from "@/lib/telegramIngestion";
-import { requestTelegramLinkCode, getTelegramLinkStatus, getWardTelegramMessages } from "@/lib/telegramIngestion";
+import {
+  requestTelegramLinkCode,
+  getTelegramLinkStatus,
+  getWardTelegramMessages,
+} from "@/lib/telegramIngestion";
 import { wardStatusToBucket, CATEGORY_COLORS } from "@/lib/wardReportUtils";
 import MetricTile from "./MetricTile";
 import CategoryIcon from "./CategoryIcon";
 import WardMap from "./WardMap";
-import { Ban, Info, Pencil, X, CheckCircle, AlertCircle, Facebook, MessageCircle, Send, Twitter, RefreshCw } from "lucide-react";
+import {
+  Ban,
+  Info,
+  Pencil,
+  X,
+  CheckCircle,
+  AlertCircle,
+  Facebook,
+  MessageCircle,
+  Send,
+  Twitter,
+  RefreshCw,
+} from "lucide-react";
 
 const ACCENT = "#C6FF3D";
 const CARD = "#0e0e0f";
@@ -35,7 +55,8 @@ const TEXT = "#f5f5f4";
 const DIM = "rgba(245,245,244,0.5)";
 const BORDER = "rgba(255,255,255,0.08)";
 
-type Tab = "overview" | "reports" | "analytics" | "escalation" | "channels" | "profile" | "broadcast";
+type Tab =
+  "overview" | "reports" | "analytics" | "escalation" | "channels" | "profile" | "broadcast";
 
 const NAV: Array<{ key: Tab; label: string; emoji: string }> = [
   { key: "overview", label: "Overview", emoji: "📊" },
@@ -80,8 +101,14 @@ export default function CouncillorDashboardV2({
 
   return (
     <div className="flex gap-6" style={{ minHeight: "70vh" }}>
-      <aside className="hidden md:flex flex-col w-52 shrink-0" style={{ borderRight: `1px solid ${BORDER}` }}>
-        <div className="flex items-center gap-3 pb-4" style={{ borderBottom: `1px solid ${BORDER}` }}>
+      <aside
+        className="hidden md:flex flex-col w-52 shrink-0"
+        style={{ borderRight: `1px solid ${BORDER}` }}
+      >
+        <div
+          className="flex items-center gap-3 pb-4"
+          style={{ borderBottom: `1px solid ${BORDER}` }}
+        >
           <div
             className="flex items-center justify-center shrink-0"
             style={{
@@ -135,7 +162,16 @@ export default function CouncillorDashboardV2({
         </nav>
 
         <div className="pt-3 flex items-center gap-2" style={{ borderTop: `1px solid ${BORDER}` }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#30D158", display: "inline-block", flexShrink: 0 }} />
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              background: "#30D158",
+              display: "inline-block",
+              flexShrink: 0,
+            }}
+          />
           <p className="text-xs" style={{ color: "rgba(245,245,244,0.5)" }}>
             Signal Desk · Live
           </p>
@@ -143,16 +179,19 @@ export default function CouncillorDashboardV2({
       </aside>
 
       {/* Mobile tab bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex" style={{ background: "#0a0a0b", borderTop: `1px solid ${BORDER}` }}>
+      <div
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex overflow-x-auto pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        style={{ background: "#0a0a0b", borderTop: `1px solid ${BORDER}` }}
+      >
         {NAV.map((item) => (
           <button
             key={item.key}
             onClick={() => setTab(item.key)}
-            className="flex-1 flex flex-col items-center gap-1 py-2.5 text-xs font-medium"
+            className="min-w-[68px] shrink-0 flex-1 flex flex-col items-center gap-1 py-2.5 px-2 text-xs font-medium"
             style={{ color: tab === item.key ? ACCENT : "rgba(245,245,244,0.5)" }}
           >
             <span style={{ fontSize: 16 }}>{item.emoji}</span>
-            <span className="text-[10px]">{item.label.split(" ")[0]}</span>
+            <span className="text-[10px] whitespace-nowrap">{item.label.split(" ")[0]}</span>
           </button>
         ))}
       </div>
@@ -180,7 +219,10 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
   const avgResolutionHours =
     resolvedWithDuration.length > 0
       ? resolvedWithDuration.reduce(
-          (sum, r) => sum + (new Date(r.resolvedAt as string).getTime() - new Date(r.createdAt).getTime()) / 3_600_000,
+          (sum, r) =>
+            sum +
+            (new Date(r.resolvedAt as string).getTime() - new Date(r.createdAt).getTime()) /
+              3_600_000,
           0,
         ) / resolvedWithDuration.length
       : null;
@@ -188,7 +230,9 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
   const nonDismissed = reports.filter((r) => r.dismissedAt == null);
   const withRef = nonDismissed.filter((r) => hasRealReference(r.referenceNumber)).length;
   const withoutRef = nonDismissed.filter((r) => !hasRealReference(r.referenceNumber)).length;
-  const resolvedCount = reports.filter((r) => ["resolved", "closed"].includes(r.status) || r.resolvedAt).length;
+  const resolvedCount = reports.filter(
+    (r) => ["resolved", "closed"].includes(r.status) || r.resolvedAt,
+  ).length;
 
   return (
     <div className="flex flex-col gap-7">
@@ -197,18 +241,35 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
           Ward Overview
         </h1>
         <p className="text-sm mt-1" style={{ color: DIM }}>
-          {new Date().toLocaleDateString("en-ZA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+          {new Date().toLocaleDateString("en-ZA", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })}
         </p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <MetricTile label="Reports Today" value={reportsToday} accent="lime" />
-        <MetricTile label="Pending Escalation" value={pendingCount} sublabel={pendingCount > 0 ? "Needs attention" : "All clear"} accent="amber" />
+        <MetricTile
+          label="Pending Escalation"
+          value={pendingCount}
+          sublabel={pendingCount > 0 ? "Needs attention" : "All clear"}
+          accent="amber"
+        />
         <MetricTile label="Resolved Today" value={resolvedToday} accent="green" />
-        <MetricTile label="Avg Resolution" value={avgResolutionHours != null ? `${Math.round(avgResolutionHours)}h` : "—"} accent="blue" />
+        <MetricTile
+          label="Avg Resolution"
+          value={avgResolutionHours != null ? `${Math.round(avgResolutionHours)}h` : "—"}
+          accent="blue"
+        />
       </div>
 
-      <div className="rounded-2xl overflow-hidden" style={{ background: CARD, border: `1px solid ${BORDER}`, height: 420 }}>
+      <div
+        className="rounded-2xl overflow-hidden h-[300px] sm:h-[420px]"
+        style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      >
         <WardMap reports={reports} />
       </div>
 
@@ -216,10 +277,25 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
         <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: DIM }}>
           Report Status
         </h2>
-        <div className="grid grid-cols-3 gap-3">
-          <MetricTile label="With Reference" value={withRef} sublabel="Complete — dept ref received" accent="lime" />
-          <MetricTile label="Without Reference" value={withoutRef} sublabel="Incomplete — needs follow-up" accent="amber" />
-          <MetricTile label="Resolved" value={resolvedCount} sublabel="Closed or resolved" accent="green" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <MetricTile
+            label="With Reference"
+            value={withRef}
+            sublabel="Complete — dept ref received"
+            accent="lime"
+          />
+          <MetricTile
+            label="Without Reference"
+            value={withoutRef}
+            sublabel="Incomplete — needs follow-up"
+            accent="amber"
+          />
+          <MetricTile
+            label="Resolved"
+            value={resolvedCount}
+            sublabel="Closed or resolved"
+            accent="green"
+          />
         </div>
       </div>
     </div>
@@ -240,10 +316,22 @@ function ReportsTab({ reports }: { reports: WardReportSummary[] }) {
   const open = reports.filter(isOpen);
 
   const columns: Array<{ key: ColumnType; title: string; items: WardReportSummary[] }> = [
-    { key: "with_ref", title: "📋 With Reference", items: open.filter((r) => getColumn(r) === "with_ref") },
-    { key: "without_ref", title: "⚠️ Without Reference", items: open.filter((r) => getColumn(r) === "without_ref") },
+    {
+      key: "with_ref",
+      title: "📋 With Reference",
+      items: open.filter((r) => getColumn(r) === "with_ref"),
+    },
+    {
+      key: "without_ref",
+      title: "⚠️ Without Reference",
+      items: open.filter((r) => getColumn(r) === "without_ref"),
+    },
     { key: "generic", title: "📝 Generic", items: open.filter((r) => getColumn(r) === "generic") },
-    { key: "escalated", title: "🚨 Escalated", items: open.filter((r) => getColumn(r) === "escalated") },
+    {
+      key: "escalated",
+      title: "🚨 Escalated",
+      items: open.filter((r) => getColumn(r) === "escalated"),
+    },
   ];
 
   return (
@@ -253,7 +341,8 @@ function ReportsTab({ reports }: { reports: WardReportSummary[] }) {
           Reports
         </h1>
         <p className="text-sm mt-1" style={{ color: DIM }}>
-          Read-only view of live Ward report intake. Action tools (escalate, resolve, forward) are coming in a later phase.
+          Read-only view of live Ward report intake. Action tools (escalate, resolve, forward) are
+          coming in a later phase.
         </p>
       </div>
 
@@ -277,7 +366,9 @@ function ReportsTab({ reports }: { reports: WardReportSummary[] }) {
             </div>
             <div style={{ maxHeight: 560, overflowY: "auto" }} className="flex flex-col gap-2">
               {col.items.length === 0 ? (
-                <div style={{ color: DIM, fontSize: 12, textAlign: "center", padding: "24px 0" }}>All clear ✅</div>
+                <div style={{ color: DIM, fontSize: 12, textAlign: "center", padding: "24px 0" }}>
+                  All clear ✅
+                </div>
               ) : (
                 col.items.map((r) => {
                   const isExpanded = expandedId === r.id;
@@ -295,16 +386,39 @@ function ReportsTab({ reports }: { reports: WardReportSummary[] }) {
                       }}
                     >
                       <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                        {extRef && <span style={{ color: ACCENT, fontWeight: 700, fontSize: 12 }}>{extRef}</span>}
-                        <span style={{ color: TEXT, fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        {extRef && (
+                          <span style={{ color: ACCENT, fontWeight: 700, fontSize: 12 }}>
+                            {extRef}
+                          </span>
+                        )}
+                        <span
+                          style={{
+                            color: TEXT,
+                            fontSize: 12,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                          }}
+                        >
                           <CategoryIcon category={r.category} size={12} /> {r.category}
                         </span>
                       </div>
-                      {r.location && <div style={{ color: DIM, fontSize: 11 }}>📍 {r.location}</div>}
-                      <div style={{ color: "rgba(245,245,244,0.28)", fontSize: 10, marginTop: 4 }}>{timeAgo(r.createdAt)}</div>
+                      {r.location && (
+                        <div style={{ color: DIM, fontSize: 11 }}>📍 {r.location}</div>
+                      )}
+                      <div style={{ color: "rgba(245,245,244,0.28)", fontSize: 10, marginTop: 4 }}>
+                        {timeAgo(r.createdAt)}
+                      </div>
 
                       {isExpanded && (
-                        <div style={{ marginTop: 10, borderTop: `1px solid ${BORDER}`, paddingTop: 10, fontSize: 11 }}>
+                        <div
+                          style={{
+                            marginTop: 10,
+                            borderTop: `1px solid ${BORDER}`,
+                            paddingTop: 10,
+                            fontSize: 11,
+                          }}
+                        >
                           <div style={{ color: TEXT, marginBottom: 6 }}>{r.description}</div>
                           <div style={{ color: DIM }}>Reporter: {r.reporterName ?? "—"}</div>
                           <div style={{ color: DIM }}>Suburb: {r.reporterSuburb ?? "—"}</div>
@@ -331,7 +445,11 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
     reports.forEach((r) => {
       map[r.category] = (map[r.category] ?? 0) + 1;
     });
-    return Object.entries(map).map(([name, value]) => ({ name, value, color: CATEGORY_COLORS[name] ?? "#8899aa" }));
+    return Object.entries(map).map(([name, value]) => ({
+      name,
+      value,
+      color: CATEGORY_COLORS[name] ?? "#8899aa",
+    }));
   }, [reports]);
 
   const byBucket = useMemo(() => {
@@ -349,7 +467,9 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const label = d.toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
-      const count = reports.filter((r) => new Date(r.createdAt).toDateString() === d.toDateString()).length;
+      const count = reports.filter(
+        (r) => new Date(r.createdAt).toDateString() === d.toDateString(),
+      ).length;
       days.push({ date: label, count });
     }
     return days;
@@ -369,24 +489,49 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl p-5" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-          <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: DIM }}>
+        <div
+          className="rounded-2xl p-5"
+          style={{ background: CARD, border: `1px solid ${BORDER}` }}
+        >
+          <h2
+            className="text-xs font-semibold uppercase tracking-wider mb-3"
+            style={{ color: DIM }}
+          >
             By Category
           </h2>
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
-              <Pie data={byCategory} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}>
+              <Pie
+                data={byCategory}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={55}
+                outerRadius={90}
+                paddingAngle={2}
+              >
                 {byCategory.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: "#050505", border: `1px solid ${BORDER}`, fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{
+                  background: "#050505",
+                  border: `1px solid ${BORDER}`,
+                  fontSize: 12,
+                }}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="rounded-2xl p-5" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-          <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: DIM }}>
+        <div
+          className="rounded-2xl p-5"
+          style={{ background: CARD, border: `1px solid ${BORDER}` }}
+        >
+          <h2
+            className="text-xs font-semibold uppercase tracking-wider mb-3"
+            style={{ color: DIM }}
+          >
             By Status
           </h2>
           <ResponsiveContainer width="100%" height={240}>
@@ -394,14 +539,26 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis dataKey="name" stroke="rgba(245,245,244,0.4)" fontSize={11} />
               <YAxis stroke="rgba(245,245,244,0.4)" fontSize={11} />
-              <Tooltip contentStyle={{ background: "#050505", border: `1px solid ${BORDER}`, fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{
+                  background: "#050505",
+                  border: `1px solid ${BORDER}`,
+                  fontSize: 12,
+                }}
+              />
               <Bar dataKey="value" fill={ACCENT} radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="rounded-2xl p-5 lg:col-span-2" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-          <h2 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: DIM }}>
+        <div
+          className="rounded-2xl p-5 lg:col-span-2"
+          style={{ background: CARD, border: `1px solid ${BORDER}` }}
+        >
+          <h2
+            className="text-xs font-semibold uppercase tracking-wider mb-3"
+            style={{ color: DIM }}
+          >
             Reports — Last 14 Days
           </h2>
           <ResponsiveContainer width="100%" height={220}>
@@ -409,7 +566,13 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis dataKey="date" stroke="rgba(245,245,244,0.4)" fontSize={10} />
               <YAxis stroke="rgba(245,245,244,0.4)" fontSize={11} />
-              <Tooltip contentStyle={{ background: "#050505", border: `1px solid ${BORDER}`, fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{
+                  background: "#050505",
+                  border: `1px solid ${BORDER}`,
+                  fontSize: 12,
+                }}
+              />
               <Bar dataKey="count" fill="#0A84FF" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -430,7 +593,13 @@ const ESCALATION_CATEGORIES: Array<{ key: string; label: string; defaultLabel: s
   { key: "other", label: "Other", defaultLabel: "Municipality" },
 ];
 
-type EditState = { category: string; label: string; linkValue: string; saving: boolean; error: string | null };
+type EditState = {
+  category: string;
+  label: string;
+  linkValue: string;
+  saving: boolean;
+  error: string | null;
+};
 type Toast = { type: "success" | "error"; message: string };
 
 function EscalationTab({ accessToken }: { accessToken: string }) {
@@ -465,7 +634,13 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
   const linkByCategory = (key: string) => links.find((l) => l.category === key);
 
   function startEdit(category: string, existing?: WardGroupLink) {
-    setEditing({ category, label: existing?.label ?? "", linkValue: existing?.linkValue ?? "", saving: false, error: null });
+    setEditing({
+      category,
+      label: existing?.label ?? "",
+      linkValue: existing?.linkValue ?? "",
+      saving: false,
+      error: null,
+    });
   }
 
   async function handleSave() {
@@ -473,13 +648,22 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
     setEditing({ ...editing, saving: true, error: null });
     try {
       await saveWardGroupLink({
-        data: { accessToken, category: editing.category, label: editing.label, linkValue: editing.linkValue },
+        data: {
+          accessToken,
+          category: editing.category,
+          label: editing.label,
+          linkValue: editing.linkValue,
+        },
       });
       setEditing(null);
       setToast({ type: "success", message: "Contact saved" });
       reload();
     } catch (err) {
-      setEditing({ ...editing, saving: false, error: err instanceof Error ? err.message : "Could not save contact" });
+      setEditing({
+        ...editing,
+        saving: false,
+        error: err instanceof Error ? err.message : "Could not save contact",
+      });
     }
   }
 
@@ -489,7 +673,10 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
       setToast({ type: "success", message: "Contact removed" });
       reload();
     } catch (err) {
-      setToast({ type: "error", message: err instanceof Error ? err.message : "Could not remove contact" });
+      setToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not remove contact",
+      });
     }
   }
 
@@ -504,11 +691,14 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
         </p>
       </div>
 
-      <div className="rounded-xl p-4 flex gap-3" style={{ background: "rgba(198,255,61,0.05)", border: `1px solid ${ACCENT}30` }}>
+      <div
+        className="rounded-xl p-4 flex gap-3"
+        style={{ background: "rgba(198,255,61,0.05)", border: `1px solid ${ACCENT}30` }}
+      >
         <Info size={16} style={{ color: ACCENT, flexShrink: 0, marginTop: 1 }} />
         <p className="text-xs" style={{ color: "rgba(245,245,244,0.55)" }}>
-          This directory stores contact numbers only. Sending escalations to these contacts is a separate feature
-          and is not enabled yet.
+          This directory stores contact numbers only. Sending escalations to these contacts is a
+          separate feature and is not enabled yet.
         </p>
       </div>
 
@@ -527,7 +717,14 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
       )}
 
       {loadError && (
-        <div className="rounded-xl p-4 text-xs" style={{ background: "rgba(255,67,58,0.08)", border: "1px solid rgba(255,67,58,0.25)", color: "#FF453A" }}>
+        <div
+          className="rounded-xl p-4 text-xs"
+          style={{
+            background: "rgba(255,67,58,0.08)",
+            border: "1px solid rgba(255,67,58,0.25)",
+            color: "#FF453A",
+          }}
+        >
           {loadError}
           {loadError.includes("Could not find the table") && (
             <p className="mt-1" style={{ color: "rgba(245,245,244,0.5)" }}>
@@ -550,10 +747,13 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
             return (
               <div key={cat.key}>
                 <div
-                  className="px-5 py-4 flex items-center gap-4"
-                  style={{ background: CARD, borderBottom: isEditing || isLast ? "none" : `1px solid ${BORDER}` }}
+                  className="px-4 sm:px-5 py-3.5 sm:py-4 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-4"
+                  style={{
+                    background: CARD,
+                    borderBottom: isEditing || isLast ? "none" : `1px solid ${BORDER}`,
+                  }}
                 >
-                  <div className="flex items-center gap-2.5 w-32 shrink-0">
+                  <div className="flex items-center gap-2.5 sm:w-32 shrink-0">
                     <CategoryIcon category={cat.key} size={15} />
                     <span className="text-sm font-medium" style={{ color: TEXT }}>
                       {cat.label}
@@ -583,15 +783,24 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
                         style={{ background: "rgba(198,255,61,0.1)", color: ACCENT }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ACCENT }} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: ACCENT }}
+                        />
                         Active
                       </span>
                     ) : (
                       <span
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-                        style={{ background: "rgba(255,255,255,0.05)", color: "rgba(245,245,244,0.5)" }}
+                        style={{
+                          background: "rgba(255,255,255,0.05)",
+                          color: "rgba(245,245,244,0.5)",
+                        }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "rgba(245,245,244,0.2)" }} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: "rgba(245,245,244,0.2)" }}
+                        />
                         Not set
                       </span>
                     )}
@@ -606,7 +815,11 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                       {isEditing ? <X size={14} /> : <Pencil size={14} />}
                     </button>
                     {existing && !isEditing && (
-                      <button onClick={() => handleDelete(existing.id)} className="p-2 rounded-lg" style={{ color: "rgba(255,67,58,0.6)" }}>
+                      <button
+                        onClick={() => handleDelete(existing.id)}
+                        className="p-2 rounded-lg"
+                        style={{ color: "rgba(255,67,58,0.6)" }}
+                      >
                         <X size={14} />
                       </button>
                     )}
@@ -623,7 +836,10 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                     }}
                   >
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium" style={{ color: "rgba(245,245,244,0.55)" }}>
+                      <label
+                        className="text-xs font-medium"
+                        style={{ color: "rgba(245,245,244,0.55)" }}
+                      >
                         Label
                       </label>
                       <input
@@ -633,12 +849,19 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                         placeholder={`e.g. ${cat.defaultLabel}`}
                         maxLength={50}
                         className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                        style={{ background: "#050505", border: `1px solid ${BORDER}`, color: TEXT }}
+                        style={{
+                          background: "#050505",
+                          border: `1px solid ${BORDER}`,
+                          color: TEXT,
+                        }}
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium" style={{ color: "rgba(245,245,244,0.55)" }}>
+                      <label
+                        className="text-xs font-medium"
+                        style={{ color: "rgba(245,245,244,0.55)" }}
+                      >
                         WhatsApp Number
                       </label>
                       <input
@@ -647,7 +870,11 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                         onChange={(e) => setEditing({ ...editing, linkValue: e.target.value })}
                         placeholder="27821234567"
                         className="w-full px-3 py-2.5 rounded-xl text-sm outline-none font-mono"
-                        style={{ background: "#050505", border: `1px solid ${BORDER}`, color: TEXT }}
+                        style={{
+                          background: "#050505",
+                          border: `1px solid ${BORDER}`,
+                          color: TEXT,
+                        }}
                       />
                     </div>
 
@@ -692,13 +919,29 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
 // groups aren't reachable via any compliant official API, X's API is paid,
 // and Facebook's Groups API is Meta-gated — see this migration's sibling,
 // sql/2026-09-21-ward-telegram-ingestion.sql, for the full reasoning.
-const CHANNEL_PLATFORMS: Array<{ key: WardCommunityChannel["platform"]; label: string; icon: typeof Send; defaultLabel: string }> = [
-  { key: "whatsapp", label: "WhatsApp", icon: MessageCircle, defaultLabel: "Ward 115 WhatsApp Group" },
+const CHANNEL_PLATFORMS: Array<{
+  key: WardCommunityChannel["platform"];
+  label: string;
+  icon: typeof Send;
+  defaultLabel: string;
+}> = [
+  {
+    key: "whatsapp",
+    label: "WhatsApp",
+    icon: MessageCircle,
+    defaultLabel: "Ward 115 WhatsApp Group",
+  },
   { key: "x", label: "X (Twitter)", icon: Twitter, defaultLabel: "@YourWardAccount" },
   { key: "facebook", label: "Facebook", icon: Facebook, defaultLabel: "Ward 115 Community Page" },
 ];
 
-type ChannelEditState = { platform: WardCommunityChannel["platform"]; label: string; url: string; saving: boolean; error: string | null };
+type ChannelEditState = {
+  platform: WardCommunityChannel["platform"];
+  label: string;
+  url: string;
+  saving: boolean;
+  error: string | null;
+};
 
 function TelegramLinkSection({ accessToken }: { accessToken: string }) {
   const [status, setStatus] = useState<TelegramLinkStatus | null>(null);
@@ -721,7 +964,9 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
             });
         }
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load Telegram status"))
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Could not load Telegram status"),
+      )
       .finally(() => setLoading(false));
   };
 
@@ -797,7 +1042,8 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
                 Community Feed
               </p>
               <p className="text-xs mb-2" style={{ color: "rgba(245,245,244,0.5)" }}>
-                Raw messages from your linked Telegram group. These are not official municipal reports.
+                Raw messages from your linked Telegram group. These are not official municipal
+                reports.
               </p>
               {messages.length === 0 ? (
                 <p className="text-xs" style={{ color: "rgba(245,245,244,0.3)" }}>
@@ -806,7 +1052,11 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
               ) : (
                 <div className="flex flex-col gap-2 max-h-72 overflow-y-auto">
                   {messages.map((m) => (
-                    <div key={m.id} className="rounded-lg p-2.5" style={{ background: "#050505", border: `1px solid ${BORDER}` }}>
+                    <div
+                      key={m.id}
+                      className="rounded-lg p-2.5"
+                      style={{ background: "#050505", border: `1px solid ${BORDER}` }}
+                    >
                       <div className="flex items-center justify-between gap-2 mb-0.5">
                         <span className="text-xs font-medium" style={{ color: TEXT }}>
                           {m.senderName ?? "Unknown"}
@@ -829,7 +1079,10 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
             <p className="text-xs" style={{ color: "rgba(245,245,244,0.5)" }}>
               Add the CivicRewards bot to your ward's Telegram group, then send this in the group:
             </p>
-            <p className="rounded-lg px-3 py-2 text-sm font-mono self-start" style={{ background: "#050505", border: `1px solid ${ACCENT}40`, color: ACCENT }}>
+            <p
+              className="rounded-lg px-3 py-2 text-sm font-mono self-start"
+              style={{ background: "#050505", border: `1px solid ${ACCENT}40`, color: ACCENT }}
+            >
               /link {status.linkCode}
             </p>
             <button
@@ -879,7 +1132,13 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
   const channelByPlatform = (key: string) => channels.find((c) => c.platform === key);
 
   function startEdit(platform: WardCommunityChannel["platform"], existing?: WardCommunityChannel) {
-    setEditing({ platform, label: existing?.label ?? "", url: existing?.url ?? "", saving: false, error: null });
+    setEditing({
+      platform,
+      label: existing?.label ?? "",
+      url: existing?.url ?? "",
+      saving: false,
+      error: null,
+    });
   }
 
   async function handleSave() {
@@ -893,7 +1152,11 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
       setToast({ type: "success", message: "Channel saved" });
       reload();
     } catch (err) {
-      setEditing({ ...editing, saving: false, error: err instanceof Error ? err.message : "Could not save channel" });
+      setEditing({
+        ...editing,
+        saving: false,
+        error: err instanceof Error ? err.message : "Could not save channel",
+      });
     }
   }
 
@@ -903,7 +1166,10 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
       setToast({ type: "success", message: "Channel removed" });
       reload();
     } catch (err) {
-      setToast({ type: "error", message: err instanceof Error ? err.message : "Could not remove channel" });
+      setToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not remove channel",
+      });
     }
   }
 
@@ -914,15 +1180,19 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
           Community Channels
         </h1>
         <p className="text-sm mt-1" style={{ color: DIM }}>
-          Link your ward's Telegram, WhatsApp, X, and Facebook groups so residents find them in one place.
+          Link your ward's Telegram, WhatsApp, X, and Facebook groups so residents find them in one
+          place.
         </p>
       </div>
 
-      <div className="rounded-xl p-4 flex gap-3" style={{ background: "rgba(198,255,61,0.05)", border: `1px solid ${ACCENT}30` }}>
+      <div
+        className="rounded-xl p-4 flex gap-3"
+        style={{ background: "rgba(198,255,61,0.05)", border: `1px solid ${ACCENT}30` }}
+      >
         <Info size={16} style={{ color: ACCENT, flexShrink: 0, marginTop: 1 }} />
         <p className="text-xs" style={{ color: "rgba(245,245,244,0.55)" }}>
-          Telegram below is a real, verified connection: once linked, messages from your group show up
-          in your Community Feed here. WhatsApp, X, and Facebook are link storage only for now,
+          Telegram below is a real, verified connection: once linked, messages from your group show
+          up in your Community Feed here. WhatsApp, X, and Facebook are link storage only for now,
           CivicRewards doesn't read, post to, or pull messages out of those groups automatically.
         </p>
       </div>
@@ -942,7 +1212,14 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
       )}
 
       {loadError && (
-        <div className="rounded-xl p-4 text-xs" style={{ background: "rgba(255,67,58,0.08)", border: "1px solid rgba(255,67,58,0.25)", color: "#FF453A" }}>
+        <div
+          className="rounded-xl p-4 text-xs"
+          style={{
+            background: "rgba(255,67,58,0.08)",
+            border: "1px solid rgba(255,67,58,0.25)",
+            color: "#FF453A",
+          }}
+        >
           {loadError}
           {loadError.includes("Could not find the table") && (
             <p className="mt-1" style={{ color: "rgba(245,245,244,0.5)" }}>
@@ -968,10 +1245,13 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
             return (
               <div key={platform.key}>
                 <div
-                  className="px-5 py-4 flex items-center gap-4"
-                  style={{ background: CARD, borderBottom: isEditing || isLast ? "none" : `1px solid ${BORDER}` }}
+                  className="px-4 sm:px-5 py-3.5 sm:py-4 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-4"
+                  style={{
+                    background: CARD,
+                    borderBottom: isEditing || isLast ? "none" : `1px solid ${BORDER}`,
+                  }}
                 >
-                  <div className="flex items-center gap-2.5 w-32 shrink-0">
+                  <div className="flex items-center gap-2.5 sm:w-32 shrink-0">
                     <Icon size={15} style={{ color: DIM }} />
                     <span className="text-sm font-medium" style={{ color: TEXT }}>
                       {platform.label}
@@ -1001,15 +1281,24 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
                         style={{ background: "rgba(198,255,61,0.1)", color: ACCENT }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ACCENT }} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: ACCENT }}
+                        />
                         Active
                       </span>
                     ) : (
                       <span
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-                        style={{ background: "rgba(255,255,255,0.05)", color: "rgba(245,245,244,0.5)" }}
+                        style={{
+                          background: "rgba(255,255,255,0.05)",
+                          color: "rgba(245,245,244,0.5)",
+                        }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "rgba(245,245,244,0.2)" }} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: "rgba(245,245,244,0.2)" }}
+                        />
                         Not set
                       </span>
                     )}
@@ -1017,14 +1306,20 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
-                      onClick={() => (isEditing ? setEditing(null) : startEdit(platform.key, existing))}
+                      onClick={() =>
+                        isEditing ? setEditing(null) : startEdit(platform.key, existing)
+                      }
                       className="p-2 rounded-lg"
                       style={{ color: isEditing ? "#FF453A" : "rgba(245,245,244,0.5)" }}
                     >
                       {isEditing ? <X size={14} /> : <Pencil size={14} />}
                     </button>
                     {existing && !isEditing && (
-                      <button onClick={() => handleDelete(existing.id)} className="p-2 rounded-lg" style={{ color: "rgba(255,67,58,0.6)" }}>
+                      <button
+                        onClick={() => handleDelete(existing.id)}
+                        className="p-2 rounded-lg"
+                        style={{ color: "rgba(255,67,58,0.6)" }}
+                      >
                         <X size={14} />
                       </button>
                     )}
@@ -1041,7 +1336,10 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                     }}
                   >
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium" style={{ color: "rgba(245,245,244,0.55)" }}>
+                      <label
+                        className="text-xs font-medium"
+                        style={{ color: "rgba(245,245,244,0.55)" }}
+                      >
                         Label
                       </label>
                       <input
@@ -1051,12 +1349,19 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                         placeholder={`e.g. ${platform.defaultLabel}`}
                         maxLength={50}
                         className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                        style={{ background: "#050505", border: `1px solid ${BORDER}`, color: TEXT }}
+                        style={{
+                          background: "#050505",
+                          border: `1px solid ${BORDER}`,
+                          color: TEXT,
+                        }}
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium" style={{ color: "rgba(245,245,244,0.55)" }}>
+                      <label
+                        className="text-xs font-medium"
+                        style={{ color: "rgba(245,245,244,0.55)" }}
+                      >
                         Link (https://…)
                       </label>
                       <input
@@ -1065,7 +1370,11 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                         onChange={(e) => setEditing({ ...editing, url: e.target.value })}
                         placeholder="https://t.me/yourgroup"
                         className="w-full px-3 py-2.5 rounded-xl text-sm outline-none font-mono"
-                        style={{ background: "#050505", border: `1px solid ${BORDER}`, color: TEXT }}
+                        style={{
+                          background: "#050505",
+                          border: `1px solid ${BORDER}`,
+                          color: TEXT,
+                        }}
                       />
                     </div>
 
@@ -1156,7 +1465,10 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
       await updateCouncillorProfileFields({ data: { accessToken, ...form } });
       setToast({ type: "success", message: "Profile card updated" });
     } catch (err) {
-      setToast({ type: "error", message: err instanceof Error ? err.message : "Could not save profile" });
+      setToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not save profile",
+      });
     } finally {
       setSaving(false);
     }
@@ -1169,8 +1481,9 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
           Profile Card
         </h1>
         <p className="text-sm mt-1" style={{ color: DIM }}>
-          This is what residents see on your public ward page — your photo, contact details, and social
-          accounts. Only you can set these; CivicRewards never guesses or fills this in for you.
+          This is what residents see on your public ward page — your photo, contact details, and
+          social accounts. Only you can set these; CivicRewards never guesses or fills this in for
+          you.
         </p>
       </div>
 
@@ -1197,7 +1510,10 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
         />
       )}
 
-      <div className="rounded-xl p-5 flex flex-col gap-4" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
+      <div
+        className="rounded-xl p-5 flex flex-col gap-4"
+        style={{ background: CARD, border: `1px solid ${BORDER}` }}
+      >
         {PROFILE_FIELDS.map((f) => (
           <div key={f.key}>
             <label className="text-xs font-medium block mb-1.5" style={{ color: DIM }}>
@@ -1209,7 +1525,11 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
               placeholder={f.placeholder}
               onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
               className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-              style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${BORDER}`, color: TEXT }}
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: `1px solid ${BORDER}`,
+                color: TEXT,
+              }}
             />
           </div>
         ))}
@@ -1241,11 +1561,14 @@ function BroadcastTab() {
         </p>
       </div>
 
-      <div className="rounded-xl p-4 flex gap-3" style={{ background: "rgba(255,159,10,0.06)", border: "1px solid rgba(255,159,10,0.2)" }}>
+      <div
+        className="rounded-xl p-4 flex gap-3"
+        style={{ background: "rgba(255,159,10,0.06)", border: "1px solid rgba(255,159,10,0.2)" }}
+      >
         <Ban size={16} style={{ color: "#FF9F0A", flexShrink: 0, marginTop: 1 }} />
         <p className="text-xs" style={{ color: "rgba(245,245,244,0.55)" }}>
-          Broadcast is not enabled on CivicRewards yet — this is a preview of the composer only. No message can be
-          sent from this screen.
+          Broadcast is not enabled on CivicRewards yet — this is a preview of the composer only. No
+          message can be sent from this screen.
         </p>
       </div>
 

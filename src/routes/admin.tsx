@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ShieldAlert, ShieldCheck, LogOut, CheckCircle2, XCircle } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
-import { checkAdminAccess, getAllCouncillorAccounts, setCouncillorApproval, type AdminCouncillorRow } from "@/lib/adminAuth";
+import {
+  checkAdminAccess,
+  getAllCouncillorAccounts,
+  setCouncillorApproval,
+  type AdminCouncillorRow,
+} from "@/lib/adminAuth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [
-      { title: "Admin — CivicRewards" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Admin — CivicRewards" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: AdminPage,
 });
@@ -73,7 +75,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans overflow-x-hidden">
       <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
           <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards Admin</p>
@@ -90,17 +92,21 @@ export default function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-12">
-        {view.kind === "checking" && <p className="text-sm text-slate-400">Checking your session…</p>}
+        {view.kind === "checking" && (
+          <p className="text-sm text-slate-400">Checking your session…</p>
+        )}
 
-        {view.kind === "signedOut" && <AdminSignIn error={error} setError={setError} onAuthed={refresh} />}
+        {view.kind === "signedOut" && (
+          <AdminSignIn error={error} setError={setError} onAuthed={refresh} />
+        )}
 
         {view.kind === "notAdmin" && (
           <div className="mx-auto max-w-md rounded-2xl border border-red-500/30 bg-red-950/20 p-6 text-center">
             <ShieldAlert className="mx-auto size-8 text-red-400" />
             <h2 className="mt-3 font-extrabold text-lg text-white">No admin access</h2>
             <p className="mt-2 text-sm text-slate-300">
-              This account isn't in the admin list. There's no self-service way to get admin access —
-              contact whoever runs this platform directly.
+              This account isn't in the admin list. There's no self-service way to get admin access
+              — contact whoever runs this platform directly.
             </p>
             <button
               onClick={handleSignOut}
@@ -112,7 +118,12 @@ export default function AdminPage() {
         )}
 
         {view.kind === "dashboard" && (
-          <AdminDashboard accounts={view.accounts} busy={busy} onSetApproval={handleSetApproval} error={error} />
+          <AdminDashboard
+            accounts={view.accounts}
+            busy={busy}
+            onSetApproval={handleSetApproval}
+            error={error}
+          />
         )}
       </main>
     </div>
@@ -141,7 +152,10 @@ function AdminSignIn({
     setBusy(true);
     setError(null);
     try {
-      const { error: signInError } = await supabaseBrowser.auth.signInWithPassword({ email, password });
+      const { error: signInError } = await supabaseBrowser.auth.signInWithPassword({
+        email,
+        password,
+      });
       if (signInError) throw new Error(signInError.message);
       onAuthed();
     } catch (err) {
@@ -227,7 +241,9 @@ function AdminDashboard({
       {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
 
       <section>
-        <h2 className="text-sm font-bold text-amber-400 mb-3">Pending approval ({pending.length})</h2>
+        <h2 className="text-sm font-bold text-amber-400 mb-3">
+          Pending approval ({pending.length})
+        </h2>
         {pending.length === 0 ? (
           <p className="text-xs text-slate-500">Nothing waiting on you.</p>
         ) : (
@@ -265,7 +281,7 @@ function AccountRow({
   onSetApproval: (row: AdminCouncillorRow, approved: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-800 bg-[#161b22] px-4 py-3">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 rounded-xl border border-slate-800 bg-[#161b22] px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-white truncate">{row.fullName}</p>
         <p className="text-xs text-slate-400">
@@ -274,7 +290,11 @@ function AccountRow({
           {row.phone ? ` · ${row.phone}` : ""}
         </p>
         <p className="text-[11px] text-slate-500">
-          {new Date(row.createdAt).toLocaleDateString("en-ZA", { year: "numeric", month: "short", day: "numeric" })}
+          {new Date(row.createdAt).toLocaleDateString("en-ZA", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          })}
         </p>
       </div>
       <div className="shrink-0">

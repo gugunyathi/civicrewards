@@ -266,23 +266,23 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl sm:rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[90dvh] flex flex-col">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-brand text-white shadow-sm font-display font-extrabold text-lg">
+        <div className="flex items-center justify-between gap-2 border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-4 sm:px-6 py-3.5 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="grid size-9 sm:size-10 place-items-center rounded-xl bg-brand text-white shadow-sm font-display font-extrabold text-base sm:text-lg shrink-0">
               C
             </div>
-            <div>
-              <h3 className="font-display text-lg font-extrabold text-ink leading-tight">
+            <div className="min-w-0">
+              <h3 className="font-display text-base sm:text-lg font-extrabold text-ink leading-tight truncate">
                 {step === "receipt"
                   ? "Payment Receipt & Tax Invoice"
                   : step === "quoteSubmitted"
                     ? "Quote Request Submitted"
                     : `Subscribe to ${selectedTier.name}`}
               </h3>
-              <p className="text-xs text-ink/60 font-semibold">
+              <p className="text-[11px] sm:text-xs text-ink/60 font-semibold truncate">
                 {step === "receipt"
                   ? "Instant Activation & Confirmation"
                   : step === "quoteSubmitted"
@@ -293,7 +293,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
           </div>
           <button
             onClick={handleCloseModal}
-            className="rounded-full p-2 text-ink/60 hover:bg-black/5 hover:text-ink transition"
+            className="rounded-full p-2 text-ink/60 hover:bg-black/5 hover:text-ink transition shrink-0"
             aria-label="Close modal"
           >
             <X className="size-5" />
@@ -301,13 +301,13 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="overflow-y-auto p-6 sm:p-8 flex-1">
+        <div className="overflow-y-auto p-4 sm:p-8 flex-1">
           {/* STEP 1: CHECKOUT FORM */}
           {step === "checkout" && (
-            <form onSubmit={handleSubmitPayment} className="space-y-6">
+            <form onSubmit={handleSubmitPayment} className="space-y-5 sm:space-y-6">
               {/* Billing Cycle Switcher */}
               {!isCustomQuote && (
-                <div className="flex items-center justify-between rounded-2xl bg-cream p-3 border border-ink/10">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-cream p-3 border border-ink/10">
                   <span className="text-xs font-bold text-ink">Billing Frequency:</span>
                   <div className="flex items-center gap-2">
                     <button
@@ -354,8 +354,8 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                     </span>
                   </div>
                   <p className="mt-4 text-sm font-semibold text-white/90">
-                    You'll enter your card details on Paystack's secure payment page. We never
-                    see or store your card number.
+                    You'll enter your card details on Paystack's secure payment page. We never see
+                    or store your card number.
                   </p>
                 </div>
               )}
@@ -500,12 +500,10 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                 <CheckCircle2 className="size-8" />
               </div>
               <div>
-                <h4 className="font-display text-lg font-extrabold text-ink">
-                  Request Received
-                </h4>
+                <h4 className="font-display text-lg font-extrabold text-ink">Request Received</h4>
                 <p className="mt-1 text-xs text-ink/65 font-semibold max-w-sm mx-auto">
-                  No payment was taken. Our partnerships team will email {email} with a custom
-                  quote for the {selectedTier.name} tier shortly.
+                  No payment was taken. Our partnerships team will email {email} with a custom quote
+                  for the {selectedTier.name} tier shortly.
                 </p>
               </div>
               <button
@@ -539,10 +537,10 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
               {/* Formal Tax Invoice Printable Card */}
               <div
                 id="printable-tax-invoice"
-                className="rounded-2xl border border-ink/15 bg-white p-6 shadow-sm space-y-4 text-ink"
+                className="rounded-2xl border border-ink/15 bg-white p-4 sm:p-6 shadow-sm space-y-4 text-ink"
               >
                 {/* Invoice Header */}
-                <div className="flex justify-between items-start border-b border-ink/10 pb-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start gap-3 border-b border-ink/10 pb-4">
                   <div>
                     <h5 className="font-display text-base font-extrabold text-brand-deep">
                       CivicRewards SA (Pty) Ltd
@@ -552,7 +550,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       150 Sandton Drive, Johannesburg, Gauteng
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <span className="inline-block rounded-lg bg-mint px-2.5 py-1 text-[10px] font-extrabold uppercase text-brand-deep">
                       TAX INVOICE · PAID
                     </span>
@@ -564,8 +562,8 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                 </div>
 
                 {/* Customer Details */}
-                <div className="grid grid-cols-2 gap-4 text-xs border-b border-ink/10 pb-4">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs border-b border-ink/10 pb-4">
+                  <div className="min-w-0 break-words">
                     <p className="font-bold text-ink/50 uppercase text-[10px]">Billed To</p>
                     <p className="font-bold text-ink">{receipt.companyName}</p>
                     <p className="text-ink/70">{receipt.email}</p>
@@ -573,7 +571,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       <p className="text-ink/70">VAT Reg: {receipt.vatNumber}</p>
                     )}
                   </div>
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-bold text-ink/50 uppercase text-[10px]">Payment Details</p>
                     <p className="font-bold text-ink">
                       {receipt.cardBrand} ending in •••• {receipt.cardLast4}
@@ -584,29 +582,31 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                 </div>
 
                 {/* Line Items Table */}
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-ink/10 text-ink/50 uppercase text-[10px]">
-                      <th className="py-2">Description</th>
-                      <th className="py-2">Cycle</th>
-                      <th className="py-2 text-right">Amount (ZAR)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ink/5 font-semibold">
-                    <tr>
-                      <td className="py-2.5">
-                        <p className="font-bold text-ink">{receipt.tierName} Sponsorship</p>
-                        <p className="text-[11px] text-ink/60">
-                          Ward Partner Listing & Local Ad Placement
-                        </p>
-                      </td>
-                      <td className="py-2.5 capitalize">{receipt.billingCycle}</td>
-                      <td className="py-2.5 text-right font-mono">
-                        R {receipt.subtotal.toLocaleString()}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-ink/10 text-ink/50 uppercase text-[10px]">
+                        <th className="py-2 pr-2">Description</th>
+                        <th className="py-2 pr-2">Cycle</th>
+                        <th className="py-2 text-right whitespace-nowrap">Amount (ZAR)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ink/5 font-semibold">
+                      <tr>
+                        <td className="py-2.5 pr-2">
+                          <p className="font-bold text-ink">{receipt.tierName} Sponsorship</p>
+                          <p className="text-[11px] text-ink/60">
+                            Ward Partner Listing & Local Ad Placement
+                          </p>
+                        </td>
+                        <td className="py-2.5 pr-2 capitalize">{receipt.billingCycle}</td>
+                        <td className="py-2.5 text-right font-mono whitespace-nowrap">
+                          R {receipt.subtotal.toLocaleString()}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
                 {/* Totals Breakdown */}
                 <div className="border-t border-ink/10 pt-3 space-y-1.5 text-xs">

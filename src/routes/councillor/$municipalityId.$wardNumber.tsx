@@ -1,19 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import QRCode from "qrcode";
 import {
   ArrowLeft,
-  ExternalLink,
   Facebook,
+  Home,
   Instagram,
   Linkedin,
-  Mail,
-  MessageCircle,
-  Phone,
-  Send,
+  Moon,
   ShieldCheck,
+  Sun,
   Twitter,
+  User,
 } from "lucide-react";
-import { getPublicWardSummary, getWardCommunityChannels, type PublicWardSummary, type WardCommunityChannel } from "@/lib/wardDirectory";
+import {
+  getPublicWardSummary,
+  getWardCommunityChannels,
+  type PublicWardSummary,
+  type WardCommunityChannel,
+} from "@/lib/wardDirectory";
+import {
+  DEFAULT_THEME,
+  MUNICIPALITY_BADGES,
+  PartyEmblem,
+  getCouncillorInitials as getInitials,
+  getPartyTheme,
+} from "@/components/councillor/partyTheme";
+import { useDirectoryTheme } from "@/components/councillor/useDirectoryTheme";
 
 export const Route = createFileRoute("/councillor/$municipalityId/$wardNumber")({
   head: () => ({
@@ -21,38 +34,121 @@ export const Route = createFileRoute("/councillor/$municipalityId/$wardNumber")(
       { title: "Ward Councillor — CivicRewards" },
       {
         name: "description",
-        content: "Find your ward's councillor, live report activity, and community channels on CivicRewards.",
+        content:
+          "Find your ward's councillor, live report activity, and community channels on CivicRewards.",
       },
     ],
   }),
   component: WardProfilePage,
 });
 
-const ACCENT = "#C6FF3D";
-const CARD = "#161b22";
-const BORDER = "rgba(255,255,255,0.08)";
-
-const PLATFORM_ICON: Record<WardCommunityChannel["platform"], typeof MessageCircle> = {
-  telegram: Send,
-  whatsapp: MessageCircle,
-  x: Twitter,
-  facebook: Facebook,
+const MUNICIPAL_CONNECT_NAMES: Record<string, string> = {
+  coj: "Joburg Connect",
+  coct: "City of Cape Town C3",
+  ethekwini: "eThekwini Faults",
+  tshwane: "Tshwane Connect",
+  ekurhuleni: "My CoE App",
+  "nelson-mandela-bay": "NMBM Service Desk",
+  "buffalo-city": "BCMM Service Desk",
+  mangaung: "Mangaung Call Centre",
+  msunduzi: "Msunduzi Service Desk",
 };
 
-const PLATFORM_LABEL: Record<WardCommunityChannel["platform"], string> = {
-  telegram: "Telegram",
-  whatsapp: "WhatsApp",
-  x: "X",
-  facebook: "Facebook",
-};
+interface ChannelButton {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+const WARD_115_CHANNELS: ChannelButton[] = [
+  { label: "✈️ 115FOURWAYS", href: "https://t.me", external: true },
+  { label: "✈️ 115CRAIGAVON", href: "https://t.me", external: true },
+  {
+    label: "✈️ 115JUKSKEI",
+    href: "https://wa.me/27733554191?text=Hi%20Councillor%20Mark,%20please%20add%20me%20to%20115JUKSKEI",
+    external: true,
+  },
+  {
+    label: "✈️ 115BLOUBOS",
+    href: "https://wa.me/27733554191?text=Hi%20Councillor%20Mark,%20please%20add%20me%20to%20115BLOUBOS",
+    external: true,
+  },
+  {
+    label: "✈️ 115CEDAR",
+    href: "https://wa.me/27733554191?text=Hi%20Councillor%20Mark,%20please%20add%20me%20to%20115CEDAR",
+    external: true,
+  },
+  {
+    label: "✈️ 115USEFUL",
+    href: "https://wa.me/27733554191?text=Hi%20Councillor%20Mark,%20JOIN115",
+    external: true,
+  },
+];
+
+function formatWaHref(rawPhone: string): string {
+  const digits = rawPhone.replace(/[^\d]/g, "");
+  if (digits.startsWith("0") && digits.length === 10) {
+    return `https://wa.me/27${digits.slice(1)}`;
+  }
+  return `https://wa.me/${digits}`;
+}
+
+function buildWardGroupButtons(
+  summary: PublicWardSummary,
+  dbChannels: WardCommunityChannel[],
+): ChannelButton[] {
+  const buttons: ChannelButton[] = dbChannels.map((c) => ({
+    label: `✈️ ${c.label ?? c.platform.toUpperCase()}`,
+    href: c.url,
+    external: true,
+  }));
+
+  const seen = new Set(buttons.map((b) => b.label.toUpperCase()));
+
+  const cleanRegions = summary.regionName
+    .replace(/\(\+\d+\s*more\)/g, "")
+    .split("/")
+    .map((s) => s.trim())
+    .filter((s) => s && s !== "Area not yet listed");
+
+  for (const area of cleanRegions) {
+    if (buttons.length >= 6) break;
+    const tag = area
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .slice(0, 10)
+      .toUpperCase();
+    if (!tag) continue;
+    const label = `✈️ ${summary.wardNumber}${tag}`;
+    if (!seen.has(label)) {
+      seen.add(label);
+      buttons.push({ label, href: "/ReportApp", external: false });
+    }
+  }
+
+  const fallbackSuffixes = ["GENERAL", "WATER", "POWER", "ROADS", "WASTE", "USEFUL"];
+  for (const suffix of fallbackSuffixes) {
+    if (buttons.length >= 6) break;
+    const label = `✈️ ${summary.wardNumber}${suffix}`;
+    if (!seen.has(label)) {
+      seen.add(label);
+      buttons.push({ label, href: "/ReportApp", external: false });
+    }
+  }
+
+  return buttons.slice(0, 6);
+}
 
 function WardProfilePage() {
   const { municipalityId, wardNumber } = Route.useParams();
+  const { theme, setTheme, isDark } = useDirectoryTheme();
   const [summary, setSummary] = useState<PublicWardSummary | null | "loading">("loading");
   const [channels, setChannels] = useState<WardCommunityChannel[]>([]);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setSummary("loading");
+    setAvatarFailed(false);
     getPublicWardSummary({ data: { municipalityId, wardNumber } })
       .then(setSummary)
       .catch(() => setSummary(null));
@@ -61,33 +157,246 @@ function WardProfilePage() {
       .catch(() => setChannels([]));
   }, [municipalityId, wardNumber]);
 
+  const isWard115Coj =
+    summary !== null &&
+    summary !== "loading" &&
+    summary.municipalityId === "coj" &&
+    summary.wardNumber === "115";
+
+  const partyTheme = useMemo(() => {
+    if (!summary || summary === "loading") return DEFAULT_THEME;
+    return getPartyTheme(summary.party);
+  }, [summary]);
+
+  const qrTargetUrl = useMemo(() => {
+    if (!summary || summary === "loading") return "https://t.me";
+    const tgChannel = channels.find((c) => c.platform === "telegram");
+    if (tgChannel?.url) return tgChannel.url;
+    if (isWard115Coj) return "https://t.me";
+    if (typeof window !== "undefined") return window.location.href;
+    return `https://civicrewards.co.za/councillor/${summary.municipalityId}/${summary.wardNumber}`;
+  }, [summary, channels, isWard115Coj]);
+
+  useEffect(() => {
+    if (isWard115Coj) {
+      setQrDataUrl("/assets/aistudio/mark_qr_code_bf777717.jpeg");
+      return;
+    }
+    let cancelled = false;
+    QRCode.toDataURL(qrTargetUrl, {
+      width: 260,
+      margin: 1,
+      color: { dark: partyTheme.accent, light: "#ffffff" },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [qrTargetUrl, isWard115Coj, partyTheme.accent]);
+
+  const wardBadge = useMemo(() => {
+    if (!summary || summary === "loading") return "";
+    const prefix =
+      MUNICIPALITY_BADGES[summary.municipalityId] ?? summary.municipalityId.toUpperCase();
+    return `${prefix} WARD ${summary.wardNumber}`;
+  }, [summary]);
+
+  const displayName = useMemo(() => {
+    if (!summary || summary === "loading") return "";
+    if (isWard115Coj) return "Councillor Mark Van der Merwe";
+    return summary.councillorName
+      ? `Councillor ${summary.councillorName}`
+      : `Ward ${summary.wardNumber} Councillor`;
+  }, [summary, isWard115Coj]);
+
+  const subtitle = useMemo(() => {
+    if (!summary || summary === "loading") return "";
+    if (isWard115Coj) return "Working for Ward 115 • Better Services & Safer Communities";
+    const area =
+      summary.regionName && summary.regionName !== "Area not yet listed"
+        ? summary.regionName
+        : `${summary.municipalityName} • Better Services & Safer Communities`;
+    return `Working for Ward ${summary.wardNumber} • ${area}`;
+  }, [summary, isWard115Coj]);
+
+  const whatsappDisplay = useMemo(() => {
+    if (!summary || summary === "loading") return null;
+    if (summary.whatsappNumber) return summary.whatsappNumber;
+    return isWard115Coj ? "073 355 4191" : null;
+  }, [summary, isWard115Coj]);
+
+  const emailDisplay = useMemo(() => {
+    if (!summary || summary === "loading") return null;
+    if (summary.email) return summary.email;
+    return isWard115Coj ? "mark.fourways@gmail.com" : null;
+  }, [summary, isWard115Coj]);
+
+  const avatarSrc = useMemo(() => {
+    if (!summary || summary === "loading") return null;
+    if (summary.photoUrl) return summary.photoUrl;
+    if (isWard115Coj) return "/assets/aistudio/image_739836aa_82c30e0e.jpg";
+    return null;
+  }, [summary, isWard115Coj]);
+
+  const groupButtons = useMemo(() => {
+    if (!summary || summary === "loading") return [];
+    if (isWard115Coj) {
+      const extraDb = channels
+        .filter((c) => !["115FOURWAYS", "115CRAIGAVON"].includes((c.label ?? "").toUpperCase()))
+        .map((c) => ({
+          label: `✈️ ${c.label ?? c.platform.toUpperCase()}`,
+          href: c.url,
+          external: true,
+        }));
+      return [...WARD_115_CHANNELS, ...extraDb].slice(0, 6);
+    }
+    return buildWardGroupButtons(summary, channels);
+  }, [summary, isWard115Coj, channels]);
+
+  const connectDeskName =
+    summary && summary !== "loading"
+      ? (MUNICIPAL_CONNECT_NAMES[summary.municipalityId] ?? summary.municipalityName)
+      : "your municipality";
+
   return (
-    <div className="min-h-screen bg-[#0d1117] text-slate-100 font-sans">
-      <header className="border-b border-slate-800 bg-[#161b22] px-4 sm:px-6 py-3 sticky top-0 z-40">
-        <div className="mx-auto flex max-w-3xl items-center gap-4">
-          <Link
-            to="/councillor"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm"
-          >
-            <ArrowLeft className="size-3.5" />
-            Directory
-          </Link>
-          <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards</p>
+    <div
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+        isDark
+          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-cream text-ink selection:bg-brand selection:text-white"
+      }`}
+    >
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+          isDark
+            ? "border-slate-800 bg-[#161b22]/90"
+            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+        }`}
+      >
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link
+              to="/councillor"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
+                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+              }`}
+            >
+              <ArrowLeft className="size-3.5" />
+              Directory
+            </Link>
+
+            <Link to="/" className="flex items-center gap-2 min-w-0 group">
+              <div
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
+                  isDark
+                    ? "bg-emerald-500 text-slate-950"
+                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                }`}
+              >
+                C
+              </div>
+              <p
+                className={`font-display text-sm sm:text-base font-extrabold truncate ${
+                  isDark ? "text-white" : "text-brand-deep"
+                }`}
+              >
+                CivicRewards
+              </p>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Light / Dark Mode Selector (Light Default) */}
+            <div
+              role="group"
+              aria-label="Color theme"
+              className={`inline-flex items-center rounded-xl p-0.5 border ${
+                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setTheme("light")}
+                aria-pressed={theme === "light"}
+                title="Light mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
+                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Sun className="size-3.5 text-accent-warm" />
+                <span className="hidden sm:inline">Light</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme("dark")}
+                aria-pressed={theme === "dark"}
+                title="Dark mode"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
+                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                }`}
+              >
+                <Moon className="size-3.5" />
+                <span className="hidden sm:inline">Dark</span>
+              </button>
+            </div>
+
+            <Link
+              to="/"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
+                isDark
+                  ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
+                  : "bg-white text-ink/80 hover:text-brand-deep border-ink/15 hover:border-brand/30"
+              }`}
+            >
+              <Home className="size-3.5" />
+              <span className="hidden sm:inline">Website Home</span>
+              <span className="sm:hidden">Home</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
-        {summary === "loading" && <p className="text-sm text-slate-400">Loading ward profile…</p>}
+      <main className="mx-auto max-w-3xl px-3 sm:px-6 py-6 sm:py-10">
+        {summary === "loading" && (
+          <div className="mx-auto max-w-[680px] rounded-2xl border border-dashed p-10 text-center">
+            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}>
+              Loading ward councillor card…
+            </p>
+          </div>
+        )}
 
         {summary === null && (
-          <div className="rounded-2xl p-8 text-center" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-            <p className="text-sm font-semibold text-slate-200">We don't have this ward yet</p>
-            <p className="text-xs text-slate-500 mt-1.5">
+          <div
+            className={`mx-auto max-w-[680px] rounded-2xl border p-8 text-center ${
+              isDark
+                ? "border-white/10 bg-[#161b22]"
+                : "border-ink/10 bg-white shadow-[0_10px_25px_rgba(42,50,56,0.08)]"
+            }`}
+          >
+            <p
+              className={`font-display text-base font-bold ${
+                isDark ? "text-slate-200" : "text-ink"
+              }`}
+            >
+              We don't have this ward yet
+            </p>
+            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
               Ward {wardNumber} isn't in our directory for that municipality.
             </p>
             <Link
               to="/councillor"
-              className="inline-block mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+              className={`inline-block mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
+                isDark
+                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"
+              }`}
             >
               Back to Directory
             </Link>
@@ -95,179 +404,299 @@ function WardProfilePage() {
         )}
 
         {summary && summary !== "loading" && (
-          <>
-            <div className="rounded-2xl p-6" style={{ background: CARD, border: `1px solid ${BORDER}` }}>
-              <div className="flex items-start gap-4">
-                {summary.photoUrl ? (
+          <div className="mx-auto max-w-[680px] space-y-5">
+            {/* Ward Councillor Card (shared template customized per party, portrait, and contacts) */}
+            <div
+              className={`bg-white rounded-2xl overflow-hidden border text-[#0f172a] ${
+                isDark
+                  ? "border-slate-700/80 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                  : "border-[#e2e8f0] shadow-[0_10px_25px_rgba(13,43,86,0.12)]"
+              }`}
+            >
+              {/* Top Banner */}
+              <div
+                className="text-white px-3.5 sm:px-5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3"
+                style={{ background: partyTheme.bannerBg }}
+              >
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                  {partyTheme.logoImg ? (
+                    <img
+                      src={partyTheme.logoImg}
+                      alt={`${partyTheme.abbrev} Logo`}
+                      className="h-6 sm:h-8 w-auto object-contain shrink-0"
+                    />
+                  ) : (
+                    <PartyEmblem theme={partyTheme} />
+                  )}
+
+                  <span className="h-5 w-px bg-white/35 shrink-0" />
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0 leading-tight">
+                    <span className="text-[10px] sm:text-xs font-extrabold tracking-[0.04em] text-white uppercase">
+                      {partyTheme.slogan}
+                    </span>
+                    <span className="text-white/45 hidden sm:inline">•</span>
+                    <span className="ward-badge font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95 whitespace-nowrap">
+                      {wardBadge}
+                    </span>
+                  </div>
+                </div>
+
+                <span
+                  className="bg-white px-2 sm:px-2.5 py-0.5 sm:py-1 -skew-x-12 rounded-[2px] text-[10px] sm:text-xs font-black tracking-tight shadow-sm shrink-0 whitespace-nowrap"
+                  style={{ color: partyTheme.badgeText }}
+                >
+                  LGE 2026
+                </span>
+              </div>
+
+              {/* Profile Section */}
+              <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b border-[#f1f5f9]">
+                {avatarSrc && !avatarFailed ? (
                   <img
-                    src={summary.photoUrl}
-                    alt={summary.councillorName ?? "Councillor"}
-                    className="size-16 sm:size-20 rounded-2xl object-cover shrink-0"
-                    style={{ border: `1px solid ${BORDER}` }}
+                    src={avatarSrc}
+                    alt={displayName}
+                    onError={() => setAvatarFailed(true)}
+                    className="size-24 rounded-full object-cover object-top border-[3px] shrink-0"
+                    style={{ borderColor: partyTheme.accent }}
                   />
                 ) : (
                   <div
-                    className="size-16 sm:size-20 rounded-2xl shrink-0 flex items-center justify-center text-lg font-extrabold"
-                    style={{ background: "rgba(198,255,61,0.08)", border: `1px solid ${ACCENT}30`, color: ACCENT }}
+                    aria-label={`${displayName} portrait placeholder`}
+                    className="size-24 rounded-full border-[3px] text-white flex flex-col items-center justify-center shrink-0 shadow-inner relative overflow-hidden"
+                    style={{
+                      borderColor: partyTheme.accent,
+                      background: partyTheme.bannerBg,
+                    }}
                   >
-                    W{summary.wardNumber}
+                    <User className="size-7 text-white/80" />
+                    <span className="text-[11px] font-extrabold tracking-wider text-white/95 mt-0.5">
+                      {getInitials(summary.councillorName, summary.wardNumber)}
+                    </span>
                   </div>
                 )}
+
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      {summary.municipalityName}
-                    </p>
-                    {summary.party && (
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                        style={{ background: "rgba(255,255,255,0.06)", color: "rgba(226,232,240,0.75)", border: `1px solid ${BORDER}` }}
+                  <h2 className="font-display m-0 mb-1 text-[#0f172a] text-[1.3rem] sm:text-[1.45rem] font-extrabold leading-snug">
+                    {displayName}
+                  </h2>
+                  <p className="m-0 mb-2.5 text-[#475569] text-[0.9rem] leading-snug">{subtitle}</p>
+
+                  <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                    {whatsappDisplay ? (
+                      <a
+                        href={formatWaHref(whatsappDisplay)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="max-w-full break-words no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0] transition"
                       >
-                        {summary.party}
-                      </span>
+                        WhatsApp: {whatsappDisplay}
+                      </a>
+                    ) : (
+                      <Link
+                        to="/councillor/dashboard"
+                        search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
+                        className="max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#dcfce7]/75 text-[#166534] hover:bg-[#dcfce7] transition"
+                      >
+                        WhatsApp: Not yet listed
+                      </Link>
+                    )}
+
+                    {emailDisplay ? (
+                      <a
+                        href={`mailto:${emailDisplay}`}
+                        className="max-w-full break-all sm:break-normal no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                      >
+                        {emailDisplay}
+                      </a>
+                    ) : (
+                      <Link
+                        to="/councillor/dashboard"
+                        search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
+                        className="max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff]/80 text-[#1d4ed8] hover:bg-[#eff6ff] transition"
+                      >
+                        Email: Not yet listed
+                      </Link>
+                    )}
+
+                    {summary.twitterHandle && (
+                      <a
+                        href={`https://x.com/${summary.twitterHandle}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] transition"
+                      >
+                        <Twitter className="size-3.5" /> X
+                      </a>
+                    )}
+                    {summary.facebookUrl && (
+                      <a
+                        href={summary.facebookUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                      >
+                        <Facebook className="size-3.5" /> Facebook
+                      </a>
+                    )}
+                    {summary.instagramHandle && (
+                      <a
+                        href={`https://instagram.com/${summary.instagramHandle}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#fdf2f8] text-[#be185d] hover:bg-[#fce7f3] transition"
+                      >
+                        <Instagram className="size-3.5" /> Instagram
+                      </a>
+                    )}
+                    {summary.linkedinUrl && (
+                      <a
+                        href={summary.linkedinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                      >
+                        <Linkedin className="size-3.5" /> LinkedIn
+                      </a>
                     )}
                   </div>
-                  <h1 className="font-extrabold text-xl sm:text-2xl text-white mt-1">
-                    Ward {summary.wardNumber} — {summary.regionName}
-                  </h1>
-                  <p className="text-sm mt-1" style={{ color: summary.councillorName ? ACCENT : "rgba(226,232,240,0.4)" }}>
-                    {summary.councillorName ? `Cllr ${summary.councillorName}` : "Unclaimed profile"}
-                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2 mt-4">
-                {summary.residentEstimate && (
-                  <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
-                    {summary.residentEstimate}
+              {/* QR & Telegram Channels Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 bg-[#f8fafc]">
+                <div className="bg-white p-3 rounded-[12px] text-center border border-[#e2e8f0] flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto">
+                  <span className="block w-full bg-[#e11d48] text-white font-extrabold text-[0.75rem] py-1 px-2 rounded-[6px] mb-2 tracking-wide">
+                    SCAN TO JOIN
                   </span>
-                )}
+                  {isWard115Coj ? (
+                    <img
+                      src="/assets/aistudio/mark_qr_code_bf777717.jpeg"
+                      alt="Scan to join Ward 115 Telegram"
+                      className="size-[130px] object-contain mx-auto"
+                    />
+                  ) : qrDataUrl ? (
+                    <img
+                      src={qrDataUrl}
+                      alt={`Scan to join Ward ${summary.wardNumber} Telegram`}
+                      className="size-[130px] object-contain mx-auto"
+                    />
+                  ) : (
+                    <div className="size-[130px] mx-auto rounded-lg bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
+                      QR Loading…
+                    </div>
+                  )}
+                  <p className="text-[0.72rem] text-[#64748b] mt-1.5 mb-0 leading-snug">
+                    Point your phone camera to open Telegram
+                  </p>
+                </div>
+
+                <div className="min-w-0">
+                  <h3
+                    className="font-display m-0 mb-1.5 text-[1.05rem] sm:text-[1.1rem] font-extrabold"
+                    style={{ color: partyTheme.accent }}
+                  >
+                    Ward {summary.wardNumber} Telegram Groups
+                  </h3>
+                  <p className="text-[0.8rem] text-[#475569] m-0 mb-3 leading-[1.4]">
+                    1. Log issue with {connectDeskName} for a Ref #.
+                    <br />
+                    2. Join your area channel below or{" "}
+                    {isWard115Coj ? (
+                      <>
+                        WhatsApp <strong>JOIN115</strong>:
+                      </>
+                    ) : (
+                      <>
+                        WhatsApp <strong>JOIN{summary.wardNumber}</strong>:
+                      </>
+                    )}
+                  </p>
+
+                  <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
+                    {groupButtons.map((btn) =>
+                      btn.external ? (
+                        <a
+                          key={btn.label}
+                          href={btn.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                        >
+                          {btn.label}
+                        </a>
+                      ) : (
+                        <Link
+                          key={btn.label}
+                          to={btn.href}
+                          className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                        >
+                          {btn.label}
+                        </Link>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Secondary Councillor / Resident Action Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+              <div
+                className={`flex flex-wrap items-center gap-2 text-xs ${
+                  isDark ? "text-slate-400" : "text-ink/70"
+                }`}
+              >
                 {summary.openReportCount != null && (
-                  <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
+                  <span
+                    className={`rounded-full px-3 py-1 font-semibold border ${
+                      isDark
+                        ? "bg-slate-800 text-slate-300 border-slate-700"
+                        : "bg-white text-ink border-ink/10 shadow-xs"
+                    }`}
+                  >
                     {summary.openReportCount} Active Reports
                   </span>
                 )}
+                <Link
+                  to="/ReportApp"
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${
+                    isDark
+                      ? "bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700"
+                      : "bg-white text-ink hover:border-brand/40 hover:text-brand-deep border-ink/15 shadow-xs"
+                  }`}
+                >
+                  Log a Ward {summary.wardNumber} Report
+                </Link>
               </div>
 
-              {(summary.email || summary.whatsappNumber || summary.twitterHandle || summary.facebookUrl || summary.instagramHandle || summary.linkedinUrl) && (
-                <div className="flex flex-wrap gap-2 mt-4 pt-4" style={{ borderTop: `1px solid ${BORDER}` }}>
-                  {summary.email && (
-                    <a
-                      href={`mailto:${summary.email}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Mail className="size-3.5" /> Email
-                    </a>
-                  )}
-                  {summary.whatsappNumber && (
-                    <a
-                      href={`https://wa.me/${summary.whatsappNumber.replace(/[^\d]/g, "")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Phone className="size-3.5" /> WhatsApp
-                    </a>
-                  )}
-                  {summary.twitterHandle && (
-                    <a
-                      href={`https://x.com/${summary.twitterHandle}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Twitter className="size-3.5" /> X
-                    </a>
-                  )}
-                  {summary.facebookUrl && (
-                    <a
-                      href={summary.facebookUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Facebook className="size-3.5" /> Facebook
-                    </a>
-                  )}
-                  {summary.instagramHandle && (
-                    <a
-                      href={`https://instagram.com/${summary.instagramHandle}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Instagram className="size-3.5" /> Instagram
-                    </a>
-                  )}
-                  {summary.linkedinUrl && (
-                    <a
-                      href={summary.linkedinUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
-                    >
-                      <Linkedin className="size-3.5" /> LinkedIn
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-6">
-                {summary.approved ? (
-                  <Link
-                    to="/councillor/dashboard"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition"
-                  >
-                    <ShieldCheck className="size-4" />
-                    Sign In to Dashboard
-                  </Link>
-                ) : (
-                  <Link
-                    to="/councillor/dashboard"
-                    search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-bold transition"
-                    style={{ background: ACCENT, color: "#0a0a0a" }}
-                  >
-                    Claim This Profile
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                Community Channels
-              </h2>
-              {channels.length === 0 ? (
-                <p className="text-xs text-slate-500">No community channels linked yet.</p>
+              {summary.approved ? (
+                <Link
+                  to="/councillor/dashboard"
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
+                    isDark
+                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                      : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+                  }`}
+                >
+                  <ShieldCheck className="size-4" />
+                  Sign In to Dashboard
+                </Link>
               ) : (
-                <div className="flex flex-col gap-2">
-                  {channels.map((c) => {
-                    const Icon = PLATFORM_ICON[c.platform];
-                    return (
-                      <a
-                        key={c.id}
-                        href={c.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 rounded-xl px-4 py-3 transition hover:border-emerald-400/40"
-                        style={{ background: CARD, border: `1px solid ${BORDER}` }}
-                      >
-                        <Icon className="size-4 text-slate-400 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">
-                            {c.label ?? PLATFORM_LABEL[c.platform]}
-                          </p>
-                          <p className="text-[11px] text-slate-500">{PLATFORM_LABEL[c.platform]}</p>
-                        </div>
-                        <ExternalLink className="size-3.5 text-slate-500 shrink-0" />
-                      </a>
-                    );
-                  })}
-                </div>
+                <Link
+                  to="/councillor/dashboard"
+                  search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
+                    isDark
+                      ? "bg-[#C6FF3D] text-[#0a0a0a] hover:brightness-95"
+                      : "bg-gold text-ink shadow-[0_3px_0_oklch(0.68_0.14_75)] hover:brightness-105 active:translate-y-0.5 active:shadow-none"
+                  }`}
+                >
+                  Claim This Profile
+                </Link>
               )}
             </div>
-          </>
+          </div>
         )}
       </main>
     </div>
