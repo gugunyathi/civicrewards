@@ -407,10 +407,10 @@ function WardProfilePage() {
           <div className="mx-auto max-w-[680px] space-y-5">
             {/* Ward Councillor Card (shared template customized per party, portrait, and contacts) */}
             <div
-              className={`bg-white rounded-2xl overflow-hidden border text-[#0f172a] ${
+              className={`rounded-2xl overflow-hidden border transition-colors ${
                 isDark
-                  ? "border-slate-700/80 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
-                  : "border-[#e2e8f0] shadow-[0_10px_25px_rgba(13,43,86,0.12)]"
+                  ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+                  : "bg-white border-[#e2e8f0] text-[#0f172a] shadow-[0_10px_25px_rgba(13,43,86,0.12)]"
               }`}
             >
               {/* Top Banner */}
@@ -451,21 +451,25 @@ function WardProfilePage() {
               </div>
 
               {/* Profile Section */}
-              <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b border-[#f1f5f9]">
+              <div
+                className={`flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b transition-colors ${
+                  isDark ? "bg-[#161b22] border-slate-800" : "bg-white border-[#f1f5f9]"
+                }`}
+              >
                 {avatarSrc && !avatarFailed ? (
                   <img
                     src={avatarSrc}
                     alt={displayName}
                     onError={() => setAvatarFailed(true)}
                     className="size-24 rounded-full object-cover object-top border-[3px] shrink-0"
-                    style={{ borderColor: partyTheme.accent }}
+                    style={{ borderColor: isDark ? partyTheme.darkAccent : partyTheme.accent }}
                   />
                 ) : (
                   <div
                     aria-label={`${displayName} portrait placeholder`}
                     className="size-24 rounded-full border-[3px] text-white flex flex-col items-center justify-center shrink-0 shadow-inner relative overflow-hidden"
                     style={{
-                      borderColor: partyTheme.accent,
+                      borderColor: isDark ? partyTheme.darkAccent : partyTheme.accent,
                       background: partyTheme.bannerBg,
                     }}
                   >
@@ -477,10 +481,20 @@ function WardProfilePage() {
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display m-0 mb-1 text-[#0f172a] text-[1.3rem] sm:text-[1.45rem] font-extrabold leading-snug">
+                  <h2
+                    className={`font-display m-0 mb-1 text-[1.3rem] sm:text-[1.45rem] font-extrabold leading-snug ${
+                      isDark ? "text-white" : "text-[#0f172a]"
+                    }`}
+                  >
                     {displayName}
                   </h2>
-                  <p className="m-0 mb-2.5 text-[#475569] text-[0.9rem] leading-snug">{subtitle}</p>
+                  <p
+                    className={`m-0 mb-2.5 text-[0.9rem] leading-snug ${
+                      isDark ? "text-slate-300" : "text-[#475569]"
+                    }`}
+                  >
+                    {subtitle}
+                  </p>
 
                   <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                     {whatsappDisplay ? (
@@ -488,7 +502,11 @@ function WardProfilePage() {
                         href={formatWaHref(whatsappDisplay)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="max-w-full break-words no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0] transition"
+                        className={`max-w-full break-words no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
+                            : "bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0]"
+                        }`}
                       >
                         WhatsApp: {whatsappDisplay}
                       </a>
@@ -496,7 +514,11 @@ function WardProfilePage() {
                       <Link
                         to="/councillor/dashboard"
                         search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
-                        className="max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#dcfce7]/75 text-[#166534] hover:bg-[#dcfce7] transition"
+                        className={`max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20"
+                            : "bg-[#dcfce7]/75 text-[#166534] hover:bg-[#dcfce7]"
+                        }`}
                       >
                         WhatsApp: Not yet listed
                       </Link>
@@ -505,7 +527,11 @@ function WardProfilePage() {
                     {emailDisplay ? (
                       <a
                         href={`mailto:${emailDisplay}`}
-                        className="max-w-full break-all sm:break-normal no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                        className={`max-w-full break-all sm:break-normal no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
+                            : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                        }`}
                       >
                         {emailDisplay}
                       </a>
@@ -513,7 +539,11 @@ function WardProfilePage() {
                       <Link
                         to="/councillor/dashboard"
                         search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
-                        className="max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff]/80 text-[#1d4ed8] hover:bg-[#eff6ff] transition"
+                        className={`max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-sky-500/10 text-sky-300 border border-sky-500/25 hover:bg-sky-500/20"
+                            : "bg-[#eff6ff]/80 text-[#1d4ed8] hover:bg-[#eff6ff]"
+                        }`}
                       >
                         Email: Not yet listed
                       </Link>
@@ -524,7 +554,11 @@ function WardProfilePage() {
                         href={`https://x.com/${summary.twitterHandle}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0] transition"
+                        className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"
+                            : "bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0]"
+                        }`}
                       >
                         <Twitter className="size-3.5" /> X
                       </a>
@@ -534,7 +568,11 @@ function WardProfilePage() {
                         href={summary.facebookUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                        className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
+                            : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                        }`}
                       >
                         <Facebook className="size-3.5" /> Facebook
                       </a>
@@ -544,7 +582,11 @@ function WardProfilePage() {
                         href={`https://instagram.com/${summary.instagramHandle}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#fdf2f8] text-[#be185d] hover:bg-[#fce7f3] transition"
+                        className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25"
+                            : "bg-[#fdf2f8] text-[#be185d] hover:bg-[#fce7f3]"
+                        }`}
                       >
                         <Instagram className="size-3.5" /> Instagram
                       </a>
@@ -554,7 +596,11 @@ function WardProfilePage() {
                         href={summary.linkedinUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe] transition"
+                        className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                          isDark
+                            ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
+                            : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                        }`}
                       >
                         <Linkedin className="size-3.5" /> LinkedIn
                       </a>
@@ -564,29 +610,43 @@ function WardProfilePage() {
               </div>
 
               {/* QR & Telegram Channels Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 bg-[#f8fafc]">
-                <div className="bg-white p-3 rounded-[12px] text-center border border-[#e2e8f0] flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto">
+              <div
+                className={`grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 transition-colors ${
+                  isDark ? "bg-[#0f1723]" : "bg-[#f8fafc]"
+                }`}
+              >
+                <div
+                  className={`p-3 rounded-[12px] text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors ${
+                    isDark ? "bg-[#161b22] border-slate-700/80" : "bg-white border-[#e2e8f0]"
+                  }`}
+                >
                   <span className="block w-full bg-[#e11d48] text-white font-extrabold text-[0.75rem] py-1 px-2 rounded-[6px] mb-2 tracking-wide">
                     SCAN TO JOIN
                   </span>
-                  {isWard115Coj ? (
-                    <img
-                      src="/assets/aistudio/mark_qr_code_bf777717.jpeg"
-                      alt="Scan to join Ward 115 Telegram"
-                      className="size-[130px] object-contain mx-auto"
-                    />
-                  ) : qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt={`Scan to join Ward ${summary.wardNumber} Telegram`}
-                      className="size-[130px] object-contain mx-auto"
-                    />
-                  ) : (
-                    <div className="size-[130px] mx-auto rounded-lg bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
-                      QR Loading…
-                    </div>
-                  )}
-                  <p className="text-[0.72rem] text-[#64748b] mt-1.5 mb-0 leading-snug">
+                  <div className={isDark ? "bg-white p-1.5 rounded-lg" : ""}>
+                    {isWard115Coj ? (
+                      <img
+                        src="/assets/aistudio/mark_qr_code_bf777717.jpeg"
+                        alt="Scan to join Ward 115 Telegram"
+                        className="size-[130px] object-contain mx-auto"
+                      />
+                    ) : qrDataUrl ? (
+                      <img
+                        src={qrDataUrl}
+                        alt={`Scan to join Ward ${summary.wardNumber} Telegram`}
+                        className="size-[130px] object-contain mx-auto"
+                      />
+                    ) : (
+                      <div className="size-[130px] mx-auto rounded-lg bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
+                        QR Loading…
+                      </div>
+                    )}
+                  </div>
+                  <p
+                    className={`text-[0.72rem] mt-1.5 mb-0 leading-snug ${
+                      isDark ? "text-slate-300" : "text-[#64748b]"
+                    }`}
+                  >
                     Point your phone camera to open Telegram
                   </p>
                 </div>
@@ -594,21 +654,30 @@ function WardProfilePage() {
                 <div className="min-w-0">
                   <h3
                     className="font-display m-0 mb-1.5 text-[1.05rem] sm:text-[1.1rem] font-extrabold"
-                    style={{ color: partyTheme.accent }}
+                    style={{ color: isDark ? partyTheme.darkAccent : partyTheme.accent }}
                   >
                     Ward {summary.wardNumber} Telegram Groups
                   </h3>
-                  <p className="text-[0.8rem] text-[#475569] m-0 mb-3 leading-[1.4]">
+                  <p
+                    className={`text-[0.8rem] m-0 mb-3 leading-[1.4] ${
+                      isDark ? "text-slate-300" : "text-[#475569]"
+                    }`}
+                  >
                     1. Log issue with {connectDeskName} for a Ref #.
                     <br />
                     2. Join your area channel below or{" "}
                     {isWard115Coj ? (
                       <>
-                        WhatsApp <strong>JOIN115</strong>:
+                        WhatsApp{" "}
+                        <strong className={isDark ? "text-white" : "text-ink"}>JOIN115</strong>:
                       </>
                     ) : (
                       <>
-                        WhatsApp <strong>JOIN{summary.wardNumber}</strong>:
+                        WhatsApp{" "}
+                        <strong className={isDark ? "text-white" : "text-ink"}>
+                          JOIN{summary.wardNumber}
+                        </strong>
+                        :
                       </>
                     )}
                   </p>

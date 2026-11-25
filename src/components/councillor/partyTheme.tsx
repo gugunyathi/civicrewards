@@ -15,6 +15,7 @@ export interface PartyTheme {
   slogan: string;
   bannerBg: string;
   accent: string;
+  darkAccent: string;
   badgeText: string;
   logoImg?: string;
   emblemColors?: [string, string, string];
@@ -25,6 +26,7 @@ export const DA_THEME: PartyTheme = {
   slogan: "ONE NATION. ONE FUTURE.",
   bannerBg: "#001993",
   accent: "#001993",
+  darkAccent: "#60a5fa",
   badgeText: "#001993",
   logoImg: "/assets/aistudio/image_1e4c908b.png",
 };
@@ -34,6 +36,7 @@ export const ANC_THEME: PartyTheme = {
   slogan: "A BETTER LIFE FOR ALL",
   bannerBg: "linear-gradient(135deg, #005a2b 0%, #007a3d 65%, #111827 100%)",
   accent: "#005a2b",
+  darkAccent: "#34d399",
   badgeText: "#005a2b",
   emblemColors: ["#111827", "#007a3d", "#eab308"],
 };
@@ -43,6 +46,7 @@ export const IFP_THEME: PartyTheme = {
   slogan: "UNITY IN DIVERSITY",
   bannerBg: "linear-gradient(135deg, #991b1b 0%, #b91c1c 65%, #14532d 100%)",
   accent: "#991b1b",
+  darkAccent: "#f87171",
   badgeText: "#991b1b",
   emblemColors: ["#b91c1c", "#14532d", "#facc15"],
 };
@@ -52,6 +56,7 @@ export const PA_THEME: PartyTheme = {
   slogan: "PUTTING COMMUNITIES FIRST",
   bannerBg: "linear-gradient(135deg, #065f46 0%, #047857 65%, #064e3b 100%)",
   accent: "#047857",
+  darkAccent: "#34d399",
   badgeText: "#047857",
   emblemColors: ["#064e3b", "#10b981", "#ffffff"],
 };
@@ -61,6 +66,7 @@ export const AL_JAMAAH_THEME: PartyTheme = {
   slogan: "JUSTICE & COMPASSION",
   bannerBg: "linear-gradient(135deg, #0f766e 0%, #115e59 100%)",
   accent: "#0f766e",
+  darkAccent: "#2dd4bf",
   badgeText: "#0f766e",
   emblemColors: ["#0f766e", "#14b8a6", "#ffffff"],
 };
@@ -70,6 +76,7 @@ export const EFF_THEME: PartyTheme = {
   slogan: "ECONOMIC FREEDOM IN OUR LIFETIME",
   bannerBg: "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)",
   accent: "#b91c1c",
+  darkAccent: "#f87171",
   badgeText: "#b91c1c",
   emblemColors: ["#b91c1c", "#111827", "#facc15"],
 };
@@ -79,6 +86,7 @@ export const DEFAULT_THEME: PartyTheme = {
   slogan: "SERVING OUR COMMUNITY",
   bannerBg: "linear-gradient(135deg, #0d2b56 0%, #164b96 100%)",
   accent: "#0d2b56",
+  darkAccent: "#93c5fd",
   badgeText: "#0d2b56",
   emblemColors: ["#0d2b56", "#2563eb", "#ffffff"],
 };

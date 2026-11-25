@@ -29,9 +29,15 @@ import {
   getCouncillorInitials,
   getPartyTheme,
 } from "@/components/councillor/partyTheme";
-import { useDirectoryTheme } from "@/components/councillor/useDirectoryTheme";
+import {
+  useDirectoryTheme,
+  usePersistedPreference,
+} from "@/components/councillor/useDirectoryTheme";
 
 type ExplorerTab = "wards" | "councillors";
+const MUNICIPALITY_IDS = new Set(TOP_MUNICIPALITIES.map((m) => m.id));
+const isValidMunicipalityId = (v: string): v is string => MUNICIPALITY_IDS.has(v);
+const isValidExplorerTab = (v: string): v is ExplorerTab => v === "wards" || v === "councillors";
 
 const TOP_MUNICIPALITY_CANDIDATE_SLUGS: Record<string, string> = {
   coj: "city-of-johannesburg-jhb",
@@ -61,10 +67,18 @@ export const Route = createFileRoute("/councillor/")({
 
 function CouncillorDirectoryPage() {
   const { theme, setTheme, isDark } = useDirectoryTheme();
-  const [selectedId, setSelectedId] = useState(TOP_MUNICIPALITIES[0]!.id);
+  const [selectedId, setSelectedId] = usePersistedPreference<string>(
+    "civicrewards_councillor_municipality",
+    TOP_MUNICIPALITIES[0]!.id,
+    isValidMunicipalityId,
+  );
   const [search, setSearch] = useState("");
   const [openCounts, setOpenCounts] = useState<Record<string, number | null>>({});
-  const [tab, setTab] = useState<ExplorerTab>("wards");
+  const [tab, setTab] = usePersistedPreference<ExplorerTab>(
+    "civicrewards_councillor_tab",
+    "wards",
+    isValidExplorerTab,
+  );
   const [moreMunicipalities, setMoreMunicipalities] = useState<CandidateMunicipality[]>([]);
   const [showMore, setShowMore] = useState(false);
   const [moreSearch, setMoreSearch] = useState("");
@@ -797,10 +811,10 @@ function WardCard({
     <Link
       to="/councillor/$municipalityId/$wardNumber"
       params={{ municipalityId: w.municipalityId, wardNumber: w.wardNumber }}
-      className={`group flex flex-col h-full bg-white rounded-2xl overflow-hidden border text-[#0f172a] transition duration-200 hover:-translate-y-0.5 ${
+      className={`group flex flex-col h-full rounded-2xl overflow-hidden border transition duration-200 hover:-translate-y-0.5 ${
         isDark
-          ? "border-slate-700/80 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
-          : "border-ink/10 shadow-[0_8px_22px_-10px_rgba(42,50,56,0.22)] hover:shadow-[0_16px_30px_-10px_rgba(42,50,56,0.3)]"
+          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:border-slate-500/80 hover:shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
+          : "bg-white border-ink/10 text-[#0f172a] shadow-[0_8px_22px_-10px_rgba(42,50,56,0.22)] hover:shadow-[0_16px_30px_-10px_rgba(42,50,56,0.3)]"
       }`}
     >
       {/* Compact Party Banner */}
@@ -832,18 +846,25 @@ function WardCard({
       </div>
 
       {/* Compact Profile Section */}
-      <div className="p-3.5 flex items-center gap-3 bg-white flex-1">
+      <div
+        className={`p-3.5 flex items-center gap-3 flex-1 transition-colors ${
+          isDark ? "bg-[#161b22]" : "bg-white"
+        }`}
+      >
         {isWard115Coj ? (
           <img
             src="/assets/aistudio/image_739836aa_82c30e0e.jpg"
             alt={displayName}
             className="size-14 rounded-full object-cover object-top border-2 shrink-0"
-            style={{ borderColor: theme.accent }}
+            style={{ borderColor: isDark ? theme.darkAccent : theme.accent }}
           />
         ) : (
           <div
             className="size-14 rounded-full border-2 text-white flex flex-col items-center justify-center shrink-0 shadow-inner"
-            style={{ borderColor: theme.accent, background: theme.bannerBg }}
+            style={{
+              borderColor: isDark ? theme.darkAccent : theme.accent,
+              background: theme.bannerBg,
+            }}
           >
             <User className="size-4 text-white/85" />
             <span className="text-[9px] font-extrabold tracking-wider text-white/95 leading-none mt-0.5">
@@ -853,33 +874,65 @@ function WardCard({
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[15px] font-bold text-[#0f172a] leading-snug line-clamp-2">
+          <p
+            className={`font-display text-[15px] font-bold leading-snug line-clamp-2 ${
+              isDark ? "text-white" : "text-[#0f172a]"
+            }`}
+          >
             {displayName}
           </p>
-          <p className="font-body text-[11px] text-[#475569] mt-0.5 truncate">{areaText}</p>
+          <p
+            className={`font-body text-[11px] mt-0.5 truncate ${
+              isDark ? "text-slate-400" : "text-[#475569]"
+            }`}
+          >
+            {areaText}
+          </p>
         </div>
       </div>
 
       {/* Compact Footer */}
-      <div className="px-3.5 py-2 bg-[#f8fafc] border-t border-[#f1f5f9] flex items-center justify-between gap-2 text-[10px]">
+      <div
+        className={`px-3.5 py-2 border-t flex items-center justify-between gap-2 text-[10px] transition-colors ${
+          isDark ? "bg-[#0f1723] border-slate-800" : "bg-[#f8fafc] border-[#f1f5f9]"
+        }`}
+      >
         <div className="flex items-center gap-1.5 min-w-0">
           {w.residentEstimate ? (
-            <span className="rounded-full bg-[#dcfce7] text-[#166534] font-semibold px-2 py-0.5 whitespace-nowrap">
+            <span
+              className={`rounded-full font-semibold px-2 py-0.5 whitespace-nowrap ${
+                isDark
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                  : "bg-[#dcfce7] text-[#166534]"
+              }`}
+            >
               {w.residentEstimate}
             </span>
           ) : openCount != null ? (
-            <span className="rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold px-2 py-0.5 whitespace-nowrap">
+            <span
+              className={`rounded-full font-semibold px-2 py-0.5 whitespace-nowrap ${
+                isDark
+                  ? "bg-slate-800 text-sky-300 border border-slate-700"
+                  : "bg-[#eff6ff] text-[#1d4ed8]"
+              }`}
+            >
               {openCount} Active Reports
             </span>
           ) : (
-            <span className="rounded-full bg-[#eff6ff] text-[#1d4ed8] font-semibold px-2 py-0.5 whitespace-nowrap">
+            <span
+              className={`rounded-full font-semibold px-2 py-0.5 whitespace-nowrap ${
+                isDark
+                  ? "bg-slate-800 text-sky-300 border border-slate-700"
+                  : "bg-[#eff6ff] text-[#1d4ed8]"
+              }`}
+            >
               {theme.abbrev}
             </span>
           )}
         </div>
         <span
           className="font-display text-[11px] font-extrabold whitespace-nowrap group-hover:translate-x-0.5 transition-transform"
-          style={{ color: theme.accent }}
+          style={{ color: isDark ? theme.darkAccent : theme.accent }}
         >
           View Card →
         </span>
@@ -910,10 +963,10 @@ function CouncillorRow({
     <Link
       to="/councillor/$municipalityId/$wardNumber"
       params={{ municipalityId: w.municipalityId, wardNumber: w.wardNumber }}
-      className={`group flex items-center justify-between gap-3 sm:gap-4 rounded-2xl bg-white border overflow-hidden transition hover:-translate-y-0.5 text-[#0f172a] ${
+      className={`group flex items-center justify-between gap-3 sm:gap-4 rounded-2xl border overflow-hidden transition hover:-translate-y-0.5 ${
         isDark
-          ? "border-slate-700/80 shadow-md hover:shadow-lg"
-          : "border-ink/10 shadow-[0_6px_16px_-10px_rgba(42,50,56,0.2)] hover:shadow-[0_12px_24px_-10px_rgba(42,50,56,0.28)]"
+          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-md hover:border-slate-500/80 hover:shadow-lg"
+          : "bg-white border-ink/10 text-[#0f172a] shadow-[0_6px_16px_-10px_rgba(42,50,56,0.2)] hover:shadow-[0_12px_24px_-10px_rgba(42,50,56,0.28)]"
       }`}
     >
       <div className="min-w-0 flex items-center gap-3 p-3 sm:p-3.5 flex-1">
@@ -926,12 +979,15 @@ function CouncillorRow({
             src="/assets/aistudio/image_739836aa_82c30e0e.jpg"
             alt={displayName}
             className="size-11 sm:size-12 rounded-full object-cover object-top border-2 shrink-0"
-            style={{ borderColor: theme.accent }}
+            style={{ borderColor: isDark ? theme.darkAccent : theme.accent }}
           />
         ) : (
           <div
             className="size-11 sm:size-12 rounded-full border-2 text-white flex flex-col items-center justify-center shrink-0"
-            style={{ borderColor: theme.accent, background: theme.bannerBg }}
+            style={{
+              borderColor: isDark ? theme.darkAccent : theme.accent,
+              background: theme.bannerBg,
+            }}
           >
             <User className="size-3.5 text-white/85" />
             <span className="text-[9px] font-extrabold leading-none mt-0.5">
@@ -950,7 +1006,13 @@ function CouncillorRow({
             </span>
             <p
               className={`font-display text-sm sm:text-[15px] font-bold truncate ${
-                unclaimed ? "italic text-[#64748b]" : "text-[#0f172a]"
+                unclaimed
+                  ? isDark
+                    ? "italic text-slate-400"
+                    : "italic text-[#64748b]"
+                  : isDark
+                    ? "text-white"
+                    : "text-[#0f172a]"
               }`}
             >
               {displayName}
@@ -958,31 +1020,49 @@ function CouncillorRow({
             <span
               className="hidden sm:inline-block rounded px-1.5 py-0.5 text-[10px] font-black border shrink-0"
               style={{
-                color: theme.accent,
-                borderColor: `${theme.accent}33`,
-                background: "#f8fafc",
+                color: isDark ? theme.darkAccent : theme.accent,
+                borderColor: `${isDark ? theme.darkAccent : theme.accent}44`,
+                background: isDark ? "#0f1723" : "#f8fafc",
               }}
             >
               {theme.abbrev}
             </span>
           </div>
-          <p className="font-body text-xs mt-0.5 text-[#475569] truncate">{w.regionName}</p>
+          <p
+            className={`font-body text-xs mt-0.5 truncate ${
+              isDark ? "text-slate-400" : "text-[#475569]"
+            }`}
+          >
+            {w.regionName}
+          </p>
         </div>
       </div>
 
       <div className="flex flex-col items-end gap-1 pr-3 sm:pr-4 shrink-0">
         {w.residentEstimate ? (
-          <span className="hidden sm:inline-block rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[10px] font-semibold text-[#166534] whitespace-nowrap">
+          <span
+            className={`hidden sm:inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
+              isDark
+                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                : "bg-[#dcfce7] text-[#166534]"
+            }`}
+          >
             {w.residentEstimate}
           </span>
         ) : openCount != null ? (
-          <span className="hidden sm:inline-block rounded-full bg-[#eff6ff] px-2.5 py-0.5 text-[10px] font-semibold text-[#1d4ed8] whitespace-nowrap">
+          <span
+            className={`hidden sm:inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
+              isDark
+                ? "bg-slate-800 text-sky-300 border border-slate-700"
+                : "bg-[#eff6ff] text-[#1d4ed8]"
+            }`}
+          >
             {openCount} Active Reports
           </span>
         ) : null}
         <span
           className="font-display text-[11px] font-extrabold whitespace-nowrap group-hover:translate-x-0.5 transition-transform"
-          style={{ color: theme.accent }}
+          style={{ color: isDark ? theme.darkAccent : theme.accent }}
         >
           View →
         </span>
