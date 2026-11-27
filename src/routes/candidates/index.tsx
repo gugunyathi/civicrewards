@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Building2,
   ChevronDown,
+  Home,
   LayoutGrid,
   MapPin,
   Moon,
-  Search,
   Smartphone,
   Sun,
   Users,
-  Vote,
-  X,
 } from "lucide-react";
 import {
   getCandidateMunicipalities,
@@ -25,6 +23,9 @@ import {
   getShadowClaimsForCandidates,
   type ShadowCouncillorClaim,
 } from "@/lib/shadowCouncillorClaims";
+import type { PredictiveSuggestion } from "@/lib/predictiveSearch";
+import { PredictiveSearchInput } from "@/components/PredictiveSearchInput";
+import { getPartyTheme } from "@/components/councillor/partyTheme";
 import {
   useDirectoryTheme,
   usePersistedPreference,
@@ -79,6 +80,7 @@ export const Route = createFileRoute("/candidates/")({
 });
 
 function CandidateDirectoryPage() {
+  const navigate = useNavigate();
   const { m: preselectedSlug } = Route.useSearch();
   const { theme, setTheme, isDark } = useDirectoryTheme();
 
@@ -102,6 +104,7 @@ function CandidateDirectoryPage() {
 
   const [search, setSearch] = useState("");
   const [wardFilter, setWardFilter] = useState<string>("all");
+  const [partyFilter, setPartyFilter] = useState<string>("all");
   const [visibleLimit, setVisibleLimit] = useState<number>(CANDIDATES_PAGE_SIZE);
 
   const [activeLongCard, setActiveLongCard] = useState<CandidateCardSubject | null>(null);
@@ -143,6 +146,7 @@ function CandidateDirectoryPage() {
     setLoadError(null);
     setSearch("");
     setWardFilter("all");
+    setPartyFilter("all");
     setVisibleLimit(CANDIDATES_PAGE_SIZE);
 
     getCandidatesForMunicipality({ data: { municipalitySlug: slug } })
@@ -236,11 +240,34 @@ function CandidateDirectoryPage() {
     return wards.map((w) => w.wardNumber);
   }, [wards]);
 
+  // Top parties in this municipality for quick filtering
+  const topParties = useMemo(() => {
+    if (candidates === "loading") return [];
+    const counts = new Map<string, number>();
+    for (const c of candidates) {
+      counts.set(c.party, (counts.get(c.party) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([name, count]) => ({ name, abbrev: getPartyTheme(name).abbrev, count }));
+  }, [candidates]);
+
+  const claimedCount = useMemo(() => Object.keys(claims).length, [claims]);
+
   const filteredCandidates = useMemo(() => {
     if (candidates === "loading") return [];
     const q = search.trim().toLowerCase();
     return candidates.filter((c) => {
       if (wardFilter !== "all" && c.wardNumber !== wardFilter) return false;
+      if (partyFilter === "claimed" && !claims[c.id]) return false;
+      if (
+        partyFilter !== "all" &&
+        partyFilter !== "claimed" &&
+        c.party.toLowerCase() !== partyFilter.toLowerCase()
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
@@ -250,7 +277,7 @@ function CandidateDirectoryPage() {
         (c.areas ?? "").toLowerCase().includes(q)
       );
     });
-  }, [candidates, search, wardFilter]);
+  }, [candidates, search, wardFilter, partyFilter, claims]);
 
   const visibleCandidates = useMemo(
     () => filteredCandidates.slice(0, visibleLimit),
@@ -274,6 +301,9 @@ function CandidateDirectoryPage() {
   const handleSelectMunicipality = (slug: string) => {
     setSavedSlug(slug);
     setMobileShowAllMunis(false);
+    if (preselectedSlug && preselectedSlug !== slug) {
+      navigate({ to: "/candidates", search: { m: slug } });
+    }
   };
 
   const totalNationwideWards = useMemo(
@@ -281,75 +311,197 @@ function CandidateDirectoryPage() {
     [municipalities],
   );
 
+  // Instant predictive suggestions for Municipality sidebar input
+  const localMuniSuggestions = useMemo<PredictiveSuggestion[]>(() => {
+    const q = muniSearch.trim().toLowerCase();
+    if (!q) return [];
+    return filteredMunicipalities.slice(0, 8).map((m) => ({
+      id: `local-db-muni-${m.slug}`,
+      kind: "municipality",
+      title: m.name,
+      subtitle: `${m.province ?? "South Africa"} · ${m.wardCount} wards`,
+      badge: `${m.wardCount} Wards`,
+      source: "database",
+      municipalitySlug: m.slug,
+    }));
+  }, [muniSearch, filteredMunicipalities]);
+
+  // Instant predictive suggestions for main Candidate/Ward/Suburb/Municipality input
+  const localCandidateSuggestions = useMemo<PredictiveSuggestion[]>(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    const out: PredictiveSuggestion[] = [];
+
+    // 1. Matching municipalities from loaded list
+    for (const m of orderedMunicipalities) {
+      if (out.length >= 3) break;
+      if (m.name.toLowerCase().includes(q) || (m.province ?? "").toLowerCase().includes(q)) {
+        out.push({
+          id: `local-cand-muni-${m.slug}`,
+          kind: "municipality",
+          title: m.name,
+          subtitle: `${m.province ?? "South Africa"} · ${m.wardCount} wards`,
+          badge: "Switch City",
+          source: "database",
+          municipalitySlug: m.slug,
+        });
+      }
+    }
+
+    // 2. Matching suburbs & candidates in the currently loaded municipality
+    if (candidates !== "loading") {
+      const seenAreas = new Set<string>();
+      for (const c of candidates) {
+        if (out.length >= 8) break;
+        if (c.areas && c.areas.toLowerCase().includes(q) && seenAreas.size < 2) {
+          const parts = c.areas
+            .replace(/\(\+\d+\s*more\)/g, "")
+            .split(/[/,;•]/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          for (const part of parts) {
+            if (part.toLowerCase().includes(q) && !seenAreas.has(part.toLowerCase())) {
+              seenAreas.add(part.toLowerCase());
+              out.push({
+                id: `local-area-${c.wardNumber}-${part}`,
+                kind: "area",
+                title: part,
+                subtitle: `Ward ${c.wardNumber} · ${selected?.name ?? activeSlug}`,
+                badge: `Ward ${c.wardNumber}`,
+                source: "database",
+                municipalitySlug: activeSlug,
+                wardNumber: c.wardNumber,
+                filterText: part,
+              });
+              break;
+            }
+          }
+        }
+        if (
+          c.name.toLowerCase().includes(q) ||
+          c.party.toLowerCase().includes(q) ||
+          c.wardNumber.toLowerCase().includes(q) ||
+          `ward ${c.wardNumber}`.includes(q)
+        ) {
+          out.push({
+            id: `local-cand-${c.id}`,
+            kind: "candidate",
+            title: c.name,
+            subtitle: `Ward ${c.wardNumber} · ${c.party}`,
+            badge: claims[c.id] ? "Claimed" : `Ward ${c.wardNumber}`,
+            source: "database",
+            municipalitySlug: activeSlug,
+            wardNumber: c.wardNumber,
+            candidateId: c.id,
+            claimed: Boolean(claims[c.id]),
+          });
+        }
+      }
+    }
+
+    return out.slice(0, 8);
+  }, [search, orderedMunicipalities, candidates, selected?.name, activeSlug, claims]);
+
+  const handleSelectCandidateSuggestion = (item: PredictiveSuggestion) => {
+    if (item.kind === "municipality" && item.municipalitySlug) {
+      handleSelectMunicipality(item.municipalitySlug);
+      setSearch("");
+      return;
+    }
+
+    if (item.kind === "candidate") {
+      if (item.municipalitySlug === activeSlug && item.candidateId && candidates !== "loading") {
+        const match = candidates.find((c) => c.id === item.candidateId);
+        if (match) {
+          setActiveLongCard(match);
+          return;
+        }
+      }
+      if (item.municipalitySlug && item.wardNumber) {
+        navigate({
+          to: "/candidates/$municipalitySlug/$wardNumber",
+          params: { municipalitySlug: item.municipalitySlug, wardNumber: item.wardNumber },
+        });
+      }
+      return;
+    }
+
+    if (item.kind === "area") {
+      if (item.municipalitySlug === activeSlug && item.wardNumber) {
+        setWardFilter(item.wardNumber);
+        setSearch("");
+        setVisibleLimit(CANDIDATES_PAGE_SIZE);
+      } else if (item.municipalitySlug && item.wardNumber) {
+        navigate({
+          to: "/candidates/$municipalitySlug/$wardNumber",
+          params: { municipalitySlug: item.municipalitySlug, wardNumber: item.wardNumber },
+        });
+      } else if (item.filterText) {
+        setSearch(item.filterText);
+      }
+      return;
+    }
+
+    if (item.kind === "party" && item.partyName) {
+      setPartyFilter(item.partyName);
+      setSearch("");
+    }
+  };
+
   return (
     <div
       className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
-          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
-          : "bg-cream text-ink selection:bg-brand selection:text-white"
+          ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
       }`}
     >
       {/* Sticky CivicRewards Header */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-          isDark
-            ? "border-slate-800 bg-[#161b22]/90"
-            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+          isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link
               to="/"
-              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              aria-label="Back to Home"
+              title="Back to Home"
+              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 border ${
                 isDark
-                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
-                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+                  ? "bg-white/5 text-emerald-400 hover:bg-white/10 border-white/10"
+                  : "bg-[#F5F2EB] text-[#062820] hover:bg-[#062820] hover:text-white border-[#DFD9CC]"
               }`}
             >
-              <ArrowLeft className="size-3.5 shrink-0" />
-              <span className="hidden sm:inline">Website Home</span>
-              <span className="sm:hidden">Home</span>
+              <ArrowLeft className="size-4" />
             </Link>
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
               <div
-                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
-                  isDark
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
+                  isDark ? "bg-emerald-500 text-[#041B15]" : "bg-[#062820] text-white"
                 }`}
               >
                 C
               </div>
-              <div className="hidden sm:block leading-tight min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <p
-                    className={`font-display text-sm sm:text-base font-extrabold truncate ${
-                      isDark ? "text-white" : "text-brand-deep"
-                    }`}
-                  >
-                    CivicRewards
-                  </p>
-                  <span
-                    className={`hidden md:inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                      isDark ? "bg-emerald-500/20 text-emerald-400" : "bg-mint text-brand-deep"
-                    }`}
-                  >
-                    2026 Candidates
-                  </span>
-                </div>
-              </div>
+              <p
+                className={`hidden sm:block font-display text-sm sm:text-base font-extrabold truncate ${
+                  isDark ? "text-white" : "text-[#141920]"
+                }`}
+              >
+                CivicRewards
+              </p>
             </Link>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            {/* Light / Dark Mode Selector (Light Default) */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Light / Dark Mode Selector */}
             <div
               role="group"
               aria-label="Color theme"
               className={`inline-flex items-center rounded-xl p-0.5 border ${
-                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+                isDark ? "border-white/10 bg-[#0B0F17]" : "border-[#DFD9CC] bg-[#EBE6DA]"
               }`}
             >
               <button
@@ -358,10 +510,10 @@ function CandidateDirectoryPage() {
                 aria-pressed={theme === "light"}
                 title="Light mode"
                 className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                  !isDark ? "bg-white text-[#062820] shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Sun className="size-3.5 text-accent-warm" />
+                <Sun className="size-3.5 text-[#D97706]" />
                 <span className="hidden sm:inline">Light</span>
               </button>
               <button
@@ -370,7 +522,9 @@ function CandidateDirectoryPage() {
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
                 className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                  isDark
+                    ? "bg-[#131C2E] text-emerald-400 shadow-xs"
+                    : "text-[#4B5563] hover:text-[#141920]"
                 }`}
               >
                 <Moon className="size-3.5" />
@@ -379,116 +533,122 @@ function CandidateDirectoryPage() {
             </div>
 
             <Link
-              to="/ReportApp"
-              className={`inline-flex items-center gap-1 text-xs font-bold px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border transition ${
+              to="/councillor"
+              className={`inline-flex items-center gap-1.5 text-xs font-bold px-2 sm:px-3 py-1.5 rounded-xl border transition ${
                 isDark
-                  ? "text-emerald-300 hover:text-emerald-200 bg-slate-800/90 border-slate-700"
-                  : "text-brand-deep hover:bg-brand hover:text-white bg-mint/70 border-brand/25"
+                  ? "bg-white/5 text-slate-200 hover:text-white border-white/10"
+                  : "bg-white text-[#141920] hover:border-[#065F46] hover:text-[#065F46] border-[#DFD9CC]"
+              }`}
+            >
+              <Building2 className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline whitespace-nowrap">Sitting Councillors</span>
+              <span className="sm:hidden">Councillors</span>
+            </Link>
+
+            <Link
+              to="/"
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border transition ${
+                isDark
+                  ? "bg-white/5 text-slate-300 hover:text-white border-white/10"
+                  : "bg-white text-[#4B5563] hover:text-[#141920] border-[#DFD9CC]"
+              }`}
+            >
+              <Home className="size-3.5 shrink-0" />
+              <span>Home</span>
+            </Link>
+
+            <Link
+              to="/ReportApp"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
+                  : "bg-[#062820] hover:bg-[#065F46] text-white"
               }`}
             >
               <Smartphone className="size-3.5 shrink-0" />
               <span className="hidden min-[440px]:inline whitespace-nowrap">Reporting App</span>
               <span className="min-[440px]:hidden">Report</span>
             </Link>
-
-            <Link
-              to="/councillor"
-              className={`inline-flex items-center gap-1 rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 font-display text-xs sm:text-sm font-bold transition ${
-                isDark
-                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
-              }`}
-            >
-              <Building2 className="size-3.5 sm:hidden shrink-0" />
-              <span className="hidden sm:inline">Sitting Councillors</span>
-              <span className="sm:hidden">Councillors</span>
-            </Link>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-3 sm:px-6 py-4 sm:py-7 space-y-5 sm:space-y-6">
-        {/* Hero Directory Intro Banner */}
+        {/* Architectural Hero Directory Intro */}
         <section
-          className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 border transition-colors ${
-            isDark
-              ? "border-slate-800 bg-[#161b22]"
-              : "border-white/70 bg-white shadow-[0_18px_40px_-28px_rgba(42,50,56,0.35)]"
+          className={`rounded-2xl sm:rounded-3xl p-5 sm:p-7 border transition-colors ${
+            isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
           }`}
         >
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                    isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
-                  }`}
-                >
-                  <Vote className="size-3" />
-                  2026 Local Government Elections
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <div className="min-w-0 max-w-2xl">
+              <div
+                className={`flex flex-wrap items-center gap-2 font-mono text-xs font-bold ${
+                  isDark ? "text-[#34D399]" : "text-[#065F46]"
+                }`}
+              >
+                <span>2026 Local Government Elections</span>
+                <span aria-hidden="true" className="opacity-40">
+                  ·
                 </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                    isDark ? "bg-slate-800 text-slate-300" : "bg-gold/35 text-ink"
-                  }`}
-                >
+                <span className={`tabular-nums ${isDark ? "text-[#38BDF8]" : "text-[#92400E]"}`}>
                   {totalNationwideWards.toLocaleString("en-ZA").replace(/,/g, " ")} Wards Nationwide
                 </span>
               </div>
               <h1
-                className={`mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight ${
-                  isDark ? "text-white" : "text-ink"
+                className={`mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-balance ${
+                  isDark ? "text-white" : "text-[#141920]"
                 }`}
               >
                 Find Your 2026 Ward Candidates
               </h1>
               <p
-                className={`mt-1 text-xs sm:text-sm max-w-2xl leading-relaxed ${
-                  isDark ? "text-slate-400" : "text-ink/75"
+                className={`mt-1.5 text-xs sm:text-sm leading-relaxed ${
+                  isDark ? "text-[#94A3B8]" : "text-[#4B5563]"
                 }`}
               >
-                Browse every certified 2026 candidate across all {municipalities.length || 215}{" "}
-                South African municipalities. Tap any candidate card to view their full profile
-                card, ward ballot, and contact channels.
+                Search certified 2026 IEC candidates, parties, wards, or suburbs across all{" "}
+                {municipalities.length || 215} South African municipalities. Tap any candidate to
+                inspect their full card, ward ballot, and verified contact channels.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <div
-                className={`rounded-xl px-3.5 py-2 border text-center ${
-                  isDark ? "border-slate-700 bg-slate-900/70" : "border-brand/15 bg-cream"
+                className={`rounded-xl px-4 py-2.5 border ${
+                  isDark ? "border-white/10 bg-[#131C2E]" : "border-[#DFD9CC] bg-[#F5F2EB]"
                 }`}
               >
                 <p
-                  className={`font-display text-lg sm:text-xl font-extrabold leading-none ${
-                    isDark ? "text-emerald-400" : "text-brand-deep"
+                  className={`font-mono text-xl font-bold tabular-nums leading-none ${
+                    isDark ? "text-[#34D399]" : "text-[#062820]"
                   }`}
                 >
                   {candidates === "loading" ? "…" : candidates.length}
                 </p>
                 <p
-                  className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
-                    isDark ? "text-slate-400" : "text-ink/65"
+                  className={`font-mono text-[10px] font-semibold mt-1 ${
+                    isDark ? "text-slate-400" : "text-[#4B5563]"
                   }`}
                 >
                   Candidates
                 </p>
               </div>
               <div
-                className={`rounded-xl px-3.5 py-2 border text-center ${
-                  isDark ? "border-slate-700 bg-slate-900/70" : "border-brand/15 bg-cream"
+                className={`rounded-xl px-4 py-2.5 border ${
+                  isDark ? "border-white/10 bg-[#131C2E]" : "border-[#DFD9CC] bg-[#F5F2EB]"
                 }`}
               >
                 <p
-                  className={`font-display text-lg sm:text-xl font-extrabold leading-none ${
-                    isDark ? "text-emerald-400" : "text-brand-deep"
+                  className={`font-mono text-xl font-bold tabular-nums leading-none ${
+                    isDark ? "text-[#38BDF8]" : "text-[#92400E]"
                   }`}
                 >
                   {wards === "loading" ? (selected?.wardCount ?? "…") : wards.length}
                 </p>
                 <p
-                  className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
-                    isDark ? "text-slate-400" : "text-ink/65"
+                  className={`font-mono text-[10px] font-semibold mt-1 ${
+                    isDark ? "text-slate-400" : "text-[#4B5563]"
                   }`}
                 >
                   Wards
@@ -496,14 +656,14 @@ function CandidateDirectoryPage() {
               </div>
               <Link
                 to="/ReportApp"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 font-display text-xs sm:text-sm font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-3 font-display text-xs sm:text-sm font-bold transition ${
                   isDark
-                    ? "bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700"
-                    : "bg-accent-warm text-white shadow-[0_3px_0_oklch(0.616_0.144_47.6)] hover:bg-accent-deep active:translate-y-0.5 active:shadow-none"
+                    ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                    : "bg-[#062820] text-white hover:bg-[#065F46]"
                 }`}
               >
-                <Smartphone className="size-4" />
-                Report a Problem
+                <Smartphone className="size-4 shrink-0" />
+                <span>Report a Problem</span>
               </Link>
             </div>
           </div>
@@ -514,8 +674,8 @@ function CandidateDirectoryPage() {
           <div className="w-full md:hidden space-y-2">
             <div className="flex items-center justify-between px-0.5">
               <p
-                className={`text-[11px] font-black uppercase tracking-wider ${
-                  isDark ? "text-slate-200" : "text-slate-950"
+                className={`font-mono text-[11px] font-bold ${
+                  isDark ? "text-slate-300" : "text-[#141920]"
                 }`}
               >
                 Municipalities ({municipalities.length || 215})
@@ -524,7 +684,7 @@ function CandidateDirectoryPage() {
                 type="button"
                 onClick={() => setMobileShowAllMunis((v) => !v)}
                 className={`text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
-                  isDark ? "text-emerald-400" : "text-brand-deep"
+                  isDark ? "text-emerald-400" : "text-[#065F46]"
                 }`}
               >
                 {mobileShowAllMunis
@@ -544,26 +704,26 @@ function CandidateDirectoryPage() {
                     key={m.slug}
                     type="button"
                     onClick={() => handleSelectMunicipality(m.slug)}
-                    className={`snap-start shrink-0 rounded-xl px-3.5 py-2 text-xs font-extrabold transition border flex items-center gap-1.5 cursor-pointer ${
+                    className={`snap-start shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition border flex items-center gap-2 cursor-pointer ${
                       active
                         ? isDark
-                          ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300"
-                          : "bg-brand border-brand-deep text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                          ? "bg-[#10B981] border-[#10B981] text-[#041B15]"
+                          : "bg-[#062820] border-[#062820] text-white"
                         : isDark
-                          ? "bg-[#161b22] border-slate-800 text-white"
-                          : "bg-white border-ink/15 text-slate-950"
+                          ? "bg-[#0D1422] border-white/10 text-slate-200"
+                          : "bg-white border-[#DFD9CC] text-[#141920]"
                     }`}
                   >
                     <span className="truncate max-w-[160px]">{m.name}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                      className={`font-mono text-[10px] tabular-nums ${
                         active
                           ? isDark
-                            ? "bg-emerald-500/30 text-emerald-200"
-                            : "bg-white/20 text-white"
+                            ? "text-[#041B15]/80"
+                            : "text-[#A7F3D0]"
                           : isDark
-                            ? "bg-slate-800 text-slate-300"
-                            : "bg-cream text-slate-900"
+                            ? "text-slate-400"
+                            : "text-[#6B7280]"
                       }`}
                     >
                       {m.wardCount}
@@ -576,25 +736,25 @@ function CandidateDirectoryPage() {
             {mobileShowAllMunis && (
               <div
                 className={`rounded-2xl p-3 border ${
-                  isDark ? "bg-[#161b22] border-slate-800" : "bg-white border-ink/10 shadow-sm"
+                  isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#DFD9CC]"
                 }`}
               >
-                <div className="relative mb-2">
-                  <Search
-                    className={`absolute left-3 top-1/2 -translate-y-1/2 size-3.5 ${
-                      isDark ? "text-slate-500" : "text-ink/45"
-                    }`}
-                  />
-                  <input
-                    type="text"
+                <div className="mb-2">
+                  <PredictiveSearchInput
+                    size="sm"
                     value={muniSearch}
-                    onChange={(e) => setMuniSearch(e.target.value)}
-                    placeholder="Search municipality or province..."
-                    className={`w-full rounded-xl border pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 ${
-                      isDark
-                        ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
-                        : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand"
-                    }`}
+                    onChange={setMuniSearch}
+                    localSuggestions={localMuniSuggestions}
+                    enableRemoteSearch={false}
+                    scope="candidates"
+                    isDark={isDark}
+                    placeholder="Type municipality or province..."
+                    onSelectSuggestion={(item) => {
+                      if (item.municipalitySlug) {
+                        handleSelectMunicipality(item.municipalitySlug);
+                        setMuniSearch("");
+                      }
+                    }}
                   />
                 </div>
                 <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pr-1">
@@ -605,26 +765,26 @@ function CandidateDirectoryPage() {
                         key={m.slug}
                         type="button"
                         onClick={() => handleSelectMunicipality(m.slug)}
-                        className={`text-left rounded-xl px-3 py-2 text-xs font-extrabold border transition cursor-pointer ${
+                        className={`text-left rounded-xl px-3 py-2 text-xs font-bold border transition cursor-pointer ${
                           active
                             ? isDark
                               ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
-                              : "bg-brand border-brand-deep text-white"
+                              : "bg-[#062820] border-[#062820] text-white"
                             : isDark
-                              ? "border-slate-800 text-white hover:border-emerald-500/40"
-                              : "border-ink/15 text-slate-950 hover:bg-mint/40"
+                              ? "border-white/10 text-white hover:border-emerald-400/40"
+                              : "border-[#EBE6DA] text-[#141920] hover:bg-[#F5F2EB]"
                         }`}
                       >
-                        <span className="block truncate font-extrabold">{m.name}</span>
+                        <span className="block truncate font-bold">{m.name}</span>
                         <span
-                          className={`block text-[10px] font-semibold ${
+                          className={`block text-[10px] font-medium ${
                             active
                               ? isDark
                                 ? "text-emerald-200/80"
-                                : "text-white/85"
+                                : "text-[#A7F3D0]"
                               : isDark
                                 ? "text-slate-400"
-                                : "text-slate-700"
+                                : "text-[#6B7280]"
                           }`}
                         >
                           {m.province} · {m.wardCount} wards
@@ -639,58 +799,44 @@ function CandidateDirectoryPage() {
 
           {/* Desktop Municipality Sidebar (md+) */}
           <aside
-            className={`hidden md:block md:w-[260px] lg:w-[285px] shrink-0 rounded-2xl p-3 border sticky top-[76px] ${
-              isDark
-                ? "border-slate-800 bg-[#161b22]"
-                : "border-white/80 bg-white shadow-[0_14px_32px_-22px_rgba(42,50,56,0.3)]"
+            className={`hidden md:block md:w-[260px] lg:w-[285px] shrink-0 rounded-2xl p-3.5 border sticky top-[76px] ${
+              isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
-            <div className="flex items-center justify-between px-2 mb-2">
+            <div className="flex items-center justify-between px-1.5 mb-2.5">
               <p
-                className={`text-xs font-black uppercase tracking-wider ${
-                  isDark ? "text-slate-200" : "text-slate-950"
+                className={`font-mono text-xs font-bold ${
+                  isDark ? "text-slate-300" : "text-[#065F46]"
                 }`}
               >
                 Municipalities
               </p>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                  isDark ? "bg-slate-800 text-slate-300" : "bg-cream text-slate-900"
+                className={`font-mono text-[11px] tabular-nums ${
+                  isDark ? "text-slate-400" : "text-[#6B7280]"
                 }`}
               >
                 {municipalities.length || 215}
               </span>
             </div>
 
-            <div className="relative mb-2.5">
-              <Search
-                className={`absolute left-3 top-1/2 -translate-y-1/2 size-3.5 ${
-                  isDark ? "text-slate-500" : "text-ink/45"
-                }`}
-              />
-              <input
-                type="text"
+            <div className="mb-2.5">
+              <PredictiveSearchInput
+                size="sm"
                 value={muniSearch}
-                onChange={(e) => setMuniSearch(e.target.value)}
+                onChange={setMuniSearch}
+                localSuggestions={localMuniSuggestions}
+                enableRemoteSearch={false}
+                scope="candidates"
+                isDark={isDark}
                 placeholder="Search municipality or province..."
-                className={`w-full rounded-xl border pl-8 pr-7 py-2 text-xs font-medium focus:outline-none focus:ring-2 ${
-                  isDark
-                    ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
-                    : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand"
-                }`}
+                onSelectSuggestion={(item) => {
+                  if (item.municipalitySlug) {
+                    handleSelectMunicipality(item.municipalitySlug);
+                    setMuniSearch("");
+                  }
+                }}
               />
-              {muniSearch && (
-                <button
-                  type="button"
-                  onClick={() => setMuniSearch("")}
-                  aria-label="Clear municipality filter"
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 cursor-pointer ${
-                    isDark ? "text-slate-400 hover:text-white" : "text-ink/45 hover:text-ink"
-                  }`}
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
             </div>
 
             <nav className="flex flex-col gap-1 max-h-[60vh] overflow-y-auto pr-1">
@@ -705,37 +851,37 @@ function CandidateDirectoryPage() {
                       active
                         ? isDark
                           ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
-                          : "bg-brand border-brand-deep text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                          : "bg-[#062820] border-[#062820] text-white"
                         : isDark
-                          ? "border-transparent text-white hover:bg-slate-800/70"
-                          : "border-transparent text-slate-950 hover:bg-cream"
+                          ? "border-transparent text-white hover:bg-white/[0.04]"
+                          : "border-transparent text-[#141920] hover:bg-[#F5F2EB]"
                     }`}
                   >
                     <div className="min-w-0">
-                      <span className="block truncate font-extrabold">{m.name}</span>
+                      <span className="block truncate font-bold">{m.name}</span>
                       <span
-                        className={`block truncate text-[10px] font-semibold ${
+                        className={`block truncate text-[10px] ${
                           active
                             ? isDark
                               ? "text-emerald-200/80"
-                              : "text-white/85"
+                              : "text-[#A7F3D0]"
                             : isDark
                               ? "text-slate-400"
-                              : "text-slate-600"
+                              : "text-[#6B7280]"
                         }`}
                       >
                         {m.province}
                       </span>
                     </div>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${
+                      className={`font-mono text-[11px] tabular-nums shrink-0 ${
                         active
                           ? isDark
-                            ? "bg-emerald-500/25 text-emerald-200"
-                            : "bg-white/20 text-white"
+                            ? "text-emerald-200"
+                            : "text-[#A7F3D0]"
                           : isDark
-                            ? "bg-slate-800 text-slate-300"
-                            : "bg-cream text-slate-900"
+                            ? "text-slate-400"
+                            : "text-[#6B7280]"
                       }`}
                     >
                       {m.wardCount}
@@ -744,8 +890,8 @@ function CandidateDirectoryPage() {
                 );
               })}
               {filteredMunicipalities.length === 0 && municipalities.length > 0 && (
-                <p className={`text-xs px-2 py-3 ${isDark ? "text-slate-500" : "text-ink/55"}`}>
-                  No municipality matches "{muniSearch}".
+                <p className={`text-xs px-2 py-3 ${isDark ? "text-slate-400" : "text-[#6B7280]"}`}>
+                  No municipality matches &ldquo;{muniSearch}&rdquo;.
                 </p>
               )}
             </nav>
@@ -753,48 +899,26 @@ function CandidateDirectoryPage() {
 
           {/* Right Panel — Candidate Cards & Wards Explorer */}
           <section className="flex-1 min-w-0 w-full">
-            {/* Sticky Search + Ward Selector + View Tabs */}
+            {/* Sticky Predictive Search + Ward Selector + View Tabs */}
             <div
-              className={`sticky top-[53px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2.5 ${
-                isDark ? "bg-[#0d1117]/95" : "bg-cream/95"
+              className={`sticky top-[53px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2 ${
+                isDark ? "bg-[#0B0F17]/95" : "bg-[#F5F2EB]/95"
               }`}
             >
               <div className="flex flex-col lg:flex-row gap-2.5 lg:items-center">
-                <div className="relative flex-1 min-w-0">
-                  <Search
-                    className={`absolute left-3.5 top-1/2 -translate-y-1/2 size-4 ${
-                      isDark ? "text-slate-400" : "text-ink/45"
-                    }`}
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setVisibleLimit(CANDIDATES_PAGE_SIZE);
-                    }}
-                    placeholder="Search Candidate, Party, Ward #, or Area..."
-                    className={`w-full rounded-xl border pl-10 pr-9 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                      isDark
-                        ? "border-slate-700 bg-[#161b22] text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
-                        : "border-ink/15 bg-white text-ink placeholder:text-ink/45 shadow-xs focus:ring-brand"
-                    }`}
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => setSearch("")}
-                      aria-label="Clear search"
-                      className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 transition cursor-pointer ${
-                        isDark
-                          ? "text-slate-400 hover:bg-slate-800 hover:text-white"
-                          : "text-ink/45 hover:bg-cream hover:text-ink"
-                      }`}
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  )}
-                </div>
+                <PredictiveSearchInput
+                  value={search}
+                  onChange={(val) => {
+                    setSearch(val);
+                    setVisibleLimit(CANDIDATES_PAGE_SIZE);
+                  }}
+                  localSuggestions={localCandidateSuggestions}
+                  onSelectSuggestion={handleSelectCandidateSuggestion}
+                  scope="candidates"
+                  municipalitySlug={activeSlug}
+                  isDark={isDark}
+                  placeholder="Predictive search: Candidate, Party, Ward #, Suburb, or City..."
+                />
 
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                   {wardOptions.length > 0 && (
@@ -807,8 +931,8 @@ function CandidateDirectoryPage() {
                       }}
                       className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 cursor-pointer ${
                         isDark
-                          ? "border-slate-700 bg-[#161b22] text-slate-100 focus:ring-emerald-400"
-                          : "border-ink/15 bg-white text-ink shadow-xs focus:ring-brand"
+                          ? "border-white/15 bg-[#0D1422] text-white focus:ring-emerald-400"
+                          : "border-[#D6CFC0] bg-white text-[#141920] focus:ring-[#065F46]"
                       }`}
                     >
                       <option value="all">All Wards ({wardOptions.length})</option>
@@ -822,7 +946,7 @@ function CandidateDirectoryPage() {
 
                   <div
                     className={`grid grid-cols-3 sm:inline-flex items-center gap-1 rounded-xl p-1 border flex-1 sm:flex-initial ${
-                      isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-xs"
+                      isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-[#EBE6DA]"
                     }`}
                   >
                     <button
@@ -831,11 +955,11 @@ function CandidateDirectoryPage() {
                       className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                         tab === "cards"
                           ? isDark
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                            : "bg-brand text-white shadow-xs"
+                            ? "bg-[#10B981] text-[#041B15]"
+                            : "bg-[#062820] text-white"
                           : isDark
-                            ? "text-slate-400 hover:text-white"
-                            : "text-ink/70 hover:text-ink"
+                            ? "text-slate-300 hover:text-white"
+                            : "text-[#4B5563] hover:text-[#141920]"
                       }`}
                     >
                       <LayoutGrid className="size-3.5 shrink-0" />
@@ -847,11 +971,11 @@ function CandidateDirectoryPage() {
                       className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                         tab === "list"
                           ? isDark
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                            : "bg-brand text-white shadow-xs"
+                            ? "bg-[#10B981] text-[#041B15]"
+                            : "bg-[#062820] text-white"
                           : isDark
-                            ? "text-slate-400 hover:text-white"
-                            : "text-ink/70 hover:text-ink"
+                            ? "text-slate-300 hover:text-white"
+                            : "text-[#4B5563] hover:text-[#141920]"
                       }`}
                     >
                       <Users className="size-3.5 shrink-0" />
@@ -863,11 +987,11 @@ function CandidateDirectoryPage() {
                       className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
                         tab === "wards"
                           ? isDark
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                            : "bg-brand text-white shadow-xs"
+                            ? "bg-[#10B981] text-[#041B15]"
+                            : "bg-[#062820] text-white"
                           : isDark
-                            ? "text-slate-400 hover:text-white"
-                            : "text-ink/70 hover:text-ink"
+                            ? "text-slate-300 hover:text-white"
+                            : "text-[#4B5563] hover:text-[#141920]"
                       }`}
                     >
                       <MapPin className="size-3.5 shrink-0" />
@@ -876,27 +1000,99 @@ function CandidateDirectoryPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Interactive Party & Claimed Quick-Filter Bar */}
+              {tab !== "wards" && candidates !== "loading" && candidates.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPartyFilter("all");
+                      setVisibleLimit(CANDIDATES_PAGE_SIZE);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                      partyFilter === "all"
+                        ? isDark
+                          ? "bg-white/15 border-white/30 text-white"
+                          : "bg-[#062820] border-[#062820] text-white"
+                        : isDark
+                          ? "bg-[#0D1422] border-white/10 text-slate-300 hover:text-white"
+                          : "bg-white border-[#DFD9CC] text-[#4B5563] hover:text-[#141920]"
+                    }`}
+                  >
+                    All ({candidates.length})
+                  </button>
+                  {claimedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPartyFilter((prev) => (prev === "claimed" ? "all" : "claimed"));
+                        setVisibleLimit(CANDIDATES_PAGE_SIZE);
+                      }}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                        partyFilter === "claimed"
+                          ? isDark
+                            ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                            : "bg-[#065F46] border-[#065F46] text-white"
+                          : isDark
+                            ? "bg-[#0D1422] border-white/10 text-emerald-300 hover:border-emerald-400/40"
+                            : "bg-white border-[#DFD9CC] text-[#065F46] hover:border-[#065F46]"
+                      }`}
+                    >
+                      Claimed ({claimedCount})
+                    </button>
+                  )}
+                  {topParties.map((p) => {
+                    const active = partyFilter.toLowerCase() === p.name.toLowerCase();
+                    return (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => {
+                          setPartyFilter((prev) => (prev === p.name ? "all" : p.name));
+                          setVisibleLimit(CANDIDATES_PAGE_SIZE);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                          active
+                            ? isDark
+                              ? "bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]"
+                              : "bg-[#92400E] border-[#92400E] text-white"
+                            : isDark
+                              ? "bg-[#0D1422] border-white/10 text-slate-300 hover:text-white"
+                              : "bg-white border-[#DFD9CC] text-[#4B5563] hover:text-[#141920]"
+                        }`}
+                      >
+                        {p.abbrev} ({p.count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Active City Heading */}
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <div
-                  className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                    isDark ? "text-emerald-400" : "text-brand-deep"
+                  className={`flex items-center gap-1.5 font-mono text-[11px] font-bold ${
+                    isDark ? "text-[#34D399]" : "text-[#065F46]"
                   }`}
                 >
                   <MapPin className="size-3.5" />
                   <span>{selected?.province ?? "South Africa"}</span>
                 </div>
                 <h2
-                  className={`font-display text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5 ${
-                    isDark ? "text-white" : "text-ink"
+                  className={`font-display text-xl sm:text-2xl font-bold tracking-tight mt-0.5 ${
+                    isDark ? "text-white" : "text-[#141920]"
                   }`}
                 >
                   {selected?.name ?? "Loading municipality…"}
                 </h2>
-                <p className={`text-xs mt-0.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+                <p
+                  className={`font-mono text-xs mt-0.5 tabular-nums ${
+                    isDark ? "text-slate-400" : "text-[#4B5563]"
+                  }`}
+                >
                   {tab === "wards"
                     ? wards === "loading"
                       ? "Loading wards…"
@@ -905,7 +1101,9 @@ function CandidateDirectoryPage() {
                       ? "Loading candidate cards…"
                       : `Showing ${visibleCandidates.length} of ${filteredCandidates.length} candidate${
                           filteredCandidates.length === 1 ? "" : "s"
-                        }${wardFilter !== "all" ? ` in Ward ${wardFilter}` : ""}`}
+                        }${wardFilter !== "all" ? ` · Ward ${wardFilter}` : ""}${
+                          partyFilter !== "all" ? ` · ${partyFilter}` : ""
+                        }`}
                 </p>
               </div>
             </div>
@@ -915,11 +1113,11 @@ function CandidateDirectoryPage() {
               wards === "loading" ? (
                 <div
                   className={`mt-5 rounded-2xl p-8 text-center border ${
-                    isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                    isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
                   }`}
                 >
                   <p
-                    className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}
+                    className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}
                   >
                     Loading wards…
                   </p>
@@ -927,12 +1125,12 @@ function CandidateDirectoryPage() {
               ) : filteredWards.length === 0 ? (
                 <div
                   className={`mt-5 rounded-2xl p-8 text-center border ${
-                    isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                    isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
                   }`}
                 >
                   <p
                     className={`font-display text-base font-bold ${
-                      isDark ? "text-slate-200" : "text-ink"
+                      isDark ? "text-white" : "text-[#141920]"
                     }`}
                   >
                     No matching wards found
@@ -942,11 +1140,12 @@ function CandidateDirectoryPage() {
                     onClick={() => {
                       setSearch("");
                       setWardFilter("all");
+                      setPartyFilter("all");
                     }}
                     className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                       isDark
-                        ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                        : "bg-brand text-white hover:bg-brand-deep"
+                        ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                        : "bg-[#062820] text-white hover:bg-[#065F46]"
                     }`}
                   >
                     Reset Filters
@@ -961,24 +1160,24 @@ function CandidateDirectoryPage() {
                       params={{ municipalitySlug: activeSlug, wardNumber: w.wardNumber }}
                       className={`group flex flex-col justify-between rounded-2xl p-4 border transition duration-200 hover:-translate-y-0.5 ${
                         isDark
-                          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:border-emerald-400/50"
-                          : "bg-white border-ink/10 text-ink shadow-[0_8px_22px_-10px_rgba(42,50,56,0.2)] hover:shadow-[0_14px_28px_-10px_rgba(42,50,56,0.28)]"
+                          ? "bg-[#0D1422] border-white/10 text-white hover:border-emerald-400/50"
+                          : "bg-white border-[#DFD9CC] text-[#141920] hover:border-[#065F46]"
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center justify-center rounded-lg px-2.5 py-1 font-display text-xs font-extrabold ${
+                            className={`inline-flex items-center justify-center rounded-lg px-2.5 py-1 font-mono text-xs font-bold tabular-nums ${
                               isDark
                                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                                : "bg-mint text-brand-deep"
+                                : "bg-[#062820] text-white"
                             }`}
                           >
                             WARD {w.wardNumber}
                           </span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              isDark ? "bg-slate-800 text-slate-300" : "bg-cream text-ink/75"
+                            className={`font-mono text-[10px] font-semibold ${
+                              isDark ? "text-[#38BDF8]" : "text-[#92400E]"
                             }`}
                           >
                             LGE 2026
@@ -986,19 +1185,27 @@ function CandidateDirectoryPage() {
                         </div>
                         <p
                           className={`font-display text-sm font-bold mt-3 line-clamp-2 ${
-                            isDark ? "text-white" : "text-ink"
+                            isDark ? "text-white" : "text-[#141920]"
                           }`}
                         >
                           {w.areas ?? `Ward ${w.wardNumber}`}
                         </p>
                       </div>
-                      <div className="mt-3 pt-2.5 border-t border-dashed flex items-center justify-between gap-2 text-xs border-current/10">
-                        <span className={isDark ? "text-slate-400" : "text-ink/65"}>
+                      <div
+                        className={`mt-3 pt-2.5 border-t flex items-center justify-between gap-2 text-xs ${
+                          isDark ? "border-white/10" : "border-[#EBE6DA]"
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums ${
+                            isDark ? "text-slate-400" : "text-[#4B5563]"
+                          }`}
+                        >
                           {w.candidateCount} candidate{w.candidateCount === 1 ? "" : "s"}
                         </span>
                         <span
-                          className={`font-display font-extrabold group-hover:translate-x-0.5 transition-transform ${
-                            isDark ? "text-emerald-400" : "text-brand-deep"
+                          className={`font-display font-bold group-hover:translate-x-0.5 transition-transform ${
+                            isDark ? "text-[#34D399]" : "text-[#065F46]"
                           }`}
                         >
                           Open Ballot →
@@ -1011,27 +1218,29 @@ function CandidateDirectoryPage() {
             ) : candidates === "loading" ? (
               <div
                 className={`mt-5 rounded-2xl p-8 text-center border ${
-                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                  isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
                 }`}
               >
-                <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}>
+                <p
+                  className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}
+                >
                   Loading 2026 candidate cards…
                 </p>
               </div>
             ) : loadError ? (
               <div
                 className={`mt-5 rounded-2xl p-8 text-center border ${
-                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                  isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
                 }`}
               >
                 <p
                   className={`font-display text-base font-bold ${
-                    isDark ? "text-slate-200" : "text-ink"
+                    isDark ? "text-white" : "text-[#141920]"
                   }`}
                 >
                   Unable to load candidates right now
                 </p>
-                <p className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+                <p className={`text-xs mt-1 ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}>
                   {loadError}
                 </p>
                 <button
@@ -1042,8 +1251,8 @@ function CandidateDirectoryPage() {
                   }}
                   className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                     isDark
-                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                      : "bg-brand text-white hover:bg-brand-deep"
+                      ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                      : "bg-[#062820] text-white hover:bg-[#065F46]"
                   }`}
                 >
                   Try Again
@@ -1052,12 +1261,12 @@ function CandidateDirectoryPage() {
             ) : filteredCandidates.length === 0 ? (
               <div
                 className={`mt-5 rounded-2xl p-8 text-center border ${
-                  isDark ? "border-slate-800 bg-[#161b22]" : "border-ink/10 bg-white shadow-sm"
+                  isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
                 }`}
               >
                 <p
                   className={`font-display text-base font-bold ${
-                    isDark ? "text-slate-200" : "text-ink"
+                    isDark ? "text-white" : "text-[#141920]"
                   }`}
                 >
                   No candidates match your filter
@@ -1067,11 +1276,12 @@ function CandidateDirectoryPage() {
                   onClick={() => {
                     setSearch("");
                     setWardFilter("all");
+                    setPartyFilter("all");
                   }}
                   className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                     isDark
-                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                      : "bg-brand text-white hover:bg-brand-deep"
+                      ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                      : "bg-[#062820] text-white hover:bg-[#065F46]"
                   }`}
                 >
                   Reset Filters
@@ -1112,10 +1322,10 @@ function CandidateDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleLimit((v) => v + CANDIDATES_PAGE_SIZE)}
-                      className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-display text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-display text-xs sm:text-sm font-bold border transition cursor-pointer ${
                         isDark
-                          ? "bg-slate-800 text-emerald-300 border border-slate-700 hover:bg-slate-700"
-                          : "bg-white text-brand-deep border border-brand/25 shadow-sm hover:bg-mint"
+                          ? "bg-[#0D1422] text-emerald-300 border-white/15 hover:border-emerald-400/50"
+                          : "bg-white text-[#062820] border-[#DFD9CC] hover:border-[#062820]"
                       }`}
                     >
                       Show more candidates ({filteredCandidates.length - visibleCandidates.length}{" "}

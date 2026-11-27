@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Home, LayoutGrid, Moon, Rows3, Smartphone, Sun, Vote } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Home, LayoutGrid, Moon, Rows3, Smartphone, Sun } from "lucide-react";
 import {
   getCandidatesForWard,
   type CandidateListItem,
@@ -10,6 +10,8 @@ import {
   getShadowClaimsForCandidates,
   type ShadowCouncillorClaim,
 } from "@/lib/shadowCouncillorClaims";
+import type { PredictiveSuggestion } from "@/lib/predictiveSearch";
+import { PredictiveSearchInput } from "@/components/PredictiveSearchInput";
 import {
   useDirectoryTheme,
   usePersistedPreference,
@@ -43,6 +45,7 @@ export const Route = createFileRoute("/candidates/$municipalitySlug/$wardNumber"
 type WardData = WardCandidatesPayload | null | "loading";
 
 function WardCandidatesPage() {
+  const navigate = useNavigate();
   const { municipalitySlug, wardNumber } = Route.useParams();
   const { theme, setTheme, isDark } = useDirectoryTheme();
   const [cardFormat, setCardFormat] = usePersistedPreference<WardCardFormat>(
@@ -53,12 +56,15 @@ function WardCandidatesPage() {
 
   const [data, setData] = useState<WardData>("loading");
   const [claims, setClaims] = useState<Record<number, ShadowCouncillorClaim>>({});
+  const [jumpQuery, setJumpQuery] = useState("");
   const [activeLongCard, setActiveLongCard] = useState<CandidateCardSubject | null>(null);
   const [claimingCandidate, setClaimingCandidate] = useState<CandidateListItem | null>(null);
   const [reportingCandidate, setReportingCandidate] = useState<CandidateListItem | null>(null);
 
   useEffect(() => {
     setData("loading");
+    setJumpQuery("");
+    setActiveLongCard(null);
     getCandidatesForWard({ data: { municipalitySlug, wardNumber } })
       .then(setData)
       .catch(() => setData(null));
@@ -93,20 +99,80 @@ function WardCandidatesPage() {
     }));
   }, [data, wardNumber]);
 
+  const localJumpSuggestions = useMemo<PredictiveSuggestion[]>(() => {
+    const q = jumpQuery.trim().toLowerCase();
+    if (!q || !data || data === "loading") return [];
+    const out: PredictiveSuggestion[] = [];
+    for (const c of subjects) {
+      if (out.length >= 6) break;
+      if (
+        c.name.toLowerCase().includes(q) ||
+        c.party.toLowerCase().includes(q) ||
+        (c.areas ?? "").toLowerCase().includes(q)
+      ) {
+        out.push({
+          id: `ward-cand-${c.id}`,
+          kind: "candidate",
+          title: c.name,
+          subtitle: `${c.party} · Ward ${wardNumber}${c.areas ? ` · ${c.areas}` : ""}`,
+          badge: "In This Ward",
+          source: "site",
+          candidateId: c.id,
+          municipalitySlug,
+          wardNumber,
+          claimed: Boolean(claims[c.id]),
+        });
+      }
+    }
+    return out;
+  }, [jumpQuery, data, subjects, wardNumber, municipalitySlug, claims]);
+
+  const handleSelectJump = (item: PredictiveSuggestion) => {
+    setJumpQuery("");
+    if (
+      item.kind === "candidate" &&
+      item.candidateId &&
+      item.municipalitySlug === municipalitySlug &&
+      item.wardNumber === wardNumber
+    ) {
+      const matched = subjects.find((s) => s.id === item.candidateId);
+      if (matched) {
+        setActiveLongCard(matched);
+        return;
+      }
+    }
+
+    if (
+      (item.kind === "candidate" || item.kind === "area") &&
+      item.municipalitySlug &&
+      item.wardNumber
+    ) {
+      navigate({
+        to: "/candidates/$municipalitySlug/$wardNumber",
+        params: { municipalitySlug: item.municipalitySlug, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "ward" && item.municipalityId && item.wardNumber) {
+      navigate({
+        to: "/councillor/$municipalityId/$wardNumber",
+        params: { municipalityId: item.municipalityId, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "municipality" && item.municipalitySlug) {
+      navigate({ to: "/candidates", search: { m: item.municipalitySlug } });
+    }
+  };
+
   return (
     <div
       className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
-          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
-          : "bg-cream text-ink selection:bg-brand selection:text-white"
+          ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
       }`}
     >
       {/* Sticky Header */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-          isDark
-            ? "border-slate-800 bg-[#161b22]/90"
-            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+          isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
@@ -116,10 +182,10 @@ function WardCandidatesPage() {
               search={{ m: municipalitySlug }}
               aria-label="Back to Directory"
               title="Back to Directory"
-              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 ${
+              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 border ${
                 isDark
-                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
-                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+                  ? "bg-white/5 text-emerald-400 hover:bg-white/10 border-white/10"
+                  : "bg-[#F5F2EB] text-[#062820] hover:bg-[#062820] hover:text-white border-[#DFD9CC]"
               }`}
             >
               <ArrowLeft className="size-4" />
@@ -127,17 +193,15 @@ function WardCandidatesPage() {
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
               <div
-                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
-                  isDark
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
+                  isDark ? "bg-emerald-500 text-[#041B15]" : "bg-[#062820] text-white"
                 }`}
               >
                 C
               </div>
               <p
                 className={`hidden sm:block font-display text-sm sm:text-base font-extrabold truncate ${
-                  isDark ? "text-white" : "text-brand-deep"
+                  isDark ? "text-white" : "text-[#141920]"
                 }`}
               >
                 CivicRewards
@@ -151,7 +215,7 @@ function WardCandidatesPage() {
               role="group"
               aria-label="Color theme"
               className={`inline-flex items-center rounded-xl p-0.5 border ${
-                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+                isDark ? "border-white/10 bg-[#0B0F17]" : "border-[#DFD9CC] bg-[#EBE6DA]"
               }`}
             >
               <button
@@ -160,10 +224,10 @@ function WardCandidatesPage() {
                 aria-pressed={theme === "light"}
                 title="Light mode"
                 className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                  !isDark ? "bg-white text-[#062820] shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Sun className="size-3.5 text-accent-warm" />
+                <Sun className="size-3.5 text-[#D97706]" />
                 <span className="hidden sm:inline">Light</span>
               </button>
               <button
@@ -172,7 +236,9 @@ function WardCandidatesPage() {
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
                 className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                  isDark
+                    ? "bg-[#131C2E] text-emerald-400 shadow-xs"
+                    : "text-[#4B5563] hover:text-[#141920]"
                 }`}
               >
                 <Moon className="size-3.5" />
@@ -184,18 +250,22 @@ function WardCandidatesPage() {
               to="/"
               className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
                 isDark
-                  ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
-                  : "bg-white text-ink/80 hover:text-brand-deep border-ink/15 hover:border-brand/30"
+                  ? "bg-white/5 text-slate-300 hover:text-white border-white/10"
+                  : "bg-white text-[#4B5563] hover:text-[#141920] border-[#DFD9CC]"
               }`}
             >
               <Home className="size-3.5" />
-              <span className="hidden sm:inline">Website Home</span>
+              <span className="hidden sm:inline">Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
 
             <Link
               to="/ReportApp"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
+                  : "bg-[#062820] hover:bg-[#065F46] text-white"
+              }`}
             >
               <Smartphone className="size-3.5 shrink-0" />
               <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
@@ -205,14 +275,27 @@ function WardCandidatesPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+      <main className="mx-auto max-w-4xl px-3 sm:px-6 py-5 sm:py-8 space-y-4 sm:space-y-5">
+        {/* Predictive Quick-Jump Search Bar */}
+        <PredictiveSearchInput
+          size="sm"
+          value={jumpQuery}
+          onChange={setJumpQuery}
+          localSuggestions={localJumpSuggestions}
+          onSelectSuggestion={handleSelectJump}
+          scope="candidates"
+          municipalitySlug={municipalitySlug}
+          isDark={isDark}
+          placeholder="Quick-jump: search candidates in this ward, another ward, suburb, or municipality..."
+        />
+
         {data === "loading" && (
           <div
-            className={`rounded-2xl border border-dashed p-10 text-center ${
-              isDark ? "border-slate-700" : "border-ink/15"
+            className={`rounded-2xl border p-10 text-center ${
+              isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
-            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}>
+            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}>
               Loading Ward {wardNumber} candidates…
             </p>
           </div>
@@ -221,27 +304,25 @@ function WardCandidatesPage() {
         {data === null && (
           <div
             className={`rounded-2xl border p-8 text-center ${
-              isDark
-                ? "border-slate-800 bg-[#161b22]"
-                : "border-ink/10 bg-white shadow-[0_10px_25px_rgba(42,50,56,0.08)]"
+              isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
             <p
               className={`font-display text-base font-bold ${
-                isDark ? "text-slate-200" : "text-ink"
+                isDark ? "text-white" : "text-[#141920]"
               }`}
             >
               We don't have this ward yet
             </p>
-            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}>
               Ward {wardNumber} isn't in our 2026 candidate list for that municipality.
             </p>
             <Link
               to="/candidates"
               className={`inline-block mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
                 isDark
-                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"
+                  ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                  : "bg-[#062820] text-white hover:bg-[#065F46]"
               }`}
             >
               Back to Directory
@@ -254,41 +335,30 @@ function WardCandidatesPage() {
             {/* Ward Header Banner */}
             <section
               className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 border transition-colors ${
-                isDark
-                  ? "border-slate-800 bg-[#161b22]"
-                  : "border-white/80 bg-white shadow-[0_16px_36px_-24px_rgba(42,50,56,0.3)]"
+                isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                        isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
-                      }`}
-                    >
-                      <Vote className="size-3" />
-                      2026 Local Government Elections
-                    </span>
-                    {data.municipalityName && (
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          isDark ? "bg-slate-800 text-slate-300" : "bg-cream text-ink/80"
-                        }`}
-                      >
-                        {data.municipalityName}
-                      </span>
-                    )}
-                  </div>
+                  <p
+                    className={`font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${
+                      isDark ? "text-emerald-400" : "text-[#065F46]"
+                    }`}
+                  >
+                    2026 Local Government Elections
+                    {data.municipalityName ? ` · ${data.municipalityName}` : ""}
+                  </p>
                   <h1
-                    className={`mt-2 font-display text-xl sm:text-2xl font-extrabold tracking-tight ${
-                      isDark ? "text-white" : "text-ink"
+                    className={`mt-1.5 font-display text-xl sm:text-2xl font-extrabold tracking-tight ${
+                      isDark ? "text-white" : "text-[#141920]"
                     }`}
                   >
                     Ward {wardNumber} — {data.areas ?? "Candidates"}
                   </h1>
                   <p
-                    className={`text-xs sm:text-sm mt-1 ${isDark ? "text-slate-400" : "text-ink/70"}`}
+                    className={`text-xs sm:text-sm mt-1 tabular-nums ${
+                      isDark ? "text-slate-400" : "text-[#4B5563]"
+                    }`}
                   >
                     {data.candidates.length} certified candidate
                     {data.candidates.length === 1 ? "" : "s"} standing (IEC 16 Sep 2026 list).
@@ -301,7 +371,7 @@ function WardCandidatesPage() {
                   role="group"
                   aria-label="Card display mode"
                   className={`inline-flex items-center gap-1 rounded-xl p-1 border self-start sm:self-center shrink-0 ${
-                    isDark ? "border-slate-800 bg-[#0d1117]" : "border-ink/10 bg-cream"
+                    isDark ? "border-white/10 bg-[#0B0F17]" : "border-[#DFD9CC] bg-[#F5F2EB]"
                   }`}
                 >
                   <button
@@ -310,11 +380,11 @@ function WardCandidatesPage() {
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       cardFormat === "short"
                         ? isDark
-                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                          : "bg-brand text-white shadow-xs"
+                          ? "bg-[#10B981] text-[#041B15]"
+                          : "bg-[#062820] text-white"
                         : isDark
                           ? "text-slate-400 hover:text-white"
-                          : "text-ink/70 hover:text-ink"
+                          : "text-[#4B5563] hover:text-[#141920]"
                     }`}
                   >
                     <LayoutGrid className="size-3.5" />
@@ -326,11 +396,11 @@ function WardCandidatesPage() {
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                       cardFormat === "long"
                         ? isDark
-                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                          : "bg-brand text-white shadow-xs"
+                          ? "bg-[#10B981] text-[#041B15]"
+                          : "bg-[#062820] text-white"
                         : isDark
                           ? "text-slate-400 hover:text-white"
-                          : "text-ink/70 hover:text-ink"
+                          : "text-[#4B5563] hover:text-[#141920]"
                     }`}
                   >
                     <Rows3 className="size-3.5" />

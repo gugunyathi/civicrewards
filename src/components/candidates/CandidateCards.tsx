@@ -105,8 +105,8 @@ export function CandidateShortCard({
       onClick={onOpenLongCard}
       className={`group text-left flex flex-col h-full w-full rounded-2xl overflow-hidden border transition duration-200 hover:-translate-y-0.5 cursor-pointer ${
         isDark
-          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_8px_22px_rgba(0,0,0,0.45)] hover:border-slate-500/80 hover:shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
-          : "bg-white border-ink/10 text-[#0f172a] shadow-[0_8px_22px_-10px_rgba(42,50,56,0.22)] hover:shadow-[0_16px_30px_-10px_rgba(42,50,56,0.3)]"
+          ? "bg-[#0D1422] border-white/10 text-white hover:border-emerald-400/50"
+          : "bg-white border-[#DFD9CC] text-[#141920] hover:border-[#062820]/40 hover:shadow-md"
       }`}
     >
       {/* Compact Party Banner (same layout as Councillor WardCard) */}
@@ -125,7 +125,7 @@ export function CandidateShortCard({
             <PartyEmblem theme={theme} compact />
           )}
           <span className="h-3.5 w-px bg-white/35 shrink-0" />
-          <span className="font-display text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap">
+          <span className="font-display text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap tabular-nums">
             WARD {candidate.wardNumber}
           </span>
         </div>
@@ -140,7 +140,7 @@ export function CandidateShortCard({
       {/* Compact Profile Section */}
       <div
         className={`p-3.5 flex items-center gap-3 flex-1 w-full transition-colors ${
-          isDark ? "bg-[#161b22]" : "bg-white"
+          isDark ? "bg-[#0D1422]" : "bg-white"
         }`}
       >
         {avatarSrc ? (
@@ -160,7 +160,7 @@ export function CandidateShortCard({
             }}
           >
             <User className="size-4 text-white/85" />
-            <span className="text-[9px] font-extrabold tracking-wider text-white/95 leading-none mt-0.5">
+            <span className="text-[9px] font-extrabold tracking-wider text-white/95 leading-none mt-0.5 tabular-nums">
               {getCouncillorInitials(candidate.name, candidate.wardNumber)}
             </span>
           </div>
@@ -169,21 +169,21 @@ export function CandidateShortCard({
         <div className="min-w-0 flex-1">
           <p
             className={`font-display text-[15px] font-bold leading-snug line-clamp-2 ${
-              isDark ? "text-white" : "text-[#0f172a]"
+              isDark ? "text-white" : "text-[#141920]"
             }`}
           >
             {candidate.name}
           </p>
           <p
             className={`font-body text-[11px] mt-0.5 truncate ${
-              isDark ? "text-slate-300" : "text-[#334155]"
+              isDark ? "text-slate-300" : "text-[#374151]"
             }`}
           >
             {candidate.party}
           </p>
           <p
             className={`font-body text-[10px] mt-0.5 truncate ${
-              isDark ? "text-slate-400" : "text-[#64748b]"
+              isDark ? "text-slate-400" : "text-[#6B7280]"
             }`}
           >
             {areaSummary}
@@ -191,42 +191,34 @@ export function CandidateShortCard({
         </div>
       </div>
 
-      {/* Compact Footer */}
+      {/* Compact Footer (Clean unboxed metadata + action) */}
       <div
-        className={`px-3.5 py-2 border-t w-full flex items-center justify-between gap-2 text-[10px] transition-colors ${
-          isDark ? "bg-[#0f1723] border-slate-800" : "bg-[#f8fafc] border-[#f1f5f9]"
+        className={`px-3.5 py-2 border-t w-full flex items-center justify-between gap-2 text-[11px] transition-colors ${
+          isDark ? "bg-[#0B0F17]/75 border-white/10" : "bg-[#FAF8F4] border-[#ECE6D9]"
         }`}
       >
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0 truncate tabular-nums">
           {claim ? (
             <span
-              className={`inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 whitespace-nowrap ${
-                isDark
-                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                  : "bg-[#dcfce7] text-[#166534]"
+              className={`inline-flex items-center gap-1 font-bold whitespace-nowrap ${
+                isDark ? "text-emerald-400" : "text-[#065F46]"
               }`}
             >
-              <ShieldCheck className="size-3 shrink-0" />
+              <ShieldCheck className="size-3.5 shrink-0" />
               Claimed
             </span>
           ) : (
             <span
-              className={`rounded-full font-semibold px-2 py-0.5 whitespace-nowrap truncate max-w-[110px] ${
-                isDark
-                  ? "bg-slate-800 text-sky-300 border border-slate-700"
-                  : "bg-[#eff6ff] text-[#1d4ed8]"
+              className={`font-mono font-bold uppercase tracking-wider text-[10px] whitespace-nowrap truncate max-w-[110px] ${
+                isDark ? "text-sky-300" : "text-[#062820]"
               }`}
             >
               {theme.abbrev}
             </span>
           )}
           {candidate.age != null && (
-            <span
-              className={`rounded-full font-semibold px-2 py-0.5 whitespace-nowrap ${
-                isDark ? "bg-slate-800/80 text-slate-300" : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              Age {candidate.age}
+            <span className={isDark ? "text-slate-400" : "text-[#6B7280]"}>
+              · Age {candidate.age}
             </span>
           )}
         </div>
@@ -264,8 +256,8 @@ export function CandidateListRow({
       onClick={onOpenLongCard}
       className={`group text-left w-full flex items-center justify-between gap-3 sm:gap-4 rounded-2xl border overflow-hidden transition hover:-translate-y-0.5 cursor-pointer ${
         isDark
-          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-md hover:border-slate-500/80 hover:shadow-lg"
-          : "bg-white border-ink/10 text-[#0f172a] shadow-[0_6px_16px_-10px_rgba(42,50,56,0.2)] hover:shadow-[0_12px_24px_-10px_rgba(42,50,56,0.28)]"
+          ? "bg-[#0D1422] border-white/10 text-white hover:border-emerald-400/50"
+          : "bg-white border-[#DFD9CC] text-[#141920] hover:border-[#062820]/40 hover:shadow-md"
       }`}
     >
       <div className="min-w-0 flex items-center gap-3 p-3 sm:p-3.5 flex-1">
@@ -290,7 +282,7 @@ export function CandidateListRow({
             }}
           >
             <User className="size-3.5 text-white/85" />
-            <span className="text-[9px] font-extrabold leading-none mt-0.5">
+            <span className="text-[9px] font-extrabold leading-none mt-0.5 tabular-nums">
               {getCouncillorInitials(candidate.name, candidate.wardNumber)}
             </span>
           </div>
@@ -299,59 +291,53 @@ export function CandidateListRow({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <span
-              className="rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white shrink-0"
+              className="rounded px-1.5 py-0.5 font-display text-[10px] font-extrabold text-white shrink-0 tabular-nums"
               style={{ background: theme.bannerBg }}
             >
               WARD {candidate.wardNumber}
             </span>
             <p
               className={`font-display text-sm sm:text-[15px] font-bold truncate ${
-                isDark ? "text-white" : "text-[#0f172a]"
+                isDark ? "text-white" : "text-[#141920]"
               }`}
             >
               {candidate.name}
             </p>
             <span
-              className="hidden sm:inline-block rounded px-1.5 py-0.5 text-[10px] font-black border shrink-0"
-              style={{
-                color: isDark ? theme.darkAccent : theme.accent,
-                borderColor: `${isDark ? theme.darkAccent : theme.accent}44`,
-                background: isDark ? "#0f1723" : "#f8fafc",
-              }}
+              className="hidden sm:inline font-mono text-[10px] font-bold uppercase tracking-wider shrink-0"
+              style={{ color: isDark ? theme.darkAccent : theme.accent }}
             >
               {theme.abbrev}
             </span>
           </div>
           <p
             className={`font-body text-xs mt-0.5 truncate ${
-              isDark ? "text-slate-400" : "text-[#475569]"
+              isDark ? "text-slate-400" : "text-[#4B5563]"
             }`}
           >
             {candidate.party}
             {candidate.areas
-              ? ` • ${candidate.areas}`
+              ? ` · ${candidate.areas}`
               : municipalityName
-                ? ` • ${municipalityName}`
+                ? ` · ${municipalityName}`
                 : ""}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-1 pr-3 sm:pr-4 shrink-0">
+      <div className="flex flex-col items-end gap-0.5 pr-3 sm:pr-4 shrink-0 tabular-nums">
         {claim ? (
           <span
-            className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
-              isDark
-                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                : "bg-[#dcfce7] text-[#166534]"
+            className={`hidden sm:inline-flex items-center gap-1 text-[11px] font-bold whitespace-nowrap ${
+              isDark ? "text-emerald-400" : "text-[#065F46]"
             }`}
           >
-            <ShieldCheck className="size-3" /> Claimed
+            <ShieldCheck className="size-3.5" /> Claimed
           </span>
         ) : candidate.age != null ? (
           <span
-            className={`hidden sm:inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
-              isDark ? "bg-slate-800 text-slate-300" : "bg-[#f1f5f9] text-[#475569]"
+            className={`hidden sm:inline text-[11px] font-semibold whitespace-nowrap ${
+              isDark ? "text-slate-400" : "text-[#6B7280]"
             }`}
           >
             Age {candidate.age}
@@ -465,8 +451,8 @@ export function CandidateLongCard({
     <div
       className={`rounded-2xl overflow-hidden border transition-colors ${
         isDark
-          ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
-          : "bg-white border-[#e2e8f0] text-[#0f172a] shadow-[0_10px_25px_rgba(13,43,86,0.12)]"
+          ? "bg-[#0D1422] border-white/10 text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+          : "bg-white border-[#DFD9CC] text-[#141920] shadow-sm"
       }`}
     >
       {/* Top Banner (Exact Match to Councillor Card Template) */}
@@ -509,7 +495,7 @@ export function CandidateLongCard({
       {/* Profile Section */}
       <div
         className={`flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b transition-colors ${
-          isDark ? "bg-[#161b22] border-slate-800" : "bg-white border-[#f1f5f9]"
+          isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#ECE6D9]"
         }`}
       >
         {avatarSrc ? (
@@ -530,7 +516,7 @@ export function CandidateLongCard({
             }}
           >
             <User className="size-7 text-white/80" />
-            <span className="text-[11px] font-extrabold tracking-wider text-white/95 mt-0.5">
+            <span className="text-[11px] font-extrabold tracking-wider text-white/95 mt-0.5 tabular-nums">
               {getCouncillorInitials(candidate.name, candidate.wardNumber)}
             </span>
           </div>
@@ -540,7 +526,7 @@ export function CandidateLongCard({
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
             <h2
               className={`font-display m-0 text-[1.25rem] sm:text-[1.45rem] font-extrabold leading-snug ${
-                isDark ? "text-white" : "text-[#0f172a]"
+                isDark ? "text-white" : "text-[#141920]"
               }`}
             >
               {candidate.name}
@@ -550,7 +536,7 @@ export function CandidateLongCard({
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${
                   isDark
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                    : "bg-[#dcfce7] text-[#166534]"
+                    : "bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]"
                 }`}
               >
                 <ShieldCheck className="size-3" /> Claimed
@@ -559,16 +545,16 @@ export function CandidateLongCard({
           </div>
 
           <p
-            className={`m-0 mb-1.5 text-[0.88rem] leading-snug font-semibold ${
-              isDark ? "text-slate-200" : "text-[#334155]"
+            className={`m-0 mb-1.5 text-[0.88rem] leading-snug font-semibold tabular-nums ${
+              isDark ? "text-slate-200" : "text-[#374151]"
             }`}
           >
-            2026 Ward {candidate.wardNumber} Candidate • {candidate.party}
-            {candidate.age != null ? ` • Age ${candidate.age}` : ""}
+            2026 Ward {candidate.wardNumber} Candidate · {candidate.party}
+            {candidate.age != null ? ` · Age ${candidate.age}` : ""}
           </p>
           <p
             className={`m-0 mb-3 text-[0.8rem] leading-snug ${
-              isDark ? "text-slate-400" : "text-[#64748b]"
+              isDark ? "text-slate-400" : "text-[#6B7280]"
             }`}
           >
             {areaLabel}
@@ -578,8 +564,8 @@ export function CandidateLongCard({
             <p
               className={`m-0 mb-3 rounded-xl px-3 py-2 text-xs leading-relaxed border text-left ${
                 isDark
-                  ? "bg-[#0f1723] border-slate-800 text-slate-200"
-                  : "bg-[#f8fafc] border-[#e2e8f0] text-[#334155]"
+                  ? "bg-[#0B0F17] border-white/10 text-slate-200"
+                  : "bg-[#FAF8F4] border-[#DFD9CC] text-[#374151]"
               }`}
             >
               “{claim.bio}”
@@ -675,12 +661,12 @@ export function CandidateLongCard({
       {/* Bottom QR & Ward Channels / Candidate Actions Grid */}
       <div
         className={`grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 transition-colors ${
-          isDark ? "bg-[#0f1723]" : "bg-[#f8fafc]"
+          isDark ? "bg-[#0B0F17]" : "bg-[#FAF8F4]"
         }`}
       >
         <div
           className={`p-3 rounded-[12px] text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors ${
-            isDark ? "bg-[#161b22] border-slate-700/80" : "bg-white border-[#e2e8f0]"
+            isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#DFD9CC]"
           }`}
         >
           <span className="block w-full bg-[#e11d48] text-white font-extrabold text-[0.75rem] py-1 px-2 rounded-[6px] mb-2 tracking-wide">
@@ -881,9 +867,7 @@ export function CandidateLongCardModal({
         <nav
           aria-label="Candidate Card Sections"
           className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5 border ${
-            isDark
-              ? "bg-[#161b22] border-slate-800"
-              : "bg-white border-ink/10 shadow-[0_8px_22px_-12px_rgba(42,50,56,0.25)]"
+            isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#DFD9CC]"
           }`}
         >
           {(
@@ -904,11 +888,11 @@ export function CandidateLongCardModal({
                 className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
                   active
                     ? isDark
-                      ? "bg-emerald-500 text-slate-950 shadow-xs"
-                      : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                      ? "bg-[#10B981] text-[#041B15]"
+                      : "bg-[#062820] text-white"
                     : isDark
-                      ? "text-slate-300 hover:bg-slate-800 hover:text-white"
-                      : "text-ink/75 hover:bg-mint/60 hover:text-brand-deep"
+                      ? "text-slate-300 hover:bg-white/5 hover:text-white"
+                      : "text-[#4B5563] hover:bg-[#F5F2EB] hover:text-[#141920]"
                 }`}
               >
                 <Icon className="size-3.5 sm:size-4 shrink-0" />
@@ -933,7 +917,7 @@ export function CandidateLongCardModal({
         {activeTab === "ward" && (
           <div
             className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
             }`}
           >
             {effectiveActivity ? (
@@ -956,7 +940,7 @@ export function CandidateLongCardModal({
         {activeTab === "charts" && (
           <div
             className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
             }`}
           >
             {effectiveActivity ? (
@@ -986,7 +970,7 @@ export function CandidateLongCardModal({
         {activeTab === "poa" && (
           <div
             className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0d1117] border-slate-800" : "bg-cream border-ink/10"
+              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
             }`}
           >
             <ProofOfAddressTabPanel
@@ -1084,12 +1068,12 @@ export function ClaimModal({
   };
 
   const modalShellClass = isDark
-    ? "bg-[#161b22] border-slate-700 text-slate-100"
-    : "bg-white border-ink/15 text-ink shadow-2xl";
-  const labelClass = isDark ? "text-slate-400" : "text-ink/70";
+    ? "bg-[#0D1422] border-white/15 text-white shadow-2xl"
+    : "bg-white border-[#DFD9CC] text-[#141920] shadow-2xl";
+  const labelClass = isDark ? "text-slate-400" : "text-[#4B5563]";
   const inputClass = isDark
-    ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
-    : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand";
+    ? "border-white/15 bg-[#0B0F17] text-white placeholder:text-slate-500 focus:ring-emerald-400"
+    : "border-[#DFD9CC] bg-[#FAF8F4] text-[#141920] placeholder:text-[#6B7280] focus:ring-[#065F46]";
 
   if (editToken) {
     return (
@@ -1268,10 +1252,10 @@ export function ClaimModal({
           type="button"
           onClick={handlePay}
           disabled={submitting || !attestationConfirmed}
-          className={`w-full mt-5 rounded-xl px-5 py-2.5 font-display text-sm font-bold transition disabled:opacity-40 cursor-pointer ${
+          className={`w-full mt-5 rounded-xl px-5 py-2.5 font-display text-sm font-bold transition disabled:opacity-40 cursor-pointer tabular-nums ${
             isDark
-              ? "bg-[#C6FF3D] text-[#0a0a0a] hover:brightness-95"
-              : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"
+              ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+              : "bg-[#062820] text-white hover:bg-[#065F46]"
           }`}
         >
           {submitting ? "Processing…" : `Pay R${CLAIM_PRICE_ZAR} with card`}
@@ -1318,12 +1302,12 @@ export function ReportModal({
   };
 
   const modalShellClass = isDark
-    ? "bg-[#161b22] border-slate-700 text-slate-100"
-    : "bg-white border-ink/15 text-ink shadow-2xl";
-  const labelClass = isDark ? "text-slate-400" : "text-ink/70";
+    ? "bg-[#0D1422] border-white/15 text-white shadow-2xl"
+    : "bg-white border-[#DFD9CC] text-[#141920] shadow-2xl";
+  const labelClass = isDark ? "text-slate-400" : "text-[#4B5563]";
   const inputClass = isDark
-    ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:ring-emerald-400"
-    : "border-ink/15 bg-cream/60 text-ink placeholder:text-ink/45 focus:ring-brand";
+    ? "border-white/15 bg-[#0B0F17] text-white placeholder:text-slate-500 focus:ring-emerald-400"
+    : "border-[#DFD9CC] bg-[#FAF8F4] text-[#141920] placeholder:text-[#6B7280] focus:ring-[#065F46]";
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-black/65 backdrop-blur-sm p-3 sm:p-4">

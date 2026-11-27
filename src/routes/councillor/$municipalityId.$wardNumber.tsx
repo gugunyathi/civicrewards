@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import {
   ArrowLeft,
@@ -18,11 +18,15 @@ import {
   User,
 } from "lucide-react";
 import {
+  TOP_MUNICIPALITIES,
+  WARDS_BY_MUNICIPALITY,
   getPublicWardSummary,
   getWardCommunityChannels,
   type PublicWardSummary,
   type WardCommunityChannel,
 } from "@/lib/wardDirectory";
+import type { PredictiveSuggestion } from "@/lib/predictiveSearch";
+import { PredictiveSearchInput } from "@/components/PredictiveSearchInput";
 import {
   buildSampleWardActivity,
   getLocalWardReports,
@@ -158,6 +162,7 @@ function buildWardGroupButtons(
 }
 
 function WardProfilePage() {
+  const navigate = useNavigate();
   const { municipalityId, wardNumber } = Route.useParams();
   const { theme, setTheme, isDark } = useDirectoryTheme();
   const [summary, setSummary] = useState<PublicWardSummary | null | "loading">("loading");
@@ -167,6 +172,7 @@ function WardProfilePage() {
   const [activeTab, setActiveTab] = useState<CouncillorCardTab>("councillor");
   const [activity, setActivity] = useState<PublicWardActivityPayload | null>(null);
   const [showSamplePreview, setShowSamplePreview] = useState(false);
+  const [jumpQuery, setJumpQuery] = useState("");
 
   useEffect(() => {
     setSummary("loading");
@@ -174,6 +180,7 @@ function WardProfilePage() {
     setActiveTab("councillor");
     setShowSamplePreview(false);
     setActivity(null);
+    setJumpQuery("");
 
     getPublicWardSummary({ data: { municipalityId, wardNumber } })
       .then((res) => {
@@ -306,19 +313,81 @@ function WardProfilePage() {
       ? (MUNICIPAL_CONNECT_NAMES[summary.municipalityId] ?? summary.municipalityName)
       : "your municipality";
 
+  const localJumpSuggestions = useMemo<PredictiveSuggestion[]>(() => {
+    const q = jumpQuery.trim().toLowerCase();
+    if (!q) return [];
+    const list = WARDS_BY_MUNICIPALITY[municipalityId] ?? [];
+    const abbr =
+      TOP_MUNICIPALITIES.find((m) => m.id === municipalityId)?.abbreviation ?? municipalityId;
+    const out: PredictiveSuggestion[] = [];
+    for (const w of list) {
+      if (out.length >= 6) break;
+      const cllr =
+        w.municipalityId === "coj" && w.wardNumber === "115"
+          ? "Mark Van der Merwe"
+          : (w.councillorName ?? `Ward ${w.wardNumber}`);
+      if (
+        w.wardNumber.toLowerCase().includes(q) ||
+        `ward ${w.wardNumber}`.includes(q) ||
+        cllr.toLowerCase().includes(q) ||
+        w.regionName.toLowerCase().includes(q)
+      ) {
+        out.push({
+          id: `jump-${w.municipalityId}-${w.wardNumber}`,
+          kind: "ward",
+          title: `Ward ${w.wardNumber} · ${cllr}`,
+          subtitle: `${abbr}${w.regionName !== "Area not yet listed" ? ` · ${w.regionName.slice(0, 50)}` : ""}`,
+          badge: `Ward ${w.wardNumber}`,
+          source: "site",
+          municipalityId: w.municipalityId,
+          wardNumber: w.wardNumber,
+          claimed: w.approved,
+        });
+      }
+    }
+    return out;
+  }, [jumpQuery, municipalityId]);
+
+  const handleSelectJump = (item: PredictiveSuggestion) => {
+    setJumpQuery("");
+    if (item.kind === "ward" && item.municipalityId && item.wardNumber) {
+      navigate({
+        to: "/councillor/$municipalityId/$wardNumber",
+        params: { municipalityId: item.municipalityId, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "candidate" && item.municipalitySlug && item.wardNumber) {
+      navigate({
+        to: "/candidates/$municipalitySlug/$wardNumber",
+        params: { municipalitySlug: item.municipalitySlug, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "area" && item.municipalityId && item.wardNumber) {
+      navigate({
+        to: "/councillor/$municipalityId/$wardNumber",
+        params: { municipalityId: item.municipalityId, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "area" && item.municipalitySlug && item.wardNumber) {
+      navigate({
+        to: "/candidates/$municipalitySlug/$wardNumber",
+        params: { municipalitySlug: item.municipalitySlug, wardNumber: item.wardNumber },
+      });
+    } else if (item.kind === "municipality" && item.municipalitySlug) {
+      navigate({ to: "/candidates", search: { m: item.municipalitySlug } });
+    } else if (item.kind === "municipality") {
+      navigate({ to: "/councillor" });
+    }
+  };
+
   return (
     <div
       className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
-          ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
-          : "bg-cream text-ink selection:bg-brand selection:text-white"
+          ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
+          : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
       }`}
     >
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-          isDark
-            ? "border-slate-800 bg-[#161b22]/90"
-            : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
+          isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
@@ -327,10 +396,10 @@ function WardProfilePage() {
               to="/councillor"
               aria-label="Back to Directory"
               title="Back to Directory"
-              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 ${
+              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 border ${
                 isDark
-                  ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
-                  : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
+                  ? "bg-white/5 text-emerald-400 hover:bg-white/10 border-white/10"
+                  : "bg-[#F5F2EB] text-[#062820] hover:bg-[#062820] hover:text-white border-[#DFD9CC]"
               }`}
             >
               <ArrowLeft className="size-4" />
@@ -338,17 +407,15 @@ function WardProfilePage() {
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
               <div
-                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold text-white shrink-0 transition group-hover:scale-105 ${
-                  isDark
-                    ? "bg-emerald-500 text-slate-950"
-                    : "bg-brand shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
+                  isDark ? "bg-emerald-500 text-[#041B15]" : "bg-[#062820] text-white"
                 }`}
               >
                 C
               </div>
               <p
                 className={`hidden sm:block font-display text-sm sm:text-base font-extrabold truncate ${
-                  isDark ? "text-white" : "text-brand-deep"
+                  isDark ? "text-white" : "text-[#141920]"
                 }`}
               >
                 CivicRewards
@@ -357,12 +424,12 @@ function WardProfilePage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Light / Dark Mode Selector (Light Default) */}
+            {/* Light / Dark Mode Selector */}
             <div
               role="group"
               aria-label="Color theme"
               className={`inline-flex items-center rounded-xl p-0.5 border ${
-                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-cream"
+                isDark ? "border-white/10 bg-[#0B0F17]" : "border-[#DFD9CC] bg-[#EBE6DA]"
               }`}
             >
               <button
@@ -370,11 +437,11 @@ function WardProfilePage() {
                 onClick={() => setTheme("light")}
                 aria-pressed={theme === "light"}
                 title="Light mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
-                  !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  !isDark ? "bg-white text-[#062820] shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Sun className="size-3.5 text-accent-warm" />
+                <Sun className="size-3.5 text-[#D97706]" />
                 <span className="hidden sm:inline">Light</span>
               </button>
               <button
@@ -382,8 +449,10 @@ function WardProfilePage() {
                 onClick={() => setTheme("dark")}
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition ${
-                  isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
+                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  isDark
+                    ? "bg-[#131C2E] text-emerald-400 shadow-xs"
+                    : "text-[#4B5563] hover:text-[#141920]"
                 }`}
               >
                 <Moon className="size-3.5" />
@@ -395,18 +464,22 @@ function WardProfilePage() {
               to="/"
               className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
                 isDark
-                  ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
-                  : "bg-white text-ink/80 hover:text-brand-deep border-ink/15 hover:border-brand/30"
+                  ? "bg-white/5 text-slate-300 hover:text-white border-white/10"
+                  : "bg-white text-[#4B5563] hover:text-[#141920] border-[#DFD9CC]"
               }`}
             >
               <Home className="size-3.5" />
-              <span className="hidden sm:inline">Website Home</span>
+              <span className="hidden sm:inline">Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
 
             <Link
               to="/ReportApp"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition shrink-0 ${
+                isDark
+                  ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
+                  : "bg-[#062820] hover:bg-[#065F46] text-white"
+              }`}
             >
               <Smartphone className="size-3.5 shrink-0" />
               <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
@@ -416,10 +489,29 @@ function WardProfilePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-3 sm:px-6 pt-5 sm:pt-8 pb-24 sm:pb-12">
+      <main className="mx-auto max-w-4xl px-3 sm:px-6 pt-5 sm:pt-7 pb-24 sm:pb-12">
+        {/* Predictive Quick-Jump Search Bar */}
+        <div className="mx-auto max-w-[680px] mb-4">
+          <PredictiveSearchInput
+            size="sm"
+            value={jumpQuery}
+            onChange={setJumpQuery}
+            localSuggestions={localJumpSuggestions}
+            onSelectSuggestion={handleSelectJump}
+            scope="all"
+            municipalityId={municipalityId}
+            isDark={isDark}
+            placeholder="Quick-jump: search another ward, councillor, suburb, or 2026 candidate..."
+          />
+        </div>
+
         {summary === "loading" && (
-          <div className="mx-auto max-w-[680px] rounded-2xl border border-dashed p-10 text-center">
-            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}>
+          <div
+            className={`mx-auto max-w-[680px] rounded-2xl border p-10 text-center ${
+              isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
+            }`}
+          >
+            <p className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}>
               Loading ward councillor card…
             </p>
           </div>
@@ -428,27 +520,23 @@ function WardProfilePage() {
         {summary === null && (
           <div
             className={`mx-auto max-w-[680px] rounded-2xl border p-8 text-center ${
-              isDark
-                ? "border-white/10 bg-[#161b22]"
-                : "border-ink/10 bg-white shadow-[0_10px_25px_rgba(42,50,56,0.08)]"
+              isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
             <p
-              className={`font-display text-base font-bold ${
-                isDark ? "text-slate-200" : "text-ink"
-              }`}
+              className={`font-display text-base font-bold ${isDark ? "text-white" : "text-[#141920]"}`}
             >
               We don't have this ward yet
             </p>
-            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+            <p className={`text-xs mt-1.5 ${isDark ? "text-slate-400" : "text-[#4B5563]"}`}>
               Ward {wardNumber} isn't in our directory for that municipality.
             </p>
             <Link
               to="/councillor"
               className={`inline-block mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
                 isDark
-                  ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                  : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"
+                  ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                  : "bg-[#062820] text-white hover:bg-[#065F46]"
               }`}
             >
               Back to Directory
@@ -463,9 +551,7 @@ function WardProfilePage() {
               <nav
                 aria-label="Councillor Card Sections"
                 className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5 border ${
-                  isDark
-                    ? "bg-[#161b22] border-slate-800"
-                    : "bg-white border-ink/10 shadow-[0_8px_22px_-12px_rgba(42,50,56,0.22)]"
+                  isDark ? "bg-[#0D1422] border-white/10" : "bg-[#EBE6DA] border-[#DFD9CC]"
                 }`}
               >
                 {(
@@ -487,11 +573,11 @@ function WardProfilePage() {
                       className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
                         active
                           ? isDark
-                            ? "bg-emerald-500 text-slate-950 shadow-xs"
-                            : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)]"
+                            ? "bg-[#10B981] text-[#041B15]"
+                            : "bg-[#062820] text-white"
                           : isDark
-                            ? "text-slate-300 hover:bg-slate-800 hover:text-white"
-                            : "text-ink/75 hover:bg-mint/60 hover:text-brand-deep"
+                            ? "text-slate-300 hover:bg-white/5 hover:text-white"
+                            : "text-[#4B5563] hover:bg-white/60 hover:text-[#141920]"
                       }`}
                     >
                       <Icon className="size-3.5 sm:size-4 shrink-0" />
@@ -817,16 +903,14 @@ function WardProfilePage() {
                 {/* Secondary Councillor / Resident Action Row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                   <div
-                    className={`flex flex-wrap items-center gap-2 text-xs ${
-                      isDark ? "text-slate-400" : "text-ink/70"
+                    className={`flex flex-wrap items-center gap-2.5 text-xs ${
+                      isDark ? "text-slate-400" : "text-[#4B5563]"
                     }`}
                   >
                     {summary.openReportCount != null && (
                       <span
-                        className={`rounded-full px-3 py-1 font-semibold border ${
-                          isDark
-                            ? "bg-slate-800 text-slate-300 border-slate-700"
-                            : "bg-white text-ink border-ink/10 shadow-xs"
+                        className={`font-mono font-semibold tabular-nums ${
+                          isDark ? "text-[#38BDF8]" : "text-[#065F46]"
                         }`}
                       >
                         {summary.openReportCount} Active Reports
@@ -836,8 +920,8 @@ function WardProfilePage() {
                       to="/ReportApp"
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${
                         isDark
-                          ? "bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700"
-                          : "bg-white text-ink hover:border-brand/40 hover:text-brand-deep border-ink/15 shadow-xs"
+                          ? "bg-[#0D1422] text-slate-200 hover:border-emerald-400/50 border-white/15"
+                          : "bg-white text-[#141920] hover:border-[#065F46] hover:text-[#065F46] border-[#DFD9CC]"
                       }`}
                     >
                       Log a Ward {summary.wardNumber} Report
@@ -849,8 +933,8 @@ function WardProfilePage() {
                       to="/councillor/dashboard"
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
                         isDark
-                          ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                          : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
+                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                          : "bg-[#062820] text-white hover:bg-[#065F46]"
                       }`}
                     >
                       <ShieldCheck className="size-4" />
@@ -862,8 +946,8 @@ function WardProfilePage() {
                       search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
                         isDark
-                          ? "bg-[#C6FF3D] text-[#0a0a0a] hover:brightness-95"
-                          : "bg-gold text-ink shadow-[0_3px_0_oklch(0.68_0.14_75)] hover:brightness-105 active:translate-y-0.5 active:shadow-none"
+                          ? "bg-[#FBBF24] text-[#0B0F17] hover:brightness-105"
+                          : "bg-[#92400E] text-white hover:bg-[#B45309]"
                       }`}
                     >
                       Claim This Profile
