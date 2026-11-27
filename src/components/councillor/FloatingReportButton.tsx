@@ -40,6 +40,7 @@ export function FloatingReportButton() {
     window.scrollBy({ top: distance, behavior: "smooth" });
   };
 
+  const isHome = pathname === "/";
   const isReportApp = pathname === "/ReportApp" || pathname === "/ReportApp/";
   const isDashboard = pathname.startsWith("/councillor/dashboard");
   const showArrows = canScrollUp || canScrollDown;
@@ -47,9 +48,11 @@ export function FloatingReportButton() {
   return (
     <div
       className={`fixed right-3.5 sm:right-6 z-[45] flex flex-col items-end gap-2 ${
-        isDashboard
-          ? "bottom-20 md:bottom-6"
-          : "bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:bottom-7"
+        isHome
+          ? "hidden md:flex bottom-7"
+          : isDashboard
+            ? "bottom-20 md:bottom-6"
+            : "bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:bottom-7"
       }`}
     >
       {showArrows && (

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicRewards — Interactive 3D Gyro Smart City</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ============================================================================
+       EMBEDDING GUIDE:
+       Copy #smart-city-gyro-container (HTML), this <style> block, and the
+       <script type="importmap"> + <script type="module"> blocks into any page.
+       Ensure #smart-city-gyro-container has an explicit width and height.
+       ============================================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #f8fafc;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    #smart-city-gyro-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      background: #000000;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #smart-city-canvas-mount {
+      width: 100%;
+      height: 100%;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    /* Top-left global telemetry summary */
+    .hud-topbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-panel {
+      pointer-events: auto;
+      background: rgba(8, 10, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #f8fafc;
+    }
+
+    .hud-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #38bdf8;
+      display: inline-block;
+    }
+
+    .hud-metrics {
+      margin-top: 8px;
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+    }
+
+    .hud-metrics strong {
+      color: #ffffff;
+    }
+
+    /* District detail HUD card */
+    .district-hud {
+      position: absolute;
+      top: 84px;
+      right: 16px;
+      width: 300px;
+      z-index: 12;
+      background: rgba(8, 10, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .district-hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+
+    .district-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .district-code {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .district-name {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #9ca3af;
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .district-grid {
+      margin-top: 12px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .metric-val {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .district-foot {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Floating Simulation Controls */
+    .controls-dock {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .controls-panel {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 860px;
+      background: rgba(8, 10, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-panel.collapsed {
+      display: none;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-right: 4px;
+    }
+
+    .ctrl-btn {
+      pointer-events: auto;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #9ca3af;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.state-active {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    .toggle-dock-btn {
+      background: rgba(8, 10, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d5db;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+  </style>
+
+  <!-- Three.js ES Module CDN Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- EMBEDDABLE CONTAINER START -->
+  <div id="smart-city-gyro-container">
+    <div id="smart-city-canvas-mount"></div>
+
+    <!-- Top Global Telemetry Strip -->
+    <div class="hud-topbar">
+      <div class="hud-panel">
+        <div class="hud-eyebrow mono">
+          <span class="hud-dot" id="mode-dot"></span>
+          <span id="mode-label">SMART CITY DIGITAL TWIN · NORMAL</span>
+        </div>
+        <div class="hud-metrics mono">
+          <span>GRID <strong id="global-grid">63%</strong></span>
+          <span>TRANSIT <strong id="global-transit">294</strong></span>
+          <span>AQI <strong id="global-aqi" style="color:#38bdf8;">28</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- District Telemetry HUD Card -->
+    <aside id="district-hud" class="district-hud">
+      <div class="district-header">
+        <div>
+          <p class="district-code mono" id="hud-code">SECTOR C-03 · CITIZEN LEDGER NODE</p>
+          <h2 class="district-name" id="hud-name">Civic Comms</h2>
+        </div>
+        <button id="hud-close" class="close-btn" type="button" aria-label="Close telemetry">&times;</button>
+      </div>
+      <div class="district-grid mono">
+        <div>
+          <span class="metric-label" id="hud-m1-label">Verified Tickets</span>
+          <span class="metric-val" id="hud-m1-val">1,420</span>
+        </div>
+        <div>
+          <span class="metric-label" id="hud-m2-label">Dispatch Latency</span>
+          <span class="metric-val" id="hud-m2-val" style="color:#38bdf8;">18 ms</span>
+        </div>
+      </div>
+      <div class="district-foot mono">
+        <span id="hud-aqi">AQI 26 · Good</span>
+        <span id="hud-sla" style="color:#34d399;">SLA 99.8%</span>
+      </div>
+    </aside>
+
+    <!-- Bottom Simulation Control Panel -->
+    <div class="controls-dock">
+      <button id="toggle-dock" class="toggle-dock-btn mono" type="button">Hide Controls</button>
+      <div id="controls-panel" class="controls-panel">
+        <div class="controls-row">
+          <div class="btn-group">
+            <span class="group-label mono">Layers</span>
+            <button class="ctrl-btn mono active" data-layer="trafficFlow" type="button">Traffic Flow</button>
+            <button class="ctrl-btn mono active" data-layer="powerGrid" type="button">Power Grid</button>
+            <button class="ctrl-btn mono active" data-layer="kineticRings" type="button">Kinetic Rings</button>
+          </div>
+          <div class="btn-group">
+            <span class="group-label mono">State</span>
+            <button class="ctrl-btn mono state-active" data-state="normal" type="button">Normal</button>
+            <button class="ctrl-btn mono" data-state="peak" type="button">Peak Rush</button>
+            <button class="ctrl-btn mono" data-state="eco" type="button">Eco Mode</button>
+          </div>
+        </div>
+        <div class="controls-row" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+          <div class="btn-group">
+            <span class="group-label mono">Districts</span>
+            <button class="ctrl-btn mono" data-focus="energy-grid" type="button">Energy Grid</button>
+            <button class="ctrl-btn mono" data-focus="transit-hub" type="button">Transit Hub</button>
+            <button class="ctrl-btn mono active" data-focus="civic-comms" type="button">Civic Comms</button>
+            <button class="ctrl-btn mono" data-focus="water-infra" type="button">Water &amp; Infra</button>
+          </div>
+          <button id="reset-cam" class="ctrl-btn mono" type="button">Reset View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- EMBEDDABLE CONTAINER END -->
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const mount = document.getElementById("smart-city-canvas-mount");
+
+    // -------------------------------------------------------------------------
+    // 1. API-READY TELEMETRY STATE & LOOP
+    //    Replace fetchCityTelemetry() body with fetch("/api/telemetry") or WebSocket
+    //    messages returning the same JSON structure.
+    // -------------------------------------------------------------------------
+    const CITY_STATES = {
+      normal: { label: "NORMAL", accentHex: 0x38bdf8, accentCss: "#38bdf8", ringSpeed: 1.0, trafficSpeed: 1.0 },
+      peak:   { label: "PEAK RUSH", accentHex: 0xf59e0b, accentCss: "#f59e0b", ringSpeed: 1.95, trafficSpeed: 2.3 },
+      eco:    { label: "ECO MODE", accentHex: 0x10b981, accentCss: "#10b981", ringSpeed: 0.65, trafficSpeed: 0.78 },
+    };
+
+    const DISTRICT_COORDS = {
+      "energy-grid": { pos: [-7.5, 0, -6.5], cam: [-15.5, 9.5, -15.5] },
+      "transit-hub": { pos: [7.8, 0, -5.8],  cam: [16.0, 9.0, -14.5] },
+      "civic-comms": { pos: [-6.8, 0, 7.2],  cam: [-15.0, 10.5, 16.0] },
+      "water-infra": { pos: [7.4, 0, 6.8],   cam: [16.0, 9.0, 15.5] },
+    };
+
+    const appState = {
+      cityState: "normal",
+      selectedDistrict: "civic-comms",
+      hoveredDistrict: null,
+      layers: { trafficFlow: true, powerGrid: true, kineticRings: true },
+      telemetry: null,
+    };
+
+    async function fetchCityTelemetry(mode) {
+      // SWAP REAL REST API OR WEBSOCKET ENDPOINT HERE:
+      // const res = await fetch(`https://api.example.com/smart-city/telemetry?mode=${mode}`);
+      // return await res.json();
+
+      const jitter = (base, spread) => Math.round((base + (Math.random() - 0.5) * spread) * 10) / 10;
+      const load = Math.round(jitter(mode === "peak" ? 86 : mode === "eco" ? 44 : 63, 5));
+      const units = Math.round(jitter(mode === "peak" ? 412 : mode === "eco" ? 218 : 294, 18));
+      const aqi = Math.round(jitter(mode === "peak" ? 48 : mode === "eco" ? 19 : 28, 4));
+
+      return {
+        timestamp: new Date().toISOString(),
+        globalGridLoadPct: load,
+        activeTransitUnits: units,
+        airQualityIndex: aqi,
+        districts: {
+          "energy-grid": {
+            code: "SECTOR E-01 · SUBSTATION CORE",
+            name: "Energy Grid",
+            m1Label: "Grid Load",
+            m1Val: `${load}%`,
+            m2Label: "Frequency",
+            m2Val: `${(50 + (Math.random() - 0.5) * 0.04).toFixed(2)} Hz`,
+            aqi,
+            sla: "99.4%",
+          },
+          "transit-hub": {
+            code: "SECTOR T-02 · MOBILITY INTERCHANGE",
+            name: "Transit Hub",
+            m1Label: "Active Units",
+            m1Val: `${units} Units`,
+            m2Label: "Corridor Speed",
+            m2Val: mode === "peak" ? "38 km/h" : "54 km/h",
+            aqi: aqi + 3,
+            sla: "98.7%",
+          },
+          "civic-comms": {
+            code: "SECTOR C-03 · CITIZEN LEDGER NODE",
+            name: "Civic Comms",
+            m1Label: "Verified Tickets",
+            m1Val: Math.round(jitter(1420, 24)).toLocaleString("en-ZA"),
+            m2Label: "Dispatch Latency",
+            m2Val: `${Math.round(jitter(18, 6))} ms`,
+            aqi: aqi - 2,
+            sla: "99.8%",
+          },
+          "water-infra": {
+            code: "SECTOR W-04 · PRESSURE & RESERVOIR",
+            name: "Water & Infrastructure",
+            m1Label: "Trunk Pressure",
+            m1Val: `${(4.2 + (Math.random() - 0.5) * 0.14).toFixed(2)} bar`,
+            m2Label: "Reservoir Level",
+            m2Val: `${Math.round(jitter(91, 2))}%`,
+            aqi: aqi - 4,
+            sla: "98.9%",
+          },
+        },
+      };
+    }
+
+    function renderTelemetryHUD() {
+      if (!appState.telemetry) return;
+      const cfg = CITY_STATES[appState.cityState];
+      document.getElementById("mode-dot").style.background = cfg.accentCss;
+      document.getElementById("mode-label").textContent = `SMART CITY DIGITAL TWIN · ${cfg.label}`;
+      document.getElementById("global-grid").textContent = `${appState.telemetry.globalGridLoadPct}%`;
+      document.getElementById("global-transit").textContent = `${appState.telemetry.activeTransitUnits}`;
+      const aqiEl = document.getElementById("global-aqi");
+      aqiEl.textContent = `${appState.telemetry.airQualityIndex}`;
+      aqiEl.style.color = cfg.accentCss;
+
+      const hud = document.getElementById("district-hud");
+      if (!appState.selectedDistrict) {
+        hud.classList.add("hidden");
+        return;
+      }
+      hud.classList.remove("hidden");
+      const d = appState.telemetry.districts[appState.selectedDistrict];
+      document.getElementById("hud-code").textContent = d.code;
+      document.getElementById("hud-code").style.color = cfg.accentCss;
+      document.getElementById("hud-name").textContent = d.name;
+      document.getElementById("hud-m1-label").textContent = d.m1Label;
+      document.getElementById("hud-m1-val").textContent = d.m1Val;
+      document.getElementById("hud-m2-label").textContent = d.m2Label;
+      const m2El = document.getElementById("hud-m2-val");
+      m2El.textContent = d.m2Val;
+      m2El.style.color = cfg.accentCss;
+      document.getElementById("hud-aqi").textContent = `AQI ${d.aqi} · Good`;
+      document.getElementById("hud-sla").textContent = `SLA ${d.sla}`;
+    }
+
+    async function refreshTelemetry() {
+      appState.telemetry = await fetchCityTelemetry(appState.cityState);
+      renderTelemetryHUD();
+    }
+    refreshTelemetry();
+    setInterval(refreshTelemetry, 2600);
+
+    // -------------------------------------------------------------------------
+    // 2. THREE.JS SCENE, PBR BRUSHED TITANIUM, SPECULAR RIM LIGHTS & ORBIT CONTROLS
+    // -------------------------------------------------------------------------
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.FogExp2(0x000000, 0.0155);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
+
+    const camera = new THREE.PerspectiveCamera(42, mount.clientWidth / mount.clientHeight, 0.1, 160);
+    const defaultCamPos = new THREE.Vector3(18.5, 13.5, 22.0);
+    const defaultTarget = new THREE.Vector3(0, 2.2, 0);
+    camera.position.copy(defaultCamPos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultTarget);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.47; // Constrain above ground plane y = 0
+    controls.minDistance = 12;
+    controls.maxDistance = 42;
+    controls.enablePan = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
+
+    let gliding = false;
+    const glidePos = new THREE.Vector3().copy(defaultCamPos);
+    const glideTarget = new THREE.Vector3().copy(defaultTarget);
+    controls.addEventListener("start", () => {
+      gliding = false;
+      controls.autoRotate = false;
+    });
+
+    function focusDistrict(id) {
+      appState.selectedDistrict = id;
+      document.querySelectorAll("[data-focus]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.focus === id);
+      });
+      if (!id) {
+        glidePos.copy(defaultCamPos);
+        glideTarget.copy(defaultTarget);
+        controls.autoRotate = true;
+      } else {
+        const cfg = DISTRICT_COORDS[id];
+        glideTarget.set(cfg.pos[0], 2.2, cfg.pos[2]);
+        glidePos.set(cfg.cam[0], cfg.cam[1], cfg.cam[2]);
+        controls.autoRotate = false;
+      }
+      gliding = true;
+      renderTelemetryHUD();
+    }
+
+    // Specular Rim Lighting (#ffffff + #38bdf8)
+    scene.add(new THREE.AmbientLight(0x0f172a, 0.55));
+    const whiteRim = new THREE.DirectionalLight(0xffffff, 3.6);
+    whiteRim.position.set(18, 22, -16);
+    scene.add(whiteRim);
+
+    const cyanRim = new THREE.DirectionalLight(0x38bdf8, 3.2);
+    cyanRim.position.set(-18, 12, 16);
+    scene.add(cyanRim);
+
+    const topFill = new THREE.DirectionalLight(0xe2e8f0, 1.35);
+    topFill.position.set(6, 20, 14);
+    scene.add(topFill);
+
+    const coreLight = new THREE.PointLight(0x38bdf8, 3.2, 26, 1.5);
+    coreLight.position.set(0, 6.2, 0);
+    scene.add(coreLight);
+
+    // Materials (metalness 0.9, roughness 0.15)
+    const titaniumMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3b424d,
+      metalness: 0.9,
+      roughness: 0.15,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.14,
+    });
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x161a22,
+      metalness: 0.9,
+      roughness: 0.22,
+    });
+    const chromeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x94a3b8,
+      metalness: 0.94,
+      roughness: 0.12,
+      clearcoat: 0.9,
+    });
+    const accentMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 2.2,
+      metalness: 0.3,
+      roughness: 0.2,
+    });
+
+    // Ground & Grid
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(34, 64),
+      new THREE.MeshStandardMaterial({ color: 0x050608, metalness: 0.86, roughness: 0.28 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.02;
+    scene.add(floor);
+    scene.add(new THREE.GridHelper(52, 26, 0x334155, 0x111827));
+
+    // Kinetic Gyroscope Rings & Core
+    const gyroGroup = new THREE.Group();
+    gyroGroup.position.set(0, 6.2, 0);
+    scene.add(gyroGroup);
+
+    const coreGeo = new THREE.IcosahedronGeometry(2.15, 0);
+    const coreMesh = new THREE.Mesh(
+      coreGeo,
+      new THREE.MeshPhysicalMaterial({ color: 0x1e242d, metalness: 0.92, roughness: 0.14, flatShading: true }),
+    );
+    const coreWireMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+    const coreWire = new THREE.LineSegments(new THREE.EdgesGeometry(coreGeo), coreWireMat);
+    coreWire.scale.setScalar(1.01);
+    gyroGroup.add(coreMesh, coreWire);
+
+    const rings = [
+      { r: 4.5, t: 0.22, rx: 0.42, rz: 0.15, sp: [0.32, 0.48, 0.1] },
+      { r: 6.1, t: 0.15, rx: -0.58, rz: 0.52, sp: [-0.24, 0.36, -0.18] },
+      { r: 7.8, t: 0.085, rx: 0.92, rz: -0.45, sp: [0.16, -0.28, 0.25] },
+    ].map((s) => {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(s.r, s.t, 24, 140), titaniumMat);
+      mesh.rotation.set(s.rx, 0, s.rz);
+      gyroGroup.add(mesh);
+      return { mesh, sp: s.sp };
+    });
+
+    // Cityscape Instanced Towers
+    const towers = [];
+    const dZones = Object.values(DISTRICT_COORDS).map((d) => ({ x: d.pos[0], z: d.pos[2] }));
+    for (let gx = -20; gx <= 20; gx += 4) {
+      for (let gz = -20; gz <= 20; gz += 4) {
+        if (Math.abs(gx) <= 2 || Math.abs(gz) <= 2) continue;
+        if (dZones.some((d) => Math.hypot(gx - d.x, gz - d.z) < 4.2)) continue;
+        if (Math.hypot(gx, gz) > 22.5) continue;
+        const seed = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
+        if (seed < 0.18) continue;
+        const h = Math.max(1.4, (1 - Math.hypot(gx, gz) / 26) * 7.2 + seed * 3.8);
+        towers.push({ x: gx, z: gz, h, w: 1.45 + seed * 0.85, d: 1.45 + ((seed * 7) % 1) * 0.85 });
+      }
+    }
+
+    const towerMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), darkMetalMat, towers.length);
+    const slitMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.45 });
+    const slitMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.03, 0.08, 1.03), slitMat, towers.length);
+    towerMesh.frustumCulled = false;
+    slitMesh.frustumCulled = false;
+
+    const m4 = new THREE.Matrix4();
+    const p3 = new THREE.Vector3();
+    const q4 = new THREE.Quaternion();
+    const s3 = new THREE.Vector3();
+    towers.forEach((t, i) => {
+      p3.set(t.x, t.h / 2, t.z); s3.set(t.w, t.h, t.d); m4.compose(p3, q4, s3);
+      towerMesh.setMatrixAt(i, m4);
+      p3.set(t.x, t.h * 0.82, t.z); s3.set(t.w, 1, t.d); m4.compose(p3, q4, s3);
+      slitMesh.setMatrixAt(i, m4);
+    });
+    scene.add(towerMesh, slitMesh);
+
+    // 4 Interactive Districts
+    const districtEmissives = {};
+    const districtHalos = {};
+    const interactiveMeshes = [];
+
+    function makeDistrictBase(id, x, z) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const em = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 });
+      districtEmissives[id] = em;
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 4.2), titaniumMat);
+      base.position.y = 0.15;
+      g.add(base);
+
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(2.65, 2.86, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.25 }),
+      );
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.y = 0.03;
+      g.add(halo);
+      districtHalos[id] = halo;
+      return { g, em };
+    }
+
+    // Energy Grid
+    {
+      const [x, , z] = DISTRICT_COORDS["energy-grid"].pos;
+      const { g, em } = makeDistrictBase("energy-grid", x, z);
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.25, 5.4, 8), titaniumMat);
+      tower.position.y = 2.85;
+      g.add(tower);
+      [-1.35, 1.35].forEach((ox) => {
+        const py = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.8, 1.8), darkMetalMat);
+        py.position.set(ox, 2.05, 0);
+        const bus = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.4, 0.14), em);
+        bus.position.set(ox * 1.15, 2.1, 0.72);
+        g.add(py, bus);
+      });
+      g.traverse((o) => (o.userData.districtId = "energy-grid"));
+      scene.add(g);
+      interactiveMeshes.push(g);
+    }
+
+    // Transit Hub
+    {
+      const [x, , z] = DISTRICT_COORDS["transit-hub"].pos;
+      const { g, em } = makeDistrictBase("transit-hub", x, z);
+      [-1.2, 1.2].forEach((oz) => {
+        const hall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.4, 0.95), titaniumMat);
+        hall.position.set(0, 1.5, oz);
+        g.add(hall);
+      });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 3.6), chromeMat);
+      bridge.position.y = 3.1;
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.14, 3.64), em);
+      strip.position.y = 3.1;
+      g.add(bridge, strip);
+      g.traverse((o) => (o.userData.districtId = "transit-hub"));
+      scene.add(g);
+      interactiveMeshes.push(g);
+    }
+
+    // Civic Comms
+    {
+      const [x, , z] = DISTRICT_COORDS["civic-comms"].pos;
+      const { g, em } = makeDistrictBase("civic-comms", x, z);
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 2.4), darkMetalMat);
+      lower.position.y = 1.9;
+      const spire = new THREE.Mesh(new THREE.BoxGeometry(1.35, 3.8, 1.35), titaniumMat);
+      spire.position.y = 5.2;
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 2.6, 12), chromeMat);
+      mast.position.y = 8.4;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.07, 14, 48), em);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 6.9;
+      g.add(lower, spire, mast, ring);
+      g.traverse((o) => (o.userData.districtId = "civic-comms"));
+      scene.add(g);
+      interactiveMeshes.push(g);
+    }
+
+    // Water & Infra
+    {
+      const [x, , z] = DISTRICT_COORDS["water-infra"].pos;
+      const { g, em } = makeDistrictBase("water-infra", x, z);
+      [-1.05, 1.05].forEach((ox) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 3.8, 24), titaniumMat);
+        tank.position.set(ox, 2.2, 0);
+        const col = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.06, 12, 36), em);
+        col.rotation.x = Math.PI / 2; col.position.set(ox, 3.6, 0);
+        g.add(tank, col);
+      });
+      const aq = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.55, 1.2), chromeMat);
+      aq.position.y = 4.35;
+      g.add(aq);
+      g.traverse((o) => (o.userData.districtId = "water-infra"));
+      scene.add(g);
+      interactiveMeshes.push(g);
+    }
+
+    // Floating Data Cubes
+    const floatingNodes = [
+      [-7.5, 7.6, -6.5], [7.8, 6.8, -5.8], [-6.8, 11.1, 7.2],
+      [7.4, 6.7, 6.8], [-9.8, 5.2, 1.2], [10.2, 7.9, 0.8],
+    ].map((pos, i) => {
+      const grp = new THREE.Group();
+      grp.add(
+        new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), titaniumMat),
+        new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), accentMat),
+      );
+      grp.position.set(...pos);
+      scene.add(grp);
+      return { grp, baseY: pos[1], phase: i * 1.15 };
+    });
+
+    // Traffic Pulses
+    const pulseCount = 36;
+    const pulseMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const pulseMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.85, 0.14, 0.22), pulseMat, pulseCount);
+    pulseMesh.frustumCulled = false;
+    scene.add(pulseMesh);
+
+    const pulseTracks = Array.from({ length: pulseCount }, (_, idx) => {
+      const lanes = [-14, -10, -6, -2, 2, 6, 10, 14];
+      return {
+        axis: idx % 2 === 0 ? "x" : "z",
+        lane: lanes[idx % lanes.length],
+        dir: idx % 4 < 2 ? 1 : -1,
+        offset: ((idx * 3.7) % 44) - 22,
+        speed: 3.2 + (idx % 5) * 0.9,
+      };
+    });
+
+    // Power Grid Conduits
+    const powerGroup = new THREE.Group();
+    Object.values(DISTRICT_COORDS).forEach((d) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0.08, 0),
+        new THREE.Vector3(d.pos[0], 0.08, d.pos[2]),
+      ]);
+      powerGroup.add(new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 })));
+    });
+    scene.add(powerGroup);
+
+    // Raycasting
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    function getHit(e) {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, true);
+      return hits.length > 0 ? hits[0].object.userData.districtId : null;
+    }
+
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      const hit = getHit(e);
+      appState.hoveredDistrict = hit;
+      renderer.domElement.style.cursor = hit ? "pointer" : "grab";
+    });
+    renderer.domElement.addEventListener("pointerdown", (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      const hit = getHit(e);
+      if (hit) focusDistrict(hit);
+    });
+
+    // UI Bindings
+    document.getElementById("hud-close").addEventListener("click", () => focusDistrict(null));
+    document.getElementById("reset-cam").addEventListener("click", () => focusDistrict(null));
+    document.getElementById("toggle-dock").addEventListener("click", (e) => {
+      const panel = document.getElementById("controls-panel");
+      const hidden = panel.classList.toggle("collapsed");
+      e.currentTarget.textContent = hidden ? "Show Controls" : "Hide Controls";
+    });
+    document.querySelectorAll("[data-layer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.layer;
+        appState.layers[key] = !appState.layers[key];
+        btn.classList.toggle("active", appState.layers[key]);
+      });
+    });
+    document.querySelectorAll("[data-state]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.cityState = btn.dataset.state;
+        document.querySelectorAll("[data-state]").forEach((b) => b.classList.remove("state-active"));
+        btn.classList.add("state-active");
+        refreshTelemetry();
+      });
+    });
+    document.querySelectorAll("[data-focus]").forEach((btn) => {
+      btn.addEventListener("click", () => focusDistrict(btn.dataset.focus));
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+    });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    const curCol = new THREE.Color(0x38bdf8);
+    const tgtCol = new THREE.Color(0x38bdf8);
+    const rotY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    const idQ = new THREE.Quaternion();
+    const pScale = new THREE.Vector3(1, 1, 1);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.08);
+      const elapsed = clock.getElapsedTime();
+      const cfg = CITY_STATES[appState.cityState];
+
+      tgtCol.setHex(cfg.accentHex);
+      curCol.lerp(tgtCol, 0.08);
+      accentMat.color.copy(curCol); accentMat.emissive.copy(curCol);
+      slitMat.color.copy(curCol); slitMat.emissive.copy(curCol);
+      pulseMat.color.copy(curCol); coreWireMat.color.copy(curCol); coreLight.color.copy(curCol);
+
+      gyroGroup.visible = appState.layers.kineticRings;
+      if (appState.layers.kineticRings) {
+        coreMesh.rotation.y += dt * 0.25 * cfg.ringSpeed;
+        coreMesh.rotation.x += dt * 0.14 * cfg.ringSpeed;
+        coreWire.rotation.copy(coreMesh.rotation);
+        rings.forEach((r) => {
+          r.mesh.rotation.x += dt * r.sp[0] * cfg.ringSpeed;
+          r.mesh.rotation.y += dt * r.sp[1] * cfg.ringSpeed;
+          r.mesh.rotation.z += dt * r.sp[2] * cfg.ringSpeed;
+        });
+      }
+
+      floatingNodes.forEach((n) => {
+        n.grp.position.y = n.baseY + Math.sin(elapsed * 1.6 + n.phase) * 0.35;
+        n.grp.rotation.x += dt * 0.55;
+        n.grp.rotation.y += dt * 0.72;
+      });
+
+      powerGroup.visible = appState.layers.powerGrid;
+      slitMesh.visible = appState.layers.powerGrid;
+      pulseMesh.visible = appState.layers.trafficFlow;
+
+      if (appState.layers.trafficFlow) {
+        pulseTracks.forEach((t, i) => {
+          t.offset += t.dir * t.speed * cfg.trafficSpeed * dt;
+          if (t.offset > 22) t.offset = -22;
+          if (t.offset < -22) t.offset = 22;
+          p3.set(t.axis === "x" ? t.offset : t.lane, 0.08, t.axis === "x" ? t.lane : t.offset);
+          m4.compose(p3, t.axis === "x" ? idQ : rotY, pScale);
+          pulseMesh.setMatrixAt(i, m4);
+        });
+        pulseMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      Object.keys(districtEmissives).forEach((id) => {
+        const sel = appState.selectedDistrict === id;
+        const hov = appState.hoveredDistrict === id;
+        districtEmissives[id].color.copy(curCol);
+        districtEmissives[id].emissive.copy(curCol);
+        districtEmissives[id].emissiveIntensity = sel ? 3.8 : hov ? 2.8 : 1.5;
+        districtHalos[id].material.color.copy(curCol);
+        districtHalos[id].material.opacity = sel ? 0.85 : hov ? 0.55 : 0.16;
+      });
+
+      if (gliding) {
+        camera.position.lerp(glidePos, 0.06);
+        controls.target.lerp(glideTarget, 0.08);
+        if (camera.position.distanceTo(glidePos) < 0.08) gliding = false;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

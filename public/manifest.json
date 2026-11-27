@@ -1,0 +1,62 @@
+{
+  "id": "/",
+  "name": "CivicRewards South Africa",
+  "short_name": "CivicRewards",
+  "description": "Smart City Intelligence and public service delivery loyalty platform turning verified municipal repairs into local economic growth across South Africa.",
+  "theme_color": "#059669",
+  "background_color": "#FAFAFA",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "/",
+  "scope": "/",
+  "categories": ["government", "utilities", "social"],
+  "icons": [
+    {
+      "src": "/pwa-64x64.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Report a Problem",
+      "short_name": "Report",
+      "description": "Log a municipal service outage in your ward",
+      "url": "/ReportApp",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Councillor Directory",
+      "short_name": "Councillors",
+      "description": "Find your ward councillor and community channels",
+      "url": "/councillor",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "2026 Candidates",
+      "short_name": "Candidates",
+      "description": "Browse 2026 local government election candidates",
+      "url": "/candidates",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

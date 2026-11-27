@@ -34,8 +34,8 @@ export default defineConfig({
         short_name: "CivicRewards",
         description:
           "Fix South Africa. Report municipal outages, connect with ward councillors, and earn CivicPoints.",
-        theme_color: "#285A48",
-        background_color: "#F6F1E5",
+        theme_color: "#059669",
+        background_color: "#FAFAFA",
         display: "standalone",
         orientation: "any",
         start_url: "/",
@@ -168,6 +168,35 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           const urlPath = (req.url ?? "").split("?", 1)[0];
+          if (urlPath === "/manifest.webmanifest") {
+            res.statusCode = 200;
+            res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+            res.end(
+              JSON.stringify({
+                id: "/",
+                name: "CivicRewards South Africa",
+                short_name: "CivicRewards",
+                description:
+                  "Fix South Africa. Report municipal outages, connect with ward councillors, and earn CivicPoints.",
+                theme_color: "#059669",
+                background_color: "#FAFAFA",
+                display: "standalone",
+                start_url: "/",
+                scope: "/",
+                icons: [
+                  { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+                  { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+                  {
+                    src: "/pwa-maskable-512x512.png",
+                    sizes: "512x512",
+                    type: "image/png",
+                    purpose: "maskable",
+                  },
+                ],
+              }),
+            );
+            return;
+          }
           if (urlPath !== "/dev-sw.js" && urlPath !== "/sw.js") {
             return next();
           }
@@ -192,6 +221,9 @@ export default defineConfig({
   ],
   vite: {
     server: {
+      host: "0.0.0.0",
+      port: 3000,
+      allowedHosts: true,
       watch: {
         ignored: [
           "**/.output/**",

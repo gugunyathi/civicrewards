@@ -28,10 +28,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
   const buttonClasses =
     variant === "drawer"
-      ? "w-full flex items-center justify-center gap-2 rounded-xl bg-mint py-3 font-display text-sm font-bold text-brand-deep border border-brand/25 transition hover:bg-brand hover:text-white"
+      ? "w-full flex items-center justify-center gap-2 rounded-xl bg-[#FAFAFA] py-3 text-sm font-semibold text-[#111827] border border-[#E5E7EB] transition hover:border-[#059669] hover:text-[#059669]"
       : variant === "compact"
-        ? "inline-flex items-center gap-1 rounded-xl bg-mint px-2.5 py-1.5 text-[11px] font-bold text-brand-deep border border-brand/25 transition hover:bg-brand hover:text-white shrink-0 whitespace-nowrap"
-        : "inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-mint px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-brand-deep border border-brand/25 shadow-[0_4px_0_oklch(0.75_0.06_160)] transition hover:bg-brand hover:text-white active:translate-y-0.5 active:shadow-none shrink-0 whitespace-nowrap";
+        ? "inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] border border-[#E5E7EB] transition hover:border-[#059669] hover:text-[#059669] shrink-0 whitespace-nowrap"
+        : "inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#111827] border border-[#E5E7EB] transition hover:border-[#059669] hover:text-[#059669] shrink-0 whitespace-nowrap cursor-pointer";
 
   return (
     <>
