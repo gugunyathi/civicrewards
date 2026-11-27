@@ -401,18 +401,18 @@ export function ProofOfAddressTabPanel({
         {/* Live Official Draft + Actions */}
         <section className={`rounded-2xl border overflow-hidden ${cardSurface}`}>
           <div
-            className={`px-4 py-3 border-b flex items-center justify-between gap-2 ${
+            className={`px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
               isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-[#f8fafc]"
             }`}
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-display text-xs sm:text-sm font-extrabold">
                 Ward Residence Confirmation Draft
               </p>
               <p className="text-[11px] font-mono tabular-nums opacity-75">{referenceCode}</p>
             </div>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
                 isReady
                   ? isDark
                     ? "bg-emerald-500/20 text-emerald-300"
@@ -432,19 +432,21 @@ export function ProofOfAddressTabPanel({
                 isDark ? "border-slate-800 bg-[#0d1117]" : "border-ink/10 bg-cream/40"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 border-b pb-2 border-current/10">
-                <div>
-                  <p className="font-display font-extrabold text-sm">{municipalityName}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 border-current/10">
+                <div className="min-w-0">
+                  <p className="font-display font-extrabold text-sm break-words">
+                    {municipalityName}
+                  </p>
                   <p className="text-[11px] opacity-75">
                     Office of {councillorName} — Ward {wardNumber}
                   </p>
                 </div>
-                <span className="text-[11px] font-semibold tabular-nums opacity-75">
+                <span className="text-[11px] font-semibold tabular-nums opacity-75 shrink-0">
                   {issueDate}
                 </span>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1 break-words">
                 <p>
                   <strong>Applicant:</strong> {fullName.trim() || "— (Enter full name)"}
                   {idLastFour.trim() ? ` (ID ending ${idLastFour.trim()})` : ""}

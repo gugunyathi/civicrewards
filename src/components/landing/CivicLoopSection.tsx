@@ -67,7 +67,7 @@ function StepPhotoOverlays({
     return (
       <div
         className={`pointer-events-none absolute left-[45%] z-10 -translate-x-1/2 ${
-          compact ? "top-[10%]" : "top-[14%]"
+          compact ? "top-[6%] scale-90 origin-top" : "top-[14%]"
         }`}
       >
         <div className="flex flex-col items-center">
@@ -92,8 +92,12 @@ function StepPhotoOverlays({
     return (
       <>
         {/* Phone screen verification callout */}
-        <div className="pointer-events-none absolute left-4 top-4 z-10">
-          <div className="rounded-xl border border-[#34D399]/55 bg-[#0B0F17]/92 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
+        <div
+          className={`pointer-events-none absolute z-10 ${
+            compact ? "left-2.5 top-2.5 scale-85 origin-top-left" : "left-4 top-4"
+          }`}
+        >
+          <div className="rounded-xl border border-[#34D399]/55 bg-[#0B0F17]/92 px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
             <div className="flex items-center gap-1.5">
               <span className="grid size-4 place-items-center rounded-full bg-[#059669] text-white shrink-0">
                 <CheckCircle2 className="size-3" />
@@ -107,8 +111,12 @@ function StepPhotoOverlays({
         </div>
 
         {/* Councillor Approval 5-Star Rating */}
-        <div className="pointer-events-none absolute right-4 top-4 z-10">
-          <div className="rounded-xl border border-[#FBBF24]/50 bg-[#0B0F17]/92 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1">
+        <div
+          className={`pointer-events-none absolute z-10 ${
+            compact ? "right-2.5 top-2.5 scale-85 origin-top-right" : "right-4 top-4"
+          }`}
+        >
+          <div className="rounded-xl border border-[#FBBF24]/50 bg-[#0B0F17]/92 px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-xl backdrop-blur-md space-y-1">
             <div className="text-[11px] font-bold text-white whitespace-nowrap">
               Councillor Approval
             </div>
@@ -130,8 +138,12 @@ function StepPhotoOverlays({
 
   if (stepIndex === 2) {
     return (
-      <div className="pointer-events-none absolute right-4 top-4 z-10">
-        <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/90 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
+      <div
+        className={`pointer-events-none absolute z-10 ${
+          compact ? "right-2.5 top-2.5 scale-85 origin-top-right" : "right-4 top-4"
+        }`}
+      >
+        <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/90 px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
           <div className="flex items-center gap-1.5">
             <CheckCircle2 className="size-4 text-[#34D399] shrink-0" />
             <span className="text-xs font-bold text-white whitespace-nowrap">Repair Verified</span>
@@ -158,7 +170,7 @@ function StepPhotoOverlays({
     return (
       <div
         className={`pointer-events-none absolute left-[54%] -translate-x-1/2 z-10 ${
-          compact ? "top-[24%]" : "top-[41%]"
+          compact ? "top-[16%] scale-90 origin-top" : "top-[41%]"
         }`}
       >
         <div className="flex flex-col items-center">
@@ -203,7 +215,7 @@ export function CivicLoopSection() {
         {/* Lookbook-Style Expanding Card Strip (Gemini Supply Interaction) */}
         <div className="mt-10 rounded-2xl border border-[#E5E7EB] bg-[#070B12] p-3 sm:p-4">
           {/* Desktop / Tablet: Horizontal Expanding Accordion Cards */}
-          <div className="hidden md:flex gap-2.5 h-[440px] lg:h-[490px]">
+          <div className="hidden md:flex gap-2.5 h-[360px] lg:h-[470px]">
             {CIVIC_LOOP_STEPS.map((step, idx) => {
               const Icon = step.icon;
               const isActive = activeIdx === idx;
@@ -218,7 +230,7 @@ export function CivicLoopSection() {
                   className={`group relative overflow-hidden text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
                     isActive
                       ? "flex-[5.2] border border-[#3B82F6] bg-[#0B0F17]"
-                      : "flex-[1] min-w-[78px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
+                      : "flex-[1] min-w-[64px] lg:min-w-[78px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
                   }`}
                 >
                   <img
@@ -300,7 +312,7 @@ export function CivicLoopSection() {
 
           {/* Mobile: Active Expanded Card + Compact Slice Selector */}
           <div className="md:hidden space-y-2.5">
-            <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
+            <div className="relative min-h-[280px] aspect-[5/4] sm:aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
               <img
                 src={activeStep.image}
                 alt={activeStep.imageAlt}
@@ -387,7 +399,7 @@ export function CivicLoopSection() {
               })}
             </div>
 
-            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums truncate">
               {activeStep.num} / 0{CIVIC_LOOP_STEPS.length} · {activeStep.title}
             </span>
           </div>

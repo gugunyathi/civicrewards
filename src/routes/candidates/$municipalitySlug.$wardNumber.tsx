@@ -95,7 +95,7 @@ function WardCandidatesPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
           ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
           : "bg-cream text-ink selection:bg-brand selection:text-white"

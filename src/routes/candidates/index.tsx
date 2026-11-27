@@ -283,7 +283,7 @@ function CandidateDirectoryPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
           ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
           : "bg-cream text-ink selection:bg-brand selection:text-white"
@@ -297,17 +297,17 @@ function CandidateDirectoryPage() {
             : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 py-2.5 sm:py-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link
               to="/"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
                 isDark
                   ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
                   : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
               }`}
             >
-              <ArrowLeft className="size-3.5" />
+              <ArrowLeft className="size-3.5 shrink-0" />
               <span className="hidden sm:inline">Website Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
@@ -322,7 +322,7 @@ function CandidateDirectoryPage() {
               >
                 C
               </div>
-              <div className="leading-tight min-w-0">
+              <div className="hidden sm:block leading-tight min-w-0">
                 <div className="flex items-center gap-1.5">
                   <p
                     className={`font-display text-sm sm:text-base font-extrabold truncate ${
@@ -343,7 +343,7 @@ function CandidateDirectoryPage() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
             {/* Light / Dark Mode Selector (Light Default) */}
             <div
               role="group"
@@ -357,7 +357,7 @@ function CandidateDirectoryPage() {
                 onClick={() => setTheme("light")}
                 aria-pressed={theme === "light"}
                 title="Light mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                   !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -369,7 +369,7 @@ function CandidateDirectoryPage() {
                 onClick={() => setTheme("dark")}
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                   isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
                 }`}
               >
@@ -380,7 +380,7 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/ReportApp"
-              className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border transition ${
+              className={`inline-flex items-center gap-1 text-xs font-bold px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl border transition ${
                 isDark
                   ? "text-emerald-300 hover:text-emerald-200 bg-slate-800/90 border-slate-700"
                   : "text-brand-deep hover:bg-brand hover:text-white bg-mint/70 border-brand/25"
@@ -393,13 +393,13 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/councillor"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-display text-xs sm:text-sm font-bold transition ${
+              className={`inline-flex items-center gap-1 rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 font-display text-xs sm:text-sm font-bold transition ${
                 isDark
                   ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                   : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:translate-y-0.5 active:shadow-none"
               }`}
             >
-              <Building2 className="size-3.5 sm:hidden" />
+              <Building2 className="size-3.5 sm:hidden shrink-0" />
               <span className="hidden sm:inline">Sitting Councillors</span>
               <span className="sm:hidden">Councillors</span>
             </Link>
@@ -755,7 +755,7 @@ function CandidateDirectoryPage() {
           <section className="flex-1 min-w-0 w-full">
             {/* Sticky Search + Ward Selector + View Tabs */}
             <div
-              className={`sticky top-[52px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2.5 ${
+              className={`sticky top-[53px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2.5 ${
                 isDark ? "bg-[#0d1117]/95" : "bg-cream/95"
               }`}
             >
@@ -805,7 +805,7 @@ function CandidateDirectoryPage() {
                         setWardFilter(e.target.value);
                         setVisibleLimit(CANDIDATES_PAGE_SIZE);
                       }}
-                      className={`rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 cursor-pointer ${
+                      className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 cursor-pointer ${
                         isDark
                           ? "border-slate-700 bg-[#161b22] text-slate-100 focus:ring-emerald-400"
                           : "border-ink/15 bg-white text-ink shadow-xs focus:ring-brand"

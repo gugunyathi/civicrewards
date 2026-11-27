@@ -133,7 +133,7 @@ function CouncillorDirectoryPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
           ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
           : "bg-cream text-ink selection:bg-brand selection:text-white"
@@ -147,7 +147,7 @@ function CouncillorDirectoryPage() {
             : "border-ink/10 bg-white/90 shadow-[0_8px_24px_-14px_rgba(42,50,56,0.22)]"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/councillor"
@@ -590,7 +590,7 @@ function CouncillorDirectoryPage() {
           <section className="flex-1 min-w-0 w-full">
             {/* Sticky Search + View Tabs */}
             <div
-              className={`sticky top-[52px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col lg:flex-row gap-2.5 lg:items-center ${
+              className={`sticky top-[53px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col lg:flex-row gap-2.5 lg:items-center ${
                 isDark ? "bg-[#0d1117]/95" : "bg-cream/95"
               }`}
             >

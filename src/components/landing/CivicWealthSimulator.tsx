@@ -115,25 +115,25 @@ export function CivicWealthSimulator({
   };
 
   return (
-    <section id="civic-wealth" className="bg-[#000000] text-white py-16 sm:py-24">
+    <section id="civic-wealth" className="bg-[#000000] text-white py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div className="max-w-2xl">
             <p className="font-mono text-sm font-bold text-[#FBBF24]">Civic Wealth Engine</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] bg-gradient-to-b from-white via-white to-[#9CA3AF] bg-clip-text text-transparent text-balance">
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.03em] bg-gradient-to-b from-white via-white to-[#9CA3AF] bg-clip-text text-transparent text-balance">
               Turn Verified Civic Action Into Real Local Spend &amp; Municipal Yield
             </h2>
           </div>
-          <p className="text-sm text-[#9CA3AF] max-w-md leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#9CA3AF] max-w-md leading-relaxed">
             Simulate how CivicPoints convert into high-street discounts or fractional fixed-income
             assets funding South African infrastructure.
           </p>
         </div>
 
-        {/* Lookbook-Style Expanding Card Strip + Details & Simulator Below Images */}
-        <div className="mt-10 rounded-2xl border border-white/15 bg-[#070B12] p-3 sm:p-4">
+        {/* Lookbook-Style Expanding Card Strip + Compact Details & Half-Width Simulator Below Images */}
+        <div className="mt-8 sm:mt-10 rounded-2xl border border-white/15 bg-[#070B12] p-3 sm:p-4">
           {/* Desktop / Tablet: Clean Horizontal Expanding Image Strip */}
-          <div className="hidden md:flex gap-2.5 h-[340px] lg:h-[395px]">
+          <div className="hidden md:flex gap-2.5 h-[300px] lg:h-[375px]">
             {INSTRUMENTS.map((item) => {
               const isSelected = selectedId === item.id;
               return (
@@ -156,7 +156,7 @@ export function CivicWealthSimulator({
                   className={`group relative overflow-hidden text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
                     isSelected
                       ? "flex-[5.4] border border-[#3B82F6] bg-[#0B0F17]"
-                      : "flex-[1] min-w-[82px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
+                      : "flex-[1] min-w-[64px] lg:min-w-[82px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
                   }`}
                 >
                   <img
@@ -206,7 +206,7 @@ export function CivicWealthSimulator({
                       </div>
                     </div>
                   ) : (
-                    <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col items-start gap-1">
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 lg:p-3 flex flex-col items-start gap-1">
                       <span className="font-mono text-[11px] font-bold text-[#34D399] tabular-nums">
                         {item.num}
                       </span>
@@ -221,7 +221,7 @@ export function CivicWealthSimulator({
           </div>
 
           {/* Mobile: Clean Active Image + 4-Tile Thumbnail Selector */}
-          <div className="md:hidden space-y-2.5">
+          <div className="md:hidden space-y-2">
             <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
               <img
                 src={selected.image}
@@ -250,7 +250,7 @@ export function CivicWealthSimulator({
                       setSelectedId(item.id);
                       setReservedBanner(null);
                     }}
-                    className={`relative h-16 overflow-hidden border transition cursor-pointer ${
+                    className={`relative h-14 overflow-hidden border transition cursor-pointer ${
                       isSelected ? "border-[#3B82F6]" : "border-white/15 opacity-75"
                     }`}
                   >
@@ -264,7 +264,7 @@ export function CivicWealthSimulator({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B12]/92 via-[#070B12]/25 to-transparent"
                     />
-                    <span className="absolute bottom-1.5 left-2 right-2 text-left font-mono text-[10px] font-bold text-[#34D399] truncate">
+                    <span className="absolute bottom-1 left-2 right-2 text-left font-mono text-[10px] font-bold text-[#34D399] truncate">
                       {item.num} · {item.title}
                     </span>
                   </button>
@@ -273,16 +273,16 @@ export function CivicWealthSimulator({
             </div>
           </div>
 
-          {/* Instrument Text Details + Portfolio Simulator BELOW the Images */}
-          <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0F17] p-5 sm:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left 6 Cols: Item Narrative & Community Impact */}
-              <div className="lg:col-span-6 space-y-3">
-                <div className="flex flex-wrap items-center gap-2.5">
+          {/* Instrument Text Details + Compact Half-Width Simulator BELOW the Images */}
+          <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0F17] p-4 sm:p-5">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
+              {/* Left 6 Cols: Concise Narrative */}
+              <div className="md:col-span-6 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#34D399] tabular-nums">
                     {selected.num}
                   </span>
-                  <span className="grid size-7 place-items-center rounded-lg bg-[#059669]/20 border border-[#34D399]/35 text-[#34D399]">
+                  <span className="grid size-6 place-items-center rounded-md bg-[#059669]/20 border border-[#34D399]/35 text-[#34D399]">
                     <SelectedIcon className="size-3.5" />
                   </span>
                   <span className="font-mono text-xs sm:text-sm font-bold text-[#34D399]">
@@ -294,37 +294,49 @@ export function CivicWealthSimulator({
                 </div>
 
                 <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
                     {selected.title}
                   </h3>
-                  <p className="mt-0.5 text-xs sm:text-sm font-medium text-[#FBBF24]">
-                    {selected.subtitle}
-                  </p>
+                  <p className="text-xs font-medium text-[#FBBF24]">{selected.subtitle}</p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
-                  {selected.benefit}
+                <p className="text-xs text-[#D1D5DB] leading-relaxed">{selected.benefit}</p>
+                <p className="text-[11px] text-[#9CA3AF] leading-snug">
+                  <span className="font-semibold text-white">Impact:</span> {selected.impact}
                 </p>
-
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
-                    Community Impact
-                  </p>
-                  <p className="mt-0.5 text-xs sm:text-sm text-[#E5E7EB] leading-snug">
-                    {selected.impact}
-                  </p>
-                </div>
               </div>
 
-              {/* Right 6 Cols: Interactive CivicPoints Yield Simulator */}
-              <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-white/10 pt-5 lg:pt-0 lg:pl-6 space-y-4">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#FBBF24]">
-                    Portfolio Simulator
-                  </span>
-                  <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
-                    {points.toLocaleString()} pts
-                  </span>
+              {/* Right 6 Cols (Half Width): Compact, Shorter Portfolio Simulator */}
+              <div className="md:col-span-6 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#FBBF24]">
+                      Portfolio Simulator
+                    </span>
+                    <span className="font-mono text-xs font-bold text-white tabular-nums">
+                      {points.toLocaleString()} pts
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1">
+                    {[500, 2500, 10000, 20000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          onPointsChange(preset);
+                          setReservedBanner(null);
+                        }}
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] transition cursor-pointer tabular-nums ${
+                          points === preset
+                            ? "border-[#D97706] bg-[#D97706]/25 text-[#FBBF24]"
+                            : "border-white/10 bg-white/5 text-[#9CA3AF] hover:text-white"
+                        }`}
+                      >
+                        {preset >= 1000 ? `${preset / 1000}k` : preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <input
@@ -338,74 +350,56 @@ export function CivicWealthSimulator({
                     setReservedBanner(null);
                   }}
                   aria-label="Simulated CivicPoints balance"
-                  className="w-full accent-[#D97706] cursor-pointer"
+                  className="h-1.5 w-full accent-[#D97706] cursor-pointer"
                 />
 
-                <div className="flex flex-wrap gap-1.5">
-                  {[500, 2500, 10000, 20000].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => {
-                        onPointsChange(preset);
-                        setReservedBanner(null);
-                      }}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer tabular-nums ${
-                        points === preset
-                          ? "border-[#D97706] bg-[#D97706]/20 text-[#FBBF24]"
-                          : "border-white/10 bg-white/5 text-[#9CA3AF] hover:text-white"
-                      }`}
-                    >
-                      {preset.toLocaleString()} pts
-                    </button>
-                  ))}
-                </div>
-
-                <div className="border-y border-white/10 py-3.5 grid grid-cols-3 divide-x divide-white/10">
-                  <div className="pr-3">
-                    <span className="block text-[11px] font-mono text-[#9CA3AF]">Asset Value</span>
-                    <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-white tabular-nums">
+                <div className="border-y border-white/10 py-2 grid grid-cols-3 divide-x divide-white/10">
+                  <div className="pr-2">
+                    <span className="block text-[10px] font-mono text-[#9CA3AF]">Asset Value</span>
+                    <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
                       R{zarPrincipal.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
                     </span>
                   </div>
-                  <div className="px-3">
-                    <span className="block text-[11px] font-mono text-[#9CA3AF]">
-                      {selected.id === "merchants" ? "Savings Value" : "Annual Yield"}
+                  <div className="px-2">
+                    <span className="block text-[10px] font-mono text-[#9CA3AF]">
+                      {selected.id === "merchants" ? "Savings" : "Annual Yield"}
                     </span>
-                    <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-[#34D399] tabular-nums">
+                    <span className="font-mono text-sm sm:text-base font-bold text-[#34D399] tabular-nums">
                       R{estAnnualYieldZar.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
                     </span>
                   </div>
-                  <div className="pl-3">
-                    <span className="block text-[11px] font-mono text-[#9CA3AF]">5-Yr Value</span>
-                    <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-[#FBBF24] tabular-nums">
+                  <div className="pl-2">
+                    <span className="block text-[10px] font-mono text-[#9CA3AF]">5-Yr Value</span>
+                    <span className="font-mono text-sm sm:text-base font-bold text-[#FBBF24] tabular-nums">
                       R{estFiveYearZar.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
                     </span>
                   </div>
                 </div>
 
                 {reservedBanner && (
-                  <div className="rounded-xl border border-[#059669]/40 bg-[#059669]/15 px-3.5 py-2.5 text-xs text-[#34D399] flex items-start gap-2">
-                    <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+                  <div className="rounded-lg border border-[#059669]/40 bg-[#059669]/15 px-2.5 py-1.5 text-[11px] text-[#34D399] flex items-start gap-1.5">
+                    <CheckCircle2 className="size-3.5 shrink-0 mt-0.5" />
                     <span>{reservedBanner}</span>
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  disabled={!eligible}
-                  onClick={handleAction}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] transition disabled:opacity-45 cursor-pointer"
-                >
-                  <Wallet className="size-4" />
-                  <span>
-                    {!eligible
-                      ? `Requires ${selected.minPoints} CivicPoints`
-                      : selected.id === "merchants"
-                        ? "Browse Local Merchant Vouchers"
-                        : "Reserve Allocation Preview"}
-                  </span>
-                </button>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={!eligible}
+                    onClick={handleAction}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#D97706] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#B45309] transition disabled:opacity-45 cursor-pointer"
+                  >
+                    <Wallet className="size-3.5" />
+                    <span>
+                      {!eligible
+                        ? `Requires ${selected.minPoints} CivicPoints`
+                        : selected.id === "merchants"
+                          ? "Browse Local Merchant Vouchers"
+                          : "Reserve Allocation Preview"}
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -440,7 +434,7 @@ export function CivicWealthSimulator({
               })}
             </div>
 
-            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums truncate">
               {selected.num} / 0{INSTRUMENTS.length} · {selected.title}
             </span>
           </div>

@@ -196,7 +196,7 @@ export default function CouncillorDashboardV2({
         ))}
       </div>
 
-      <div className="flex-1 min-w-0 pb-16 md:pb-0">
+      <div className="flex-1 min-w-0 pb-20 md:pb-0">
         {tab === "overview" && <OverviewTab reports={reports} />}
         {tab === "reports" && <ReportsTab reports={reports} />}
         {tab === "analytics" && <AnalyticsTab reports={reports} />}
@@ -250,7 +250,7 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <MetricTile label="Reports Today" value={reportsToday} accent="lime" />
         <MetricTile
           label="Pending Escalation"
@@ -828,7 +828,7 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
 
                 {isEditing && editing && (
                   <div
-                    className="px-5 py-4 flex flex-col gap-3"
+                    className="px-4 sm:px-5 py-4 flex flex-col gap-3"
                     style={{
                       background: "rgba(198,255,61,0.03)",
                       borderTop: `1px solid ${ACCENT}20`,
@@ -1080,7 +1080,7 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
               Add the CivicRewards bot to your ward's Telegram group, then send this in the group:
             </p>
             <p
-              className="rounded-lg px-3 py-2 text-sm font-mono self-start"
+              className="rounded-lg px-3 py-2 text-sm font-mono self-start break-all max-w-full"
               style={{ background: "#050505", border: `1px solid ${ACCENT}40`, color: ACCENT }}
             >
               /link {status.linkCode}
@@ -1328,7 +1328,7 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
 
                 {isEditing && editing && (
                   <div
-                    className="px-5 py-4 flex flex-col gap-3"
+                    className="px-4 sm:px-5 py-4 flex flex-col gap-3"
                     style={{
                       background: "rgba(198,255,61,0.03)",
                       borderTop: `1px solid ${ACCENT}20`,

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Area,
@@ -16,6 +17,11 @@ import {
 import { BarChart3, CheckCircle2, Clock, Flame, PlusCircle, Sparkles, Vote } from "lucide-react";
 import type { PublicWardActivityPayload } from "@/lib/publicWardActivity";
 
+function truncateAxisLabel(value: unknown, maxLen: number): string {
+  const s = String(value ?? "");
+  return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+}
+
 export function ChartsTabPanel({
   activity,
   wardNumber,
@@ -29,6 +35,17 @@ export function ChartsTabPanel({
   showSamplePreview: boolean;
   onToggleSamplePreview: () => void;
 }) {
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsCompactViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   const cardSurface = isDark
     ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
     : "bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
@@ -100,17 +117,19 @@ export function ChartsTabPanel({
       )}
 
       {/* KPI Metric Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className={`rounded-2xl border p-3.5 sm:p-4 ${cardSurface}`}>
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className={`rounded-2xl border p-3 sm:p-4 ${cardSurface}`}>
+          <div className="flex items-center justify-between gap-1">
             <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-ink/60"}`}
+              className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${isDark ? "text-slate-400" : "text-ink/60"}`}
             >
               Total Logged
             </span>
-            <BarChart3 className={`size-4 ${isDark ? "text-emerald-400" : "text-brand"}`} />
+            <BarChart3
+              className={`size-4 shrink-0 ${isDark ? "text-emerald-400" : "text-brand"}`}
+            />
           </div>
-          <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums">
+          <p className="mt-1.5 font-display text-xl sm:text-2xl font-extrabold tabular-nums">
             {activity.totalReports}
           </p>
           <p className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-ink/60"}`}>
@@ -118,16 +137,16 @@ export function ChartsTabPanel({
           </p>
         </div>
 
-        <div className={`rounded-2xl border p-3.5 sm:p-4 ${cardSurface}`}>
-          <div className="flex items-center justify-between">
+        <div className={`rounded-2xl border p-3 sm:p-4 ${cardSurface}`}>
+          <div className="flex items-center justify-between gap-1">
             <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-ink/60"}`}
+              className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${isDark ? "text-slate-400" : "text-ink/60"}`}
             >
               Open Backlog
             </span>
-            <Clock className="size-4 text-amber-500" />
+            <Clock className="size-4 text-amber-500 shrink-0" />
           </div>
-          <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-amber-500">
+          <p className="mt-1.5 font-display text-xl sm:text-2xl font-extrabold tabular-nums text-amber-500">
             {activity.openCount}
           </p>
           <p
@@ -137,16 +156,16 @@ export function ChartsTabPanel({
           </p>
         </div>
 
-        <div className={`rounded-2xl border p-3.5 sm:p-4 ${cardSurface}`}>
-          <div className="flex items-center justify-between">
+        <div className={`rounded-2xl border p-3 sm:p-4 ${cardSurface}`}>
+          <div className="flex items-center justify-between gap-1">
             <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-ink/60"}`}
+              className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${isDark ? "text-slate-400" : "text-ink/60"}`}
             >
               Resolved
             </span>
-            <CheckCircle2 className="size-4 text-emerald-500" />
+            <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
           </div>
-          <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums text-emerald-500">
+          <p className="mt-1.5 font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-500">
             {activity.resolvedCount}
           </p>
           <p
@@ -156,16 +175,16 @@ export function ChartsTabPanel({
           </p>
         </div>
 
-        <div className={`rounded-2xl border p-3.5 sm:p-4 ${cardSurface}`}>
-          <div className="flex items-center justify-between">
+        <div className={`rounded-2xl border p-3 sm:p-4 ${cardSurface}`}>
+          <div className="flex items-center justify-between gap-1">
             <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-slate-400" : "text-ink/60"}`}
+              className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${isDark ? "text-slate-400" : "text-ink/60"}`}
             >
               Avg Turnaround
             </span>
-            <Flame className="size-4 text-sky-500" />
+            <Flame className="size-4 text-sky-500 shrink-0" />
           </div>
-          <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums">
+          <p className="mt-1.5 font-display text-xl sm:text-2xl font-extrabold tabular-nums">
             {activity.avgResolutionHours != null ? `${activity.avgResolutionHours}h` : "—"}
           </p>
           <p className={`text-[11px] mt-0.5 ${isDark ? "text-slate-400" : "text-ink/60"}`}>
@@ -215,7 +234,7 @@ export function ChartsTabPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* 14-Day Activity Trend */}
           <div className={`rounded-2xl border p-4 sm:p-5 md:col-span-2 ${cardSurface}`}>
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <h3 className="font-display text-sm sm:text-base font-extrabold">
                   14-Day Ward Activity Trend
@@ -365,19 +384,20 @@ export function ChartsTabPanel({
                   <BarChart
                     data={topSuburbsForChart}
                     layout="vertical"
-                    margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+                    margin={{ top: 4, right: 12, left: isCompactViewport ? 0 : 10, bottom: 0 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                     <XAxis
                       type="number"
                       allowDecimals={false}
-                      tick={{ fill: axisColor, fontSize: 11 }}
+                      tick={{ fill: axisColor, fontSize: isCompactViewport ? 10 : 11 }}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
-                      width={110}
-                      tick={{ fill: axisColor, fontSize: 11 }}
+                      width={isCompactViewport ? 82 : 110}
+                      tickFormatter={(val) => truncateAxisLabel(val, isCompactViewport ? 11 : 18)}
+                      tick={{ fill: axisColor, fontSize: isCompactViewport ? 9 : 11 }}
                     />
                     <Tooltip contentStyle={tooltipStyle} />
                     <Bar
@@ -403,9 +423,9 @@ export function ChartsTabPanel({
       {/* Live 2026 Ballot Composition Chart (Always real from IEC Supabase table when available) */}
       {activity.partyBreakdown.length > 0 && (
         <div className={`rounded-2xl border p-4 sm:p-5 ${cardSurface}`}>
-          <div className="flex items-center gap-2 mb-1">
-            <Vote className={`size-4 ${isDark ? "text-emerald-400" : "text-brand"}`} />
-            <h3 className="font-display text-sm sm:text-base font-extrabold">
+          <div className="flex items-center gap-2 mb-1 min-w-0">
+            <Vote className={`size-4 shrink-0 ${isDark ? "text-emerald-400" : "text-brand"}`} />
+            <h3 className="font-display text-sm sm:text-base font-extrabold leading-tight">
               2026 Ward {wardNumber} Certified Ballot Composition
             </h3>
           </div>
@@ -417,19 +437,20 @@ export function ChartsTabPanel({
               <BarChart
                 data={activity.partyBreakdown}
                 layout="vertical"
-                margin={{ top: 4, right: 16, left: 12, bottom: 0 }}
+                margin={{ top: 4, right: 12, left: isCompactViewport ? 0 : 12, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis
                   type="number"
                   allowDecimals={false}
-                  tick={{ fill: axisColor, fontSize: 11 }}
+                  tick={{ fill: axisColor, fontSize: isCompactViewport ? 10 : 11 }}
                 />
                 <YAxis
                   type="category"
                   dataKey="party"
-                  width={135}
-                  tick={{ fill: axisColor, fontSize: 10 }}
+                  width={isCompactViewport ? 94 : 135}
+                  tickFormatter={(val) => truncateAxisLabel(val, isCompactViewport ? 13 : 22)}
+                  tick={{ fill: axisColor, fontSize: isCompactViewport ? 9 : 10 }}
                 />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="count" name="Candidates" radius={[0, 6, 6, 0]}>

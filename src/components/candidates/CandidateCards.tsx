@@ -492,7 +492,7 @@ export function CandidateLongCard({
               {partyTheme.slogan}
             </span>
             <span className="text-white/45 hidden sm:inline">•</span>
-            <span className="font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95 whitespace-nowrap">
+            <span className="font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95">
               {wardBadge}
             </span>
           </div>
@@ -857,20 +857,20 @@ export function CandidateLongCardModal({
       <div
         className={`relative w-full ${modalMaxWidth} max-h-[92dvh] overflow-y-auto rounded-2xl space-y-3 transition-all`}
       >
-        <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <Link
             to="/candidates/$municipalitySlug/$wardNumber"
             params={{ municipalitySlug, wardNumber: candidate.wardNumber }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition min-w-0 max-w-full"
           >
-            <ExternalLink className="size-3.5" />
-            All Ward {candidate.wardNumber} Candidates
+            <ExternalLink className="size-3.5 shrink-0" />
+            <span className="truncate">All Ward {candidate.wardNumber} Candidates</span>
           </Link>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close candidate card"
-            className="inline-flex items-center gap-1 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition cursor-pointer shrink-0"
           >
             <X className="size-4" />
             Close
@@ -901,7 +901,7 @@ export function CandidateLongCardModal({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 font-display text-xs sm:text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
                   active
                     ? isDark
                       ? "bg-emerald-500 text-slate-950 shadow-xs"
@@ -912,7 +912,7 @@ export function CandidateLongCardModal({
                 }`}
               >
                 <Icon className="size-3.5 sm:size-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
@@ -1118,7 +1118,7 @@ export function ClaimModal({
             }`}
           >
             <code
-              className={`flex-1 text-left text-[11px] truncate ${
+              className={`min-w-0 flex-1 text-left text-[11px] truncate ${
                 isDark ? "text-slate-300" : "text-ink"
               }`}
             >

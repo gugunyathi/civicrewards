@@ -74,7 +74,7 @@ function EditClaimPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark ? "bg-[#0d1117] text-slate-100" : "bg-cream text-ink"
       }`}
     >
@@ -107,7 +107,7 @@ function EditClaimPage() {
                 C
               </div>
               <p
-                className={`font-display text-sm sm:text-base font-extrabold truncate ${
+                className={`hidden min-[420px]:block font-display text-sm sm:text-base font-extrabold truncate ${
                   isDark ? "text-white" : "text-brand-deep"
                 }`}
               >

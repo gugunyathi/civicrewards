@@ -1022,7 +1022,7 @@ export default function ReportAppPage() {
 
   return (
     <div
-      className={`min-h-screen overflow-x-hidden transition-colors duration-200 font-sans ${
+      className={`min-h-screen overflow-x-clip transition-colors duration-200 font-sans ${
         isDark ? "bg-[#0c0e12] text-zinc-100" : "bg-[#f4f6f8] text-zinc-900"
       }`}
     >
@@ -1205,7 +1205,7 @@ export default function ReportAppPage() {
               >
                 <ArrowLeft className="size-4" />
               </Link>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
                 Report a Problem
               </h1>
             </div>
@@ -1214,7 +1214,7 @@ export default function ReportAppPage() {
           {/* Light / Dark Mode Switcher matching screenshot */}
           <button
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
               isDark
                 ? "border-zinc-700 bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:border-zinc-600"
                 : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -1254,7 +1254,7 @@ export default function ReportAppPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative shrink-0 whitespace-nowrap pb-3 pt-2.5 px-3 sm:px-4 text-xs sm:text-sm font-bold transition ${
+                className={`relative shrink-0 whitespace-nowrap pb-3 pt-2.5 px-2.5 sm:px-4 text-xs sm:text-sm font-bold transition ${
                   isActive
                     ? isDark
                       ? "text-lime-400 font-extrabold"
@@ -1363,7 +1363,7 @@ export default function ReportAppPage() {
                         alert(err instanceof Error ? err.message : "Could not claim this offer");
                       }
                     }}
-                    className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
+                    className={`w-full sm:w-auto text-center rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
                       claimedSpecials.includes(currentAd.onClaimId)
                         ? "bg-zinc-700 text-zinc-300"
                         : "bg-[#c4f224] text-black hover:bg-lime-400"
@@ -1376,7 +1376,7 @@ export default function ReportAppPage() {
                 ) : (
                   <Link
                     to={currentAd.href ?? "/"}
-                    className="rounded-full bg-[#c4f224] px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap shrink-0"
+                    className="w-full sm:w-auto text-center rounded-full bg-[#c4f224] px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap shrink-0"
                   >
                     {currentAd.ctaLabel}
                   </Link>
@@ -1650,9 +1650,11 @@ export default function ReportAppPage() {
                   }`}
                 >
                   {hasPhoto ? (
-                    <div className="flex items-center justify-center gap-2 text-xs font-bold">
-                      <CheckCircle2 className="size-4 text-lime-400" />
-                      <span>Photo Attached (IMG_2026_OUTAGE.JPG) · Click to remove</span>
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                      <CheckCircle2 className="size-4 text-lime-400 shrink-0" />
+                      <span className="break-all sm:break-normal">
+                        Photo Attached (IMG_2026_OUTAGE.JPG) · Click to remove
+                      </span>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-1.5">
@@ -1984,7 +1986,7 @@ export default function ReportAppPage() {
                 </div>
                 <button
                   onClick={() => alert(`🎉 Claimed deal at ${deal.store}!`)}
-                  className="rounded-full bg-[#c4f224] px-5 py-2 text-xs font-bold text-black hover:bg-lime-400 shrink-0"
+                  className="w-full sm:w-auto text-center rounded-full bg-[#c4f224] px-5 py-2 text-xs font-bold text-black hover:bg-lime-400 shrink-0"
                 >
                   Claim ({deal.cost} pts)
                 </button>

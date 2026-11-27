@@ -160,7 +160,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
         {/* Lookbook-Style Expanding Image Strip + Details Below Images */}
         <div className="mt-10 rounded-2xl border border-[#E5E7EB] bg-[#070B12] p-3 sm:p-4">
           {/* Desktop / Tablet: Clean Horizontal Expanding Image Strip */}
-          <div className="hidden md:flex gap-2.5 h-[340px] lg:h-[395px]">
+          <div className="hidden md:flex gap-2.5 h-[300px] lg:h-[385px]">
             {STAKEHOLDER_PROFILES.map((profile, idx) => {
               const isActive = activeIdx === idx;
               return (
@@ -174,7 +174,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                   className={`group relative overflow-hidden text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
                     isActive
                       ? "flex-[5.6] border border-[#3B82F6] bg-[#0B0F17]"
-                      : "flex-[1] min-w-[74px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
+                      : "flex-[1] min-w-[54px] lg:min-w-[74px] border border-white/10 bg-[#0B0F17] hover:border-white/30"
                   }`}
                 >
                   <img

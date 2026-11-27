@@ -18,13 +18,16 @@ export default function MetricTile({ label, value, accent = "white", sublabel }:
   const color = ACCENT_MAP[accent];
   return (
     <div
-      className="rounded-xl p-5 flex flex-col gap-2"
+      className="rounded-xl p-4 sm:p-5 flex flex-col gap-2 min-w-0"
       style={{ background: "#0e0e0f", border: "1px solid rgba(255,255,255,0.08)" }}
     >
-      <p className="text-xs font-medium tracking-widest uppercase" style={{ color: "rgba(245,245,244,0.45)" }}>
+      <p
+        className="text-[11px] sm:text-xs font-medium tracking-widest uppercase truncate"
+        style={{ color: "rgba(245,245,244,0.45)" }}
+      >
         {label}
       </p>
-      <p className="text-3xl font-semibold leading-none" style={{ color }}>
+      <p className="text-2xl sm:text-3xl font-semibold leading-none tabular-nums" style={{ color }}>
         {value}
       </p>
       {sublabel && (

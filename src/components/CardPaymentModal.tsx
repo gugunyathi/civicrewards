@@ -342,7 +342,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
               {/* Paystack checkout banner */}
               {!isCustomQuote && (
                 <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deep via-brand to-accent-deep p-5 text-white shadow-lg border border-white/20">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <CreditCard className="size-6 text-gold" />
                       <span className="font-display font-extrabold tracking-widest text-xs uppercase text-gold">
@@ -523,11 +523,11 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                 <div className="grid size-10 place-items-center rounded-xl bg-brand text-white shrink-0">
                   <CheckCircle2 className="size-6" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <h4 className="font-display text-sm font-extrabold">
                     Payment Successful & Tier Activated!
                   </h4>
-                  <p className="text-xs text-ink/75 font-semibold">
+                  <p className="text-xs text-ink/75 font-semibold break-words">
                     A copy of Tax Invoice <span className="font-bold">{receipt.invoiceNumber}</span>{" "}
                     has been sent to {receipt.email}.
                   </p>

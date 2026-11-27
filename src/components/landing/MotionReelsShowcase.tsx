@@ -141,7 +141,7 @@ export function MotionReelsShowcase() {
 
         {/* Chapter Switcher + Playback Controls on the same horizontal row */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex w-full md:w-auto flex-col sm:flex-row sm:flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1">
             {STORY_CHAPTERS.map((item, idx) => (
               <button
                 key={item.id}
@@ -150,7 +150,7 @@ export function MotionReelsShowcase() {
                   setActiveIdx(idx);
                   setActiveStepIdx(0);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap shrink-0 ${
                   activeIdx === idx ? "bg-[#059669] text-white" : "text-[#9CA3AF] hover:text-white"
                 }`}
               >
@@ -187,7 +187,7 @@ export function MotionReelsShowcase() {
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111827]">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
             {/* Left 7 Cols: High-Craft Documentary Photograph + Live Telemetry Overlays */}
-            <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[430px] overflow-hidden bg-[#0B0F17]">
+            <div className="lg:col-span-7 relative min-h-[300px] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[430px] overflow-hidden bg-[#0B0F17]">
               <img
                 key={chapter.image}
                 src={chapter.image}
@@ -201,10 +201,12 @@ export function MotionReelsShowcase() {
               />
 
               {/* Fixed Chapter Name & Details Badge Synchronized With Active Tab */}
-              <div className="absolute left-4 top-4 right-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 rounded-lg border border-[#34D399]/40 bg-[#0B0F17]/88 px-3 py-1.5 backdrop-blur-md">
+              <div className="absolute left-3 top-3 right-3 sm:left-4 sm:top-4 sm:right-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[#34D399]/40 bg-[#0B0F17]/88 px-2.5 py-1 sm:px-3 sm:py-1.5 backdrop-blur-md">
                   <CheckCircle2 className="size-3.5 text-[#34D399] shrink-0" />
-                  <span className="text-xs font-semibold text-white">{chapter.code}</span>
+                  <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
+                    {chapter.code}
+                  </span>
                   <span className="hidden sm:inline font-mono text-[11px] text-[#FBBF24]">
                     · {chapter.fixedBadgeDetail}
                   </span>
@@ -213,7 +215,7 @@ export function MotionReelsShowcase() {
 
               {/* Image 1 Overlay: +100 points & Report above phone */}
               {activeIdx === 0 && (
-                <div className="pointer-events-none absolute left-[45%] top-[14%] -translate-x-1/2 z-10">
+                <div className="pointer-events-none absolute left-[45%] top-[20%] sm:top-[14%] -translate-x-1/2 z-10 scale-90 sm:scale-100 origin-top">
                   <div className="flex flex-col items-center">
                     <div className="rounded-xl border border-[#34D399]/60 bg-[#0B0F17]/92 px-3 py-2 shadow-xl backdrop-blur-md text-center space-y-1">
                       <div className="flex items-center justify-center gap-1.5">
@@ -233,7 +235,7 @@ export function MotionReelsShowcase() {
 
               {/* Image 2 Overlay: Photographic Proof-of-Repair — Verification Tick, 5-star rating, +100 points */}
               {activeIdx === 1 && (
-                <div className="pointer-events-none absolute right-4 top-16 sm:top-16 z-10">
+                <div className="pointer-events-none absolute right-3 top-12 sm:right-4 sm:top-16 z-10 scale-90 sm:scale-100 origin-top-right">
                   <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/90 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="size-4 text-[#34D399] shrink-0" />
@@ -262,7 +264,7 @@ export function MotionReelsShowcase() {
 
               {/* Image 3 Overlay: Neighborhood Revenue & Micro-Yield — Points spent above phone + 20% Discount */}
               {activeIdx === 2 && (
-                <div className="pointer-events-none absolute left-[54%] top-[41%] -translate-x-1/2 z-10">
+                <div className="pointer-events-none absolute left-[54%] top-[24%] sm:top-[41%] -translate-x-1/2 z-10 scale-90 sm:scale-100 origin-top">
                   <div className="flex flex-col items-center">
                     <div className="rounded-xl border border-[#34D399]/60 bg-[#0B0F17]/92 px-3 py-2 shadow-xl backdrop-blur-md text-center space-y-1">
                       <div className="font-mono text-[11px] sm:text-xs font-bold text-[#FBBF24] whitespace-nowrap">
@@ -278,10 +280,12 @@ export function MotionReelsShowcase() {
                 </div>
               )}
 
-              <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3">
                 <div>
-                  <p className="font-mono text-sm font-bold text-[#34D399]">{chapter.location}</p>
-                  <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
+                  <p className="font-mono text-xs sm:text-sm font-bold text-[#34D399]">
+                    {chapter.location}
+                  </p>
+                  <h3 className="mt-1 font-display text-lg sm:text-2xl font-bold text-white">
                     {chapter.headline}
                   </h3>
                 </div>
@@ -292,7 +296,7 @@ export function MotionReelsShowcase() {
             </div>
 
             {/* Right 5 Cols: Interactive Step Ledger */}
-            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-white/10">
+            <div className="lg:col-span-5 p-5 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-white/10">
               <div>
                 <p className="text-sm text-[#D1D5DB] leading-relaxed">{chapter.summary}</p>
 
@@ -306,13 +310,13 @@ export function MotionReelsShowcase() {
                         onClick={() => {
                           setActiveStepIdx(sIdx);
                         }}
-                        className={`w-full text-left rounded-xl border p-4 transition cursor-pointer ${
+                        className={`w-full text-left rounded-xl border p-3.5 sm:p-4 transition cursor-pointer ${
                           isCurrent
                             ? "border-[#059669] bg-[#059669]/12"
                             : "border-white/10 bg-white/[0.02] hover:border-white/25"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                           <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
                             <CheckCircle2
                               className={`size-4 shrink-0 ${

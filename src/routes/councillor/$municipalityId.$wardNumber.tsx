@@ -308,7 +308,7 @@ function WardProfilePage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-hidden ${
+      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
           ? "bg-[#0d1117] text-slate-100 selection:bg-emerald-500 selection:text-slate-950"
           : "bg-cream text-ink selection:bg-brand selection:text-white"
@@ -484,7 +484,7 @@ function WardProfilePage() {
                       type="button"
                       onClick={() => setActiveTab(item.id)}
                       aria-current={active ? "page" : undefined}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 font-display text-xs sm:text-[13px] font-bold transition whitespace-nowrap cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
                         active
                           ? isDark
                             ? "bg-emerald-500 text-slate-950 shadow-xs"
@@ -495,7 +495,7 @@ function WardProfilePage() {
                       }`}
                     >
                       <Icon className="size-3.5 sm:size-4 shrink-0" />
-                      <span>{item.label}</span>
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
@@ -535,7 +535,7 @@ function WardProfilePage() {
                           {partyTheme.slogan}
                         </span>
                         <span className="text-white/45 hidden sm:inline">•</span>
-                        <span className="ward-badge font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95 whitespace-nowrap">
+                        <span className="ward-badge font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95">
                           {wardBadge}
                         </span>
                       </div>

@@ -510,21 +510,21 @@ function Index() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] font-body text-[#111827] overflow-x-hidden selection:bg-[#059669] selection:text-white">
+    <div className="min-h-screen bg-[#FAFAFA] font-body text-[#111827] overflow-x-clip selection:bg-[#059669] selection:text-white">
       {/* 1. MINIMALIST STICKY HEADER (Single Horizontal Bar) */}
       <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-[#FAFAFA]/95 backdrop-blur-md">
-        <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-          {/* Zone 1: Official Icon + Large Navy Blue Brand Wordmark */}
+        <div className="mx-auto flex min-h-[68px] sm:min-h-[76px] max-w-[1440px] items-center justify-between gap-3 sm:gap-4 px-4 py-2 sm:py-2.5 sm:px-6 lg:px-8">
+          {/* Zone 1: Official Icon + Navy Blue Brand Wordmark */}
           <Link
             to="/"
-            className="inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0"
           >
             <img
               src="/assets/aistudio/Civic_Rewards_Official_Icon_48065d19.png"
               alt="CivicRewards Official Icon"
-              className="h-9 sm:h-11 xl:h-13 w-auto object-contain shrink-0 mix-blend-multiply"
+              className="h-8 sm:h-9 xl:h-10 w-auto object-contain shrink-0 mix-blend-multiply"
             />
-            <span className="font-display text-[clamp(1.85rem,3.6vw,3.35rem)] font-extrabold leading-none tracking-[-0.03em] text-[#0B2545]">
+            <span className="font-display text-[clamp(1.25rem,2.1vw,2.1rem)] font-extrabold leading-none tracking-[-0.03em] text-[#0B2545]">
               CivicRewards
             </span>
           </Link>
@@ -554,10 +554,10 @@ function Index() {
           </nav>
 
           {/* Zone 3: Distinct-Colored Action Buttons + Floating Burger Dropdown Card */}
-          <div className="relative flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="relative flex items-center gap-2 shrink-0">
             <Link
               to="/councillor"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap shrink-0"
             >
               <Building2 className="size-3.5 shrink-0" />
               <span>Councillors</span>
@@ -565,20 +565,20 @@ function Index() {
 
             <Link
               to="/ReportApp"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
             >
               <Smartphone className="size-3.5 shrink-0" />
               <span>Resident App</span>
             </Link>
 
-            <div className="hidden lg:block shrink-0">
+            <div className="hidden xl:block shrink-0">
               <PWAInstallButton variant="compact" />
             </div>
 
             <button
               type="button"
               onClick={() => handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Become a Partner</span>
               <ArrowRight className="size-3.5 shrink-0" />
@@ -613,14 +613,14 @@ function Index() {
                       onClick={(e) => scrollToSection(e, "how-it-works")}
                       className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
                     >
-                      Civic Economy Loop
+                      How It Works
                     </a>
                     <a
                       href="#civic-loop"
                       onClick={(e) => scrollToSection(e, "civic-loop")}
                       className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
                     >
-                      How It Works
+                      Civic Economy Loop
                     </a>
                     <a
                       href="#civic-wealth"
@@ -699,14 +699,14 @@ function Index() {
 
       <main className="pb-16 md:pb-0">
         {/* 2. EDITORIAL HERO SECTION */}
-        <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-14 sm:py-20 lg:py-24">
+        <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-12 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl space-y-6">
-              <p className="font-mono text-sm font-bold text-[#059669]">
+            <div className="max-w-4xl space-y-5 sm:space-y-6">
+              <p className="font-mono text-xs sm:text-sm font-bold text-[#059669]">
                 Smart City Intelligence · A Public Service Delivery Loyalty Platform
               </p>
 
-              <h1 className="font-display text-[clamp(1.85rem,3.6vw,3.35rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#111827] text-balance">
+              <h1 className="font-display text-[clamp(1.75rem,3.6vw,3.35rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#111827] text-balance">
                 Fix South Africa. Reward Citizens. Grow Local Business.
               </h1>
 
@@ -723,7 +723,7 @@ function Index() {
                   onClick={() =>
                     handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")
                   }
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#059669] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#059669] cursor-pointer whitespace-nowrap"
                 >
                   <span>Become a Partner</span>
                   <ArrowRight className="size-4 shrink-0" />
@@ -731,7 +731,7 @@ function Index() {
 
                 <Link
                   to="/ReportApp"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-5 py-3 text-sm font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] whitespace-nowrap"
                 >
                   <Smartphone className="size-4 text-[#059669] shrink-0" />
                   <span>Open Resident App</span>
@@ -758,16 +758,16 @@ function Index() {
         />
 
         {/* 9. UNITY ACROSS LANGUAGES STRIP */}
-        <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-16 sm:py-24 text-white">
+        <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-14 sm:py-20 lg:py-24 text-white">
           <img
             src={saTraditionalUnityPhoto}
             alt="Eleven diverse South African citizens in traditional and heritage attire smiling together outdoors"
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_26%]"
+            className="hidden lg:block pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_26%]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070B12]/90 via-[#070B12]/40 to-[#070B12]/92"
+            className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070B12]/90 via-[#070B12]/40 to-[#070B12]/92"
           />
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -775,7 +775,7 @@ function Index() {
               <div>
                 <p className="font-mono text-sm font-bold text-[#34D399]">National Civic Ethos</p>
                 <h2 className="mt-1.5 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white drop-shadow-sm">
-                  Shared Responsibility Across Every South African Language
+                  Shared Responsibility Across All South Africans
                 </h2>
               </div>
               <p className="text-xs sm:text-sm font-medium text-[#E5E7EB] drop-shadow-sm">
@@ -783,7 +783,17 @@ function Index() {
               </p>
             </div>
 
-            <div className="mt-32 sm:mt-44 lg:mt-52 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {/* Mobile / Tablet: Uncropped 16:9 Showcase Frame Keeping All 11 Citizens Visible */}
+            <div className="lg:hidden mt-6 mb-5 overflow-hidden rounded-2xl border border-white/15 bg-[#070B12] shadow-xl">
+              <img
+                src={saTraditionalUnityPhoto}
+                alt="Eleven diverse South African citizens in traditional and heritage attire smiling together outdoors"
+                referrerPolicy="no-referrer"
+                className="aspect-[16/9] w-full object-cover object-[center_20%]"
+              />
+            </div>
+
+            <div className="mt-0 lg:mt-48 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {CULTURAL_CONCEPTS.map((concept) => (
                 <div
                   key={concept.word}
@@ -1031,14 +1041,14 @@ function Index() {
                           popular: tier.popular,
                         });
                       }}
-                      className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+                      className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-xs xl:text-sm font-semibold text-center transition cursor-pointer xl:whitespace-nowrap ${
                         tier.popular
                           ? "bg-[#059669] text-white hover:bg-[#047857]"
                           : "bg-[#111827] text-white hover:bg-[#059669]"
                       }`}
                     >
                       <span>{tier.cta}</span>
-                      <ArrowRight className="size-4" />
+                      <ArrowRight className="size-4 shrink-0" />
                     </button>
                   </div>
                 );
@@ -1149,7 +1159,7 @@ function Index() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 text-xs font-medium text-[#D1D5DB]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-[#D1D5DB]">
               <Link to="/ReportApp" className="hover:text-white transition whitespace-nowrap">
                 Resident App
               </Link>
