@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Pause, Play, RotateCcw, Star } from "lucide-react";
 
-import citizenReportPhoto from "@/assets/images/story_citizen_report_1795685833015.jpg";
+import suburbCitizenReportPhoto from "@/assets/images/suburb_citizen_report_1795767716305.jpg";
 import municipalRepairPhoto from "@/assets/images/story_municipal_repair_1795685832831.jpg";
 import wardMerchantPhoto from "@/assets/images/story_ward_merchant_1795685833529.jpg";
 
@@ -29,8 +29,9 @@ const STORY_CHAPTERS: StoryChapter[] = [
     title: "Snap & Geo-Report",
     location: "Johannesburg · Ward 115",
     fixedBadgeDetail: "Photo & EXIF Timestamp Locked · -26.0241°S, 28.0113°E",
-    image: citizenReportPhoto,
-    imageAlt: "South African resident photographing a street repair issue on a smartphone",
+    image: suburbCitizenReportPhoto,
+    imageAlt:
+      "South African resident photographing a burst pipe, potholes, and fallen tree in a leafy suburb",
     headline: "Zero-Friction Citizen Dispatch",
     summary:
       "Residents frame an intersection fault or pothole straight from their mobile browser; GPS coordinates and ward boundaries lock automatically.",
@@ -83,7 +84,7 @@ const STORY_CHAPTERS: StoryChapter[] = [
   },
   {
     id: 2,
-    code: "03 · Ward Spend & Wealth",
+    code: "03 · Ward Redemption Supports Local Economy",
     title: "Ward Spend & Civic Wealth",
     location: "Cape Town & Umhlanga · Local Economy",
     fixedBadgeDetail: "Neighborhood Revenue & Micro-Yield · 20% Discount",
@@ -131,16 +132,16 @@ export function MotionReelsShowcase() {
   return (
     <section id="how-it-works" className="bg-[#0B0F17] text-white py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs font-medium text-[#34D399]">02 · Civic Economy Loop</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white text-balance">
-              From Citizen Report to Verified Repair and Local Wealth
-            </h2>
-          </div>
+        <div className="mb-6 max-w-2xl">
+          <p className="font-mono text-sm font-bold text-[#34D399]">Civic Economy Loop</p>
+          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white text-balance">
+            From Citizen Report to Verified Repair and Local Wealth
+          </h2>
+        </div>
 
-          {/* Chapter Switcher */}
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1 self-start lg:self-auto">
+        {/* Chapter Switcher + Playback Controls on the same horizontal row */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1">
             {STORY_CHAPTERS.map((item, idx) => (
               <button
                 key={item.id}
@@ -149,13 +150,36 @@ export function MotionReelsShowcase() {
                   setActiveIdx(idx);
                   setActiveStepIdx(0);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeIdx === idx ? "bg-[#059669] text-white" : "text-[#9CA3AF] hover:text-white"
                 }`}
               >
                 {item.code}
               </button>
             ))}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAutoAdvance((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#E5E7EB] transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {autoAdvance ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+              <span>{autoAdvance ? "Auto-Playing · Pause" : "Resume Auto-Play"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveIdx(0);
+                setActiveStepIdx(0);
+                setAutoAdvance(true);
+              }}
+              aria-label="Restart walkthrough"
+              className="grid size-8 place-items-center rounded-lg border border-white/15 text-[#9CA3AF] hover:text-white transition cursor-pointer shrink-0"
+            >
+              <RotateCcw className="size-3.5" />
+            </button>
           </div>
         </div>
 
@@ -187,15 +211,20 @@ export function MotionReelsShowcase() {
                 </div>
               </div>
 
-              {/* Image 1 Overlay: +100 points just above phone */}
+              {/* Image 1 Overlay: +100 points & Report above phone */}
               {activeIdx === 0 && (
-                <div className="pointer-events-none absolute left-[49.5%] top-[21%] -translate-x-1/2 z-10">
+                <div className="pointer-events-none absolute left-[45%] top-[14%] -translate-x-1/2 z-10">
                   <div className="flex flex-col items-center">
-                    <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#34D399]/60 bg-[#0B0F17]/90 px-3 py-1.5 shadow-lg backdrop-blur-md">
-                      <CheckCircle2 className="size-3.5 text-[#34D399] shrink-0" />
-                      <span className="font-mono text-xs sm:text-sm font-bold text-[#FBBF24] whitespace-nowrap">
-                        +100 points
-                      </span>
+                    <div className="rounded-xl border border-[#34D399]/60 bg-[#0B0F17]/92 px-3 py-2 shadow-xl backdrop-blur-md text-center space-y-1">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <CheckCircle2 className="size-3.5 text-[#34D399] shrink-0" />
+                        <span className="font-mono text-xs sm:text-sm font-bold text-[#FBBF24] whitespace-nowrap">
+                          +100 points
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-1 rounded-md bg-[#059669] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
+                        <span>Report</span>
+                      </div>
                     </div>
                     <div className="h-3 w-px bg-[#34D399]/70" />
                   </div>
@@ -251,7 +280,7 @@ export function MotionReelsShowcase() {
 
               <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
-                  <p className="font-mono text-xs font-medium text-[#34D399]">{chapter.location}</p>
+                  <p className="font-mono text-sm font-bold text-[#34D399]">{chapter.location}</p>
                   <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
                     {chapter.headline}
                   </h3>
@@ -305,30 +334,11 @@ export function MotionReelsShowcase() {
                 </div>
               </div>
 
-              {/* Storyboard Playback Controls */}
+              {/* Storyboard Chapter Progress Indicator */}
               <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAutoAdvance((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#E5E7EB] transition cursor-pointer"
-                  >
-                    {autoAdvance ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-                    <span>{autoAdvance ? "Auto-Playing · Pause" : "Resume Auto-Play"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveIdx(0);
-                      setActiveStepIdx(0);
-                      setAutoAdvance(true);
-                    }}
-                    aria-label="Restart walkthrough"
-                    className="grid size-8 place-items-center rounded-lg border border-white/15 text-[#9CA3AF] hover:text-white transition cursor-pointer"
-                  >
-                    <RotateCcw className="size-3.5" />
-                  </button>
-                </div>
+                <span className="font-mono text-[11px] font-medium text-[#9CA3AF] tabular-nums">
+                  Step 0{activeIdx + 1} / 0{STORY_CHAPTERS.length}
+                </span>
 
                 <div className="flex items-center gap-1.5">
                   {STORY_CHAPTERS.map((item, idx) => (

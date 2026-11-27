@@ -130,8 +130,8 @@ export function SouthAfricanCitiesGallery() {
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="max-w-2xl">
-          <p className="font-mono text-[11px] font-medium tracking-[0.22em] uppercase text-[#059669]">
-            03 · National Municipal Footprint
+          <p className="font-mono text-sm font-bold tracking-[0.22em] uppercase text-[#059669]">
+            National Municipal Footprint
           </p>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#111827] text-balance">
             Live Across South Africa’s Premier Cities &amp; Coastal Hubs

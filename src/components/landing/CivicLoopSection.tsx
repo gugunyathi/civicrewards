@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { ClipboardCheck, Gift, MapPin, Wrench } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Gift, MapPin, Star, Wrench } from "lucide-react";
 
-import citizenReportPhoto from "@/assets/images/story_citizen_report_1795685833015.jpg";
-import waterCrewPhoto from "@/assets/images/water_engineering_crew_1795685831886.jpg";
+import suburbCitizenReportPhoto from "@/assets/images/suburb_citizen_report_1795767716305.jpg";
+import wardCouncillorVerifyPhoto from "@/assets/images/ward_councillor_verify_1795767715358.jpg";
 import municipalRepairPhoto from "@/assets/images/story_municipal_repair_1795685832831.jpg";
 import wardMerchantPhoto from "@/assets/images/story_ward_merchant_1795685833529.jpg";
 
@@ -21,17 +21,19 @@ const CIVIC_LOOP_STEPS: LoopStep[] = [
     title: "Residents report",
     description:
       "Log potholes, leaks, outages and illegal dumping from your phone, right in your ward.",
-    image: citizenReportPhoto,
-    imageAlt: "South African resident photographing a street issue from their phone in their ward",
+    image: suburbCitizenReportPhoto,
+    imageAlt:
+      "South African resident photographing a burst pipe, potholes, and fallen tree in a leafy suburb",
     icon: MapPin,
   },
   {
     num: "02",
     title: "The issue is verified",
     description:
-      "Service teams see a clearer picture of local needs and prioritise the work that matters.",
-    image: waterCrewPhoto,
-    imageAlt: "Municipal technical team inspecting and verifying infrastructure field telemetry",
+      "Ward councillors and service teams verify local faults, escalate to the depot, and earn public approval ratings.",
+    image: wardCouncillorVerifyPhoto,
+    imageAlt:
+      "Ward councillor wearing a Ward Councillor shirt verifying a burst water pipe on his smartphone",
     icon: ClipboardCheck,
   },
   {
@@ -54,6 +56,130 @@ const CIVIC_LOOP_STEPS: LoopStep[] = [
   },
 ];
 
+function StepPhotoOverlays({
+  stepIndex,
+  compact = false,
+}: {
+  stepIndex: number;
+  compact?: boolean;
+}) {
+  if (stepIndex === 0) {
+    return (
+      <div
+        className={`pointer-events-none absolute left-[45%] z-10 -translate-x-1/2 ${
+          compact ? "top-[10%]" : "top-[14%]"
+        }`}
+      >
+        <div className="flex flex-col items-center">
+          <div className="rounded-xl border border-[#34D399]/60 bg-[#0B0F17]/92 px-3 py-2 shadow-xl backdrop-blur-md text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5">
+              <CheckCircle2 className="size-3.5 text-[#34D399] shrink-0" />
+              <span className="font-mono text-xs sm:text-sm font-bold text-[#FBBF24] whitespace-nowrap">
+                +100 points
+              </span>
+            </div>
+            <div className="inline-flex items-center gap-1 rounded-md bg-[#059669] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white whitespace-nowrap">
+              <span>Report</span>
+            </div>
+          </div>
+          <div className="h-3 w-px bg-[#34D399]/70" />
+        </div>
+      </div>
+    );
+  }
+
+  if (stepIndex === 1) {
+    return (
+      <>
+        {/* Phone screen verification callout */}
+        <div className="pointer-events-none absolute left-4 top-4 z-10">
+          <div className="rounded-xl border border-[#34D399]/55 bg-[#0B0F17]/92 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <span className="grid size-4 place-items-center rounded-full bg-[#059669] text-white shrink-0">
+                <CheckCircle2 className="size-3" />
+              </span>
+              <span className="text-xs font-bold text-white whitespace-nowrap">Verified</span>
+            </div>
+            <div className="rounded-md border border-[#38BDF8]/40 bg-[#0284C7]/25 px-2.5 py-1 text-[11px] font-bold text-[#E0F2FE] whitespace-nowrap">
+              Escalate to Depot
+            </div>
+          </div>
+        </div>
+
+        {/* Councillor Approval 5-Star Rating */}
+        <div className="pointer-events-none absolute right-4 top-4 z-10">
+          <div className="rounded-xl border border-[#FBBF24]/50 bg-[#0B0F17]/92 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1">
+            <div className="text-[11px] font-bold text-white whitespace-nowrap">
+              Councillor Approval
+            </div>
+            <div className="flex items-center gap-0.5" aria-label="Councillor 5-star approval">
+              {Array.from({ length: 5 }).map((_, starIdx) => (
+                <Star
+                  key={starIdx}
+                  className="size-3.5 fill-[#FBBF24] text-[#FBBF24]"
+                  aria-hidden="true"
+                />
+              ))}
+              <span className="ml-1 font-mono text-[11px] font-bold text-[#FBBF24]">5.0</span>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (stepIndex === 2) {
+    return (
+      <div className="pointer-events-none absolute right-4 top-4 z-10">
+        <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/90 px-3.5 py-2.5 shadow-xl backdrop-blur-md space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <CheckCircle2 className="size-4 text-[#34D399] shrink-0" />
+            <span className="text-xs font-bold text-white whitespace-nowrap">Repair Verified</span>
+          </div>
+          <div className="flex items-center gap-0.5" aria-label="5-star rating">
+            {Array.from({ length: 5 }).map((_, starIdx) => (
+              <Star
+                key={starIdx}
+                className="size-3.5 fill-[#FBBF24] text-[#FBBF24]"
+                aria-hidden="true"
+              />
+            ))}
+            <span className="ml-1 font-mono text-[11px] font-semibold text-white">5.0</span>
+          </div>
+          <div className="font-mono text-xs font-bold text-[#34D399] whitespace-nowrap">
+            +100 points
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (stepIndex === 3) {
+    return (
+      <div
+        className={`pointer-events-none absolute left-[54%] -translate-x-1/2 z-10 ${
+          compact ? "top-[24%]" : "top-[41%]"
+        }`}
+      >
+        <div className="flex flex-col items-center">
+          <div className="rounded-xl border border-[#34D399]/60 bg-[#0B0F17]/92 px-3 py-2 shadow-xl backdrop-blur-md text-center space-y-1">
+            <div className="font-mono text-[11px] sm:text-xs font-bold text-[#FBBF24] whitespace-nowrap">
+              50 points spent
+            </div>
+            <div className="inline-flex items-center gap-1 rounded-md bg-[#059669] px-2 py-0.5 text-[11px] font-extrabold text-white whitespace-nowrap">
+              <CheckCircle2 className="size-3 shrink-0" />
+              <span>20% Discount</span>
+            </div>
+          </div>
+          <div className="h-3 w-px bg-[#34D399]/70" />
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export function CivicLoopSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const activeStep = CIVIC_LOOP_STEPS[activeIdx] ?? CIVIC_LOOP_STEPS[0]!;
@@ -62,7 +188,7 @@ export function CivicLoopSection() {
     <section id="civic-loop" className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold tracking-[0.03em] text-[#059669]">
+          <p className="font-mono text-sm font-bold tracking-[0.03em] text-[#059669]">
             How It Works
           </p>
           <h2 className="mt-3 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold leading-[1.1] tracking-tight text-[#111827] text-balance">
@@ -112,6 +238,8 @@ export function CivicLoopSection() {
                         : "bg-gradient-to-t from-[#070B12]/90 via-[#070B12]/20 to-transparent"
                     }`}
                   />
+
+                  {isActive && <StepPhotoOverlays stepIndex={idx} />}
 
                   {/* Selection Corner Handles on Active Frame */}
                   {isActive && (
@@ -183,6 +311,7 @@ export function CivicLoopSection() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B12]/95 via-[#070B12]/30 to-transparent"
               />
+              <StepPhotoOverlays stepIndex={activeIdx} compact />
               <div className="absolute inset-x-0 bottom-0 p-4">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#34D399] tabular-nums">

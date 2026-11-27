@@ -8,21 +8,16 @@ import {
   CheckCircle2,
   ChevronDown,
   Copy,
-  CreditCard,
   Gift,
-  HardHat,
   Home,
   LayoutGrid,
   MapPin,
   Menu,
   Receipt,
-  ShieldCheck,
   Smartphone,
-  Sparkles,
   Store,
   Tag,
   Ticket,
-  Users,
   Vote,
   Wallet,
   X,
@@ -33,99 +28,10 @@ import { ReceiptHistoryModal } from "@/components/ReceiptHistoryModal";
 import { PWAInstallButton } from "@/components/PWAInstallUI";
 import { CivicLoopSection } from "@/components/landing/CivicLoopSection";
 import { MotionReelsShowcase } from "@/components/landing/MotionReelsShowcase";
+import { MultiStakeholderSection } from "@/components/landing/MultiStakeholderSection";
 import { CivicWealthSimulator } from "@/components/landing/CivicWealthSimulator";
+import saTraditionalUnityPhoto from "@/assets/images/sa_traditional_unity_eleven_1795772576689.jpg";
 import { submitPartnerInquiry } from "@/lib/partnerInquiry";
-
-interface StakeholderProfile {
-  id: string;
-  label: string;
-  headline: string;
-  valueReceived: string;
-  proofMetric: string;
-  outcome: string;
-  ctaLabel: string;
-  ctaType: "link" | "partner";
-  ctaHref?: string;
-  icon: typeof Users;
-}
-
-const STAKEHOLDER_PROFILES: StakeholderProfile[] = [
-  {
-    id: "residents",
-    label: "Residents",
-    headline: "Turn neighborhood reporting into real household value",
-    valueReceived:
-      "Log potholes, burst pipes, or signal outages in 30 seconds, track SLA progress by ward, and earn CivicPoints redeemable locally.",
-    proofMetric: "5.4 Days Avg Fix · +50–250 Pts / Closure",
-    outcome: "Protect property values and convert civic vigilance into groceries, fuel, or yields.",
-    ctaLabel: "Open Resident App",
-    ctaType: "link",
-    ctaHref: "/ReportApp",
-    icon: Users,
-  },
-  {
-    id: "municipalities",
-    label: "Municipalities",
-    headline: "Geo-verified demand and ward-level SLA accountability",
-    valueReceived:
-      "Eliminate duplicate tickets with GPS-deduplicated citizen alerts, contractor before/after evidence, and real-time ward resolution heatmaps.",
-    proofMetric: "Backlog -42% · 98.4% Verified Closure Audit",
-    outcome: "Direct maintenance budgets to verified high-impact faults and restore public trust.",
-    ctaLabel: "Explore Ward Directory",
-    ctaType: "link",
-    ctaHref: "/councillor",
-    icon: Building2,
-  },
-  {
-    id: "insurers",
-    label: "Insurers",
-    headline: "Early infrastructure risk telemetry across insured suburbs",
-    valueReceived:
-      "Receive hyper-local fault escalation alerts for storm drainage, substation instability, and intersection outages before claims spike.",
-    proofMetric: "14-Day Earlier Risk Signal · Claims Mitigation",
-    outcome: "Fund targeted preventative repairs in key postal codes and reduce loss ratios.",
-    ctaLabel: "Request Telemetry Brief",
-    ctaType: "partner",
-    icon: ShieldCheck,
-  },
-  {
-    id: "contractors",
-    label: "Contractors",
-    headline: "Structured work queues and tamper-proof proof of repair",
-    valueReceived:
-      "Receive clean GPS-pinned dispatches, log timestamped restoration proof, and build verifiable SLA performance scorecards.",
-    proofMetric: "Zero Rework Disputes · Tender Scorecard Ready",
-    outcome: "Qualify for Service Provider Excellence ratings and unlock B-BBEE SED/ESD points.",
-    ctaLabel: "Register as Supplier",
-    ctaType: "partner",
-    icon: HardHat,
-  },
-  {
-    id: "merchants",
-    label: "Merchants",
-    headline: "Attributed footfall from verified residents in your exact ward",
-    valueReceived:
-      "Publish zero-upfront offers for groceries, hardware, coffee, or services exclusively to active CivicPoints holders nearby.",
-    proofMetric: "Ward-Locked Attribution · 3.4x Repeat Visit Lift",
-    outcome:
-      "Acquire high-intent neighborhood customers and pay only on verified point redemption.",
-    ctaLabel: "List Business Free",
-    ctaType: "partner",
-    icon: Sparkles,
-  },
-  {
-    id: "financial",
-    label: "Financial Partners",
-    headline: "Compliant retail origination into municipal & clean-energy assets",
-    valueReceived:
-      "Enable citizens to fractionalize accumulated CivicPoints into Jozibonds, sovereign utility notes, and solar IPP micro-assets.",
-    proofMetric: "KYC Wallets · Micro-Bond & IPP Origination",
-    outcome: "Connect everyday civic participation directly to domestic capital formation.",
-    ctaLabel: "Explore Capital Track",
-    ctaType: "partner",
-    icon: CreditCard,
-  },
-];
 
 const CULTURAL_CONCEPTS = [
   {
@@ -153,13 +59,18 @@ const CULTURAL_CONCEPTS = [
     word: "Saamtrek",
     translation: "Pulling together as a resilient neighborhood.",
   },
+  {
+    languages: "English",
+    word: "Solidarity",
+    translation: "Standing united in shared civic pride and mutual care.",
+  },
 ];
 
 const PARTNER_TRACKS = [
   {
     id: "suppliers",
     code: "Track 01 · Municipal Suppliers",
-    title: "Gain a measurable tender & SLA edge",
+    title: "Gain a measurable SLA edge",
     bullets: [
       "Live outage telemetry, turnaround analytics, and independent repair verification.",
       "Qualify for municipal Service Provider Excellence scoring across wards.",
@@ -465,7 +376,6 @@ function SAFlagMark() {
 function Index() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
-  const [activeStakeholder, setActiveStakeholder] = useState<string>("residents");
   const [activeTrackTab, setActiveTrackTab] = useState<string>("all");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -592,8 +502,6 @@ function Index() {
     window.setTimeout(() => setCopiedCode(null), 1800);
   };
 
-  const activeProfile =
-    STAKEHOLDER_PROFILES.find((p) => p.id === activeStakeholder) ?? STAKEHOLDER_PROFILES[0];
   const filteredTracks = PARTNER_TRACKS.filter((t) =>
     activeTrackTab === "all" ? true : t.id === activeTrackTab,
   );
@@ -627,15 +535,6 @@ function Index() {
             className="hidden xl:flex items-center gap-3 2xl:gap-4 text-[12px] font-medium text-[#6B7280]"
           >
             <Link
-              to="/councillor"
-              className="inline-flex items-center gap-1.5 text-[#111827] hover:text-[#059669] transition whitespace-nowrap shrink-0"
-            >
-              <Building2 className="size-3.5 text-[#059669]" />
-              <span>Ward Councillor Directory</span>
-              <ArrowUpRight className="size-3.5" />
-            </Link>
-            <span className="text-[#E5E7EB] shrink-0">|</span>
-            <Link
               to="/candidates"
               className="inline-flex items-center gap-1.5 text-[#111827] hover:text-[#D97706] transition whitespace-nowrap shrink-0"
             >
@@ -654,13 +553,22 @@ function Index() {
             </button>
           </nav>
 
-          {/* Zone 3: Primary Actions + Mobile/Tablet Drawer Toggle */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Zone 3: Distinct-Colored Action Buttons + Floating Burger Dropdown Card */}
+          <div className="relative flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <Link
+              to="/councillor"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap shrink-0"
+            >
+              <Building2 className="size-3.5 shrink-0" />
+              <span>Councillors</span>
+            </Link>
+
             <Link
               to="/ReportApp"
-              className="hidden md:inline-block text-xs font-semibold text-[#111827] hover:text-[#059669] transition whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
             >
-              Resident App
+              <Smartphone className="size-3.5 shrink-0" />
+              <span>Resident App</span>
             </Link>
 
             <div className="hidden lg:block shrink-0">
@@ -670,7 +578,7 @@ function Index() {
             <button
               type="button"
               onClick={() => handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#059669] whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Become a Partner</span>
               <ArrowRight className="size-3.5 shrink-0" />
@@ -679,86 +587,114 @@ function Index() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((v) => !v)}
+              aria-expanded={isMobileMenuOpen}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              className="grid size-9 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] xl:hidden shrink-0"
+              className="grid size-9 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] transition hover:border-[#111827]/30 xl:hidden shrink-0 cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
+
+            {/* Floating Burger Dropdown Card over the page */}
+            {isMobileMenuOpen && (
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[1px] xl:hidden"
+                />
+                <div
+                  role="menu"
+                  aria-label="Navigation menu"
+                  className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(calc(100vw-2rem),340px)] rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-2xl xl:hidden"
+                >
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <a
+                      href="#how-it-works"
+                      onClick={(e) => scrollToSection(e, "how-it-works")}
+                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                    >
+                      Civic Economy Loop
+                    </a>
+                    <a
+                      href="#civic-loop"
+                      onClick={(e) => scrollToSection(e, "civic-loop")}
+                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                    >
+                      How It Works
+                    </a>
+                    <a
+                      href="#civic-wealth"
+                      onClick={(e) => scrollToSection(e, "civic-wealth")}
+                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                    >
+                      Civic Wealth
+                    </a>
+                    <a
+                      href="#partners"
+                      onClick={(e) => scrollToSection(e, "partners")}
+                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                    >
+                      Partners &amp; Pricing
+                    </a>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#E5E7EB] pt-2.5">
+                    <Link
+                      to="/councillor"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#047857]"
+                    >
+                      <Building2 className="size-3.5 shrink-0" />
+                      <span>Councillors</span>
+                    </Link>
+                    <Link
+                      to="/ReportApp"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+                    >
+                      <Smartphone className="size-3.5 shrink-0" />
+                      <span>Resident App</span>
+                    </Link>
+                    <Link
+                      to="/candidates"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#D97706]"
+                    >
+                      <Vote className="size-3.5 text-[#D97706] shrink-0" />
+                      <span>Candidates</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setMerchantModalOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] cursor-pointer"
+                    >
+                      <Store className="size-3.5 text-[#059669] shrink-0" />
+                      <span>Ward Rewards</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-2 flex flex-col gap-1.5 border-t border-[#E5E7EB] pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        handleOpenModal("Become a CivicRewards Partner", "Regional Supplier");
+                      }}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] cursor-pointer sm:hidden"
+                    >
+                      <span>Become a Partner</span>
+                      <ArrowRight className="size-3.5 shrink-0" />
+                    </button>
+                    <PWAInstallButton variant="drawer" />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
-
-        {/* Mobile Menu Drawer */}
-        {isMobileMenuOpen && (
-          <div className="border-t border-[#E5E7EB] bg-white px-4 py-4 xl:hidden">
-            <div className="grid gap-1 text-sm font-medium text-[#111827]">
-              <a
-                href="#how-it-works"
-                onClick={(e) => scrollToSection(e, "how-it-works")}
-                className="rounded-lg px-3 py-2 hover:bg-[#FAFAFA]"
-              >
-                Civic Economy Loop
-              </a>
-              <a
-                href="#civic-loop"
-                onClick={(e) => scrollToSection(e, "civic-loop")}
-                className="rounded-lg px-3 py-2 hover:bg-[#FAFAFA]"
-              >
-                How It Works
-              </a>
-              <a
-                href="#civic-wealth"
-                onClick={(e) => scrollToSection(e, "civic-wealth")}
-                className="rounded-lg px-3 py-2 hover:bg-[#FAFAFA]"
-              >
-                Civic Wealth
-              </a>
-              <a
-                href="#partners"
-                onClick={(e) => scrollToSection(e, "partners")}
-                className="rounded-lg px-3 py-2 hover:bg-[#FAFAFA]"
-              >
-                Partners &amp; Pricing
-              </a>
-            </div>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#E5E7EB] pt-3">
-              <Link
-                to="/ReportApp"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2.5 text-xs font-semibold text-[#111827]"
-              >
-                <Smartphone className="size-3.5 text-[#059669]" />
-                Resident App
-              </Link>
-              <Link
-                to="/councillor"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2.5 text-xs font-semibold text-[#111827]"
-              >
-                <Building2 className="size-3.5 text-[#059669]" />
-                Ward Councillor Directory
-              </Link>
-              <Link
-                to="/candidates"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2.5 text-xs font-semibold text-[#111827]"
-              >
-                <Vote className="size-3.5 text-[#D97706]" />
-                2026 Election Candidates
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  setMerchantModalOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2.5 text-xs font-semibold text-[#111827] cursor-pointer"
-              >
-                <Store className="size-3.5 text-[#059669]" />
-                Browse Ward Rewards
-              </button>
-            </div>
-            <div className="mt-2">
-              <PWAInstallButton variant="drawer" />
-            </div>
-          </div>
-        )}
       </header>
 
       <main className="pb-16 md:pb-0">
@@ -766,7 +702,7 @@ function Index() {
         <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-14 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl space-y-6">
-              <p className="font-mono text-xs font-medium text-[#059669]">
+              <p className="font-mono text-sm font-bold text-[#059669]">
                 Smart City Intelligence · A Public Service Delivery Loyalty Platform
               </p>
 
@@ -805,119 +741,14 @@ function Index() {
           </div>
         </section>
 
-        {/* 2. CIVIC ECONOMY LOOP (MOVED DIRECTLY BELOW HERO) */}
-        <MotionReelsShowcase />
-
-        {/* THE CIVIC LOOP (4-STEP LAYOUT + ACTION VIDEOS) */}
+        {/* THE CIVIC LOOP (HOW IT WORKS) */}
         <CivicLoopSection />
 
-        {/* 4. MULTI-STAKEHOLDER VALUE SWITCHER */}
-        <section id="stakeholders" className="border-t border-[#E5E7EB] bg-white py-16 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-              <div className="max-w-2xl">
-                <p className="font-mono text-xs font-medium text-[#059669]">
-                  04 · Multi-Stakeholder Network
-                </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] text-balance">
-                  Aligned Incentives Across Every Layer of the Ward Economy
-                </h2>
-              </div>
-              <p className="text-sm text-[#6B7280] max-w-md leading-relaxed">
-                Select a participant profile to inspect verified value flows, proof metrics, and
-                onboarding paths.
-              </p>
-            </div>
+        {/* CIVIC ECONOMY LOOP SHOWCASE */}
+        <MotionReelsShowcase />
 
-            {/* Segmented Stakeholder Selector */}
-            <div
-              role="tablist"
-              aria-label="Stakeholder profiles"
-              className="flex flex-wrap gap-2 mb-6"
-            >
-              {STAKEHOLDER_PROFILES.map((profile) => {
-                const Icon = profile.icon;
-                const isSelected = activeStakeholder === profile.id;
-                return (
-                  <button
-                    key={profile.id}
-                    role="tab"
-                    aria-selected={isSelected}
-                    type="button"
-                    onClick={() => setActiveStakeholder(profile.id)}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? "border-[#111827] bg-[#111827] text-white"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280] hover:text-[#111827] hover:border-[#111827]/30"
-                    }`}
-                  >
-                    <Icon className="size-3.5 shrink-0" />
-                    <span>{profile.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Stakeholder Editorial Detail Panel */}
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 lg:p-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="flex items-center gap-2 font-mono text-xs font-medium text-[#059669]">
-                    <activeProfile.icon className="size-4" />
-                    <span>{activeProfile.label} Value Architecture</span>
-                  </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
-                    {activeProfile.headline}
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
-                    {activeProfile.valueReceived}
-                  </p>
-                  <div className="pt-2">
-                    {activeProfile.ctaType === "link" && activeProfile.ctaHref ? (
-                      <Link
-                        to={activeProfile.ctaHref}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap"
-                      >
-                        <span>{activeProfile.ctaLabel}</span>
-                        <ArrowRight className="size-4" />
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleOpenModal(`${activeProfile.label} Partnership`, activeProfile.label)
-                        }
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#059669] cursor-pointer whitespace-nowrap"
-                      >
-                        <span>{activeProfile.ctaLabel}</span>
-                        <ArrowRight className="size-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#E5E7EB] pt-6 lg:pt-0 lg:pl-8 space-y-6">
-                  <div>
-                    <p className="font-mono text-[11px] font-medium text-[#6B7280]">
-                      Verified Proof Metric
-                    </p>
-                    <p className="mt-1.5 font-mono text-sm sm:text-base font-bold text-[#111827] tabular-nums">
-                      {activeProfile.proofMetric}
-                    </p>
-                  </div>
-                  <div className="border-t border-[#E5E7EB] pt-5">
-                    <p className="font-mono text-[11px] font-medium text-[#6B7280]">
-                      Target Outcome
-                    </p>
-                    <p className="mt-1.5 text-sm font-medium text-[#111827] leading-relaxed">
-                      {activeProfile.outcome}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* MULTI-STAKEHOLDER VALUE LOOKBOOK */}
+        <MultiStakeholderSection onOpenPartnerModal={handleOpenModal} />
 
         {/* 8. CIVIC WEALTH ENGINE (DARK MODE SIMULATOR) */}
         <CivicWealthSimulator
@@ -927,34 +758,48 @@ function Index() {
         />
 
         {/* 9. UNITY ACROSS LANGUAGES STRIP */}
-        <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-14 sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-16 sm:py-24 text-white">
+          <img
+            src={saTraditionalUnityPhoto}
+            alt="Eleven diverse South African citizens in traditional and heritage attire smiling together outdoors"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_26%]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070B12]/90 via-[#070B12]/40 to-[#070B12]/92"
+          />
+
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-xs font-medium text-[#059669]">
-                  06 · National Civic Ethos
-                </p>
-                <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
+                <p className="font-mono text-sm font-bold text-[#34D399]">National Civic Ethos</p>
+                <h2 className="mt-1.5 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white drop-shadow-sm">
                   Shared Responsibility Across Every South African Language
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-[#6B7280]">
+              <p className="text-xs sm:text-sm font-medium text-[#E5E7EB] drop-shadow-sm">
                 One cooperative standard rooted in local community traditions.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white divide-y lg:divide-y-0 sm:divide-x divide-[#E5E7EB]">
+            <div className="mt-32 sm:mt-44 lg:mt-52 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {CULTURAL_CONCEPTS.map((concept) => (
-                <div key={concept.word} className="p-5 flex flex-col justify-between gap-3">
+                <div
+                  key={concept.word}
+                  className="rounded-2xl border border-white/15 bg-[#0B0F17]/82 p-5 backdrop-blur-md shadow-xl flex flex-col justify-between gap-2.5"
+                >
                   <div>
-                    <p className="font-mono text-[11px] font-medium text-[#6B7280]">
+                    <p className="font-mono text-xs font-semibold text-[#34D399]">
                       {concept.languages}
                     </p>
-                    <p className="mt-2 font-display text-xl font-bold text-[#111827]">
+                    <p className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-white">
                       {concept.word}
                     </p>
                   </div>
-                  <p className="text-xs text-[#6B7280] leading-relaxed">{concept.translation}</p>
+                  <p className="text-xs sm:text-sm text-[#E5E7EB] leading-relaxed">
+                    {concept.translation}
+                  </p>
                 </div>
               ))}
             </div>
@@ -966,8 +811,8 @@ function Index() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
-                <p className="font-mono text-xs font-medium text-[#059669]">
-                  07 · Partnership Tracks &amp; Pricing
+                <p className="font-mono text-sm font-bold text-[#059669]">
+                  Partnership Tracks &amp; Pricing
                 </p>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] text-balance">
                   Fund Service Delivery. Capture Measurable Commercial &amp; ESG Returns.
@@ -1011,7 +856,7 @@ function Index() {
                   className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-7"
                 >
                   <div>
-                    <p className="font-mono text-[11px] font-medium text-[#059669]">{track.code}</p>
+                    <p className="font-mono text-[13px] font-bold text-[#059669]">{track.code}</p>
                     <h3 className="mt-2 font-display text-xl font-bold text-[#111827]">
                       {track.title}
                     </h3>
@@ -1113,7 +958,7 @@ function Index() {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <p
-                          className={`font-mono text-[11px] font-medium ${
+                          className={`font-mono text-[13px] font-bold ${
                             tier.popular ? "text-[#34D399]" : "text-[#059669]"
                           }`}
                         >
@@ -1209,9 +1054,7 @@ function Index() {
               {/* Left 6 Cols: Attributable Executive Voices */}
               <div className="lg:col-span-6 space-y-5">
                 <div>
-                  <p className="font-mono text-xs font-medium text-[#059669]">
-                    08 · Executive Proof
-                  </p>
+                  <p className="font-mono text-sm font-bold text-[#059669]">Executive Proof</p>
                   <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
                     Trusted by Infrastructure &amp; Transformation Leaders
                   </h2>
