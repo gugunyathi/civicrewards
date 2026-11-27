@@ -758,7 +758,7 @@ function Index() {
         />
 
         {/* 9. UNITY ACROSS LANGUAGES STRIP */}
-        <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-14 sm:py-20 lg:py-24 text-white">
+        <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-8 sm:py-10 lg:py-12 text-white">
           <img
             src={saTraditionalUnityPhoto}
             alt="Eleven diverse South African citizens in traditional and heritage attire smiling together outdoors"
@@ -767,49 +767,49 @@ function Index() {
           />
           <div
             aria-hidden="true"
-            className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070B12]/90 via-[#070B12]/40 to-[#070B12]/92"
+            className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070B12]/90 via-[#070B12]/35 to-[#070B12]/92"
           />
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <p className="font-mono text-sm font-bold text-[#34D399]">National Civic Ethos</p>
-                <h2 className="mt-1.5 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white drop-shadow-sm">
+                <p className="font-mono text-xs sm:text-sm font-bold text-[#34D399]">
+                  National Civic Ethos
+                </p>
+                <h2 className="mt-1 font-display text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white drop-shadow-sm">
                   Shared Responsibility Across All South Africans
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm font-medium text-[#E5E7EB] drop-shadow-sm">
+              <p className="text-xs font-medium text-[#E5E7EB] drop-shadow-sm">
                 One cooperative standard rooted in local community traditions.
               </p>
             </div>
 
             {/* Mobile / Tablet: Uncropped 16:9 Showcase Frame Keeping All 11 Citizens Visible */}
-            <div className="lg:hidden mt-6 mb-5 overflow-hidden rounded-2xl border border-white/15 bg-[#070B12] shadow-xl">
+            <div className="lg:hidden mt-4 mb-3.5 overflow-hidden rounded-xl border border-white/15 bg-[#070B12] shadow-lg">
               <img
                 src={saTraditionalUnityPhoto}
                 alt="Eleven diverse South African citizens in traditional and heritage attire smiling together outdoors"
                 referrerPolicy="no-referrer"
-                className="aspect-[16/9] w-full object-cover object-[center_20%]"
+                className="aspect-[16/9] max-h-[240px] w-full object-cover object-[center_20%]"
               />
             </div>
 
-            <div className="mt-0 lg:mt-48 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="mt-0 lg:mt-24 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {CULTURAL_CONCEPTS.map((concept) => (
                 <div
                   key={concept.word}
-                  className="rounded-2xl border border-white/15 bg-[#0B0F17]/82 p-5 backdrop-blur-md shadow-xl flex flex-col justify-between gap-2.5"
+                  className="rounded-xl border border-white/15 bg-[#0B0F17]/82 px-3 py-2.5 backdrop-blur-md shadow-md flex flex-col justify-between gap-1"
                 >
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#34D399]">
+                    <p className="font-mono text-[10px] leading-tight font-semibold text-[#34D399]">
                       {concept.languages}
                     </p>
-                    <p className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-white">
+                    <p className="mt-0.5 font-display text-sm sm:text-base font-bold leading-tight text-white">
                       {concept.word}
                     </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#E5E7EB] leading-relaxed">
-                    {concept.translation}
-                  </p>
+                  <p className="text-[11px] text-[#E5E7EB] leading-snug">{concept.translation}</p>
                 </div>
               ))}
             </div>
@@ -817,19 +817,26 @@ function Index() {
         </section>
 
         {/* 10. PARTNERSHIP TRACKS & PRICING TIERS */}
-        <section id="partners" className="border-b border-[#E5E7EB] bg-white py-16 sm:py-24">
+        <section
+          id="partners"
+          className="border-b border-[#DFD9CC] bg-[#F5F2EB] py-16 sm:py-22 text-[#141920]"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
-                <p className="font-mono text-sm font-bold text-[#059669]">
+                <p className="font-mono text-sm font-bold text-[#065F46]">
                   Partnership Tracks &amp; Pricing
                 </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] text-balance">
+                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141920] text-balance">
                   Fund Service Delivery. Capture Measurable Commercial &amp; ESG Returns.
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="tablist"
+                aria-label="Filter partnership tracks"
+                className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
+              >
                 {(
                   [
                     { id: "all", label: "All Tracks" },
@@ -841,11 +848,13 @@ function Index() {
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={activeTrackTab === tab.id}
                     onClick={() => setActiveTrackTab(tab.id)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
                       activeTrackTab === tab.id
-                        ? "border-[#111827] bg-[#111827] text-white"
-                        : "border-[#E5E7EB] bg-[#FAFAFA] text-[#6B7280] hover:text-[#111827]"
+                        ? "bg-[#062820] text-white shadow-sm"
+                        : "text-[#4B5563] hover:text-[#141920]"
                     }`}
                   >
                     {tab.label}
@@ -854,70 +863,157 @@ function Index() {
               </div>
             </div>
 
-            {/* Strategic Partner Tracks */}
-            <div
-              className={`grid grid-cols-1 gap-5 mb-14 ${
-                filteredTracks.length === 1 ? "lg:grid-cols-1 max-w-2xl" : "lg:grid-cols-3"
-              }`}
-            >
-              {filteredTracks.map((track) => (
-                <div
-                  key={track.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-6 sm:p-7"
-                >
-                  <div>
-                    <p className="font-mono text-[13px] font-bold text-[#059669]">{track.code}</p>
-                    <h3 className="mt-2 font-display text-xl font-bold text-[#111827]">
-                      {track.title}
-                    </h3>
-                    <ul className="mt-5 space-y-3">
-                      {track.bullets.map((bullet) => (
-                        <li
-                          key={bullet}
-                          className="flex items-start gap-2.5 text-sm text-[#6B7280] leading-relaxed"
-                        >
-                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#059669]" />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+            {/* Strategic Partner Tracks — Asymmetric Featured Lead + Paired Tracks */}
+            {activeTrackTab === "all" ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-14 items-stretch">
+                {/* Featured Lead Track: Municipal Suppliers */}
+                {(() => {
+                  const lead = filteredTracks[0];
+                  if (!lead) return null;
+                  return (
+                    <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#0D4437] bg-[#062820] p-6 sm:p-8 text-white shadow-sm">
+                      <div>
+                        <p className="font-mono text-[13px] font-bold text-[#34D399]">
+                          {lead.code}
+                        </p>
+                        <h3 className="mt-2 font-display text-2xl font-bold text-white text-balance">
+                          {lead.title}
+                        </h3>
+                        <ul className="mt-6 space-y-3.5 border-t border-white/10 pt-5">
+                          {lead.bullets.map((bullet) => (
+                            <li
+                              key={bullet}
+                              className="flex items-start gap-2.5 text-sm text-[#D1FAE5]/90 leading-relaxed"
+                            >
+                              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34D399]" />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenModal(track.cta, track.code)}
-                    className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition hover:border-[#111827] hover:bg-[#111827] hover:text-white cursor-pointer"
-                  >
-                    <span>{track.cta}</span>
-                    <ArrowRight className="size-4" />
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenModal(lead.cta, lead.code)}
+                        className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 py-3 text-sm font-semibold text-[#041B15] transition hover:bg-[#34D399] cursor-pointer"
+                      >
+                        <span>{lead.cta}</span>
+                        <ArrowRight className="size-4 shrink-0" />
+                      </button>
+                    </div>
+                  );
+                })()}
+
+                {/* Secondary Tracks: Local Ward Businesses & Corporate Advertisers */}
+                <div className="lg:col-span-7 flex flex-col gap-5 justify-between">
+                  {filteredTracks.slice(1).map((track, idx) => (
+                    <div
+                      key={track.id}
+                      className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p
+                          className={`font-mono text-[13px] font-bold ${
+                            idx === 0 ? "text-[#065F46]" : "text-[#92400E]"
+                          }`}
+                        >
+                          {track.code}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-xl font-bold text-[#141920]">
+                          {track.title}
+                        </h3>
+                        <ul className="mt-4 space-y-2">
+                          {track.bullets.map((bullet) => (
+                            <li
+                              key={bullet}
+                              className="flex items-start gap-2.5 text-sm text-[#4B5563] leading-relaxed"
+                            >
+                              <CheckCircle2
+                                className={`mt-0.5 size-4 shrink-0 ${
+                                  idx === 0 ? "text-[#059669]" : "text-[#B45309]"
+                                }`}
+                              />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="sm:shrink-0 sm:self-end">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenModal(track.cta, track.code)}
+                          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#141920] bg-[#141920] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#065F46] hover:border-[#065F46] cursor-pointer sm:whitespace-nowrap"
+                        >
+                          <span>{track.cta}</span>
+                          <ArrowRight className="size-4 shrink-0" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="mb-14">
+                {filteredTracks.map((track) => (
+                  <div
+                    key={track.id}
+                    className="max-w-4xl flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-8"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="font-mono text-[13px] font-bold text-[#065F46]">{track.code}</p>
+                      <h3 className="mt-1.5 font-display text-2xl font-bold text-[#141920]">
+                        {track.title}
+                      </h3>
+                      <ul className="mt-4 space-y-2.5">
+                        {track.bullets.map((bullet) => (
+                          <li
+                            key={bullet}
+                            className="flex items-start gap-2.5 text-sm text-[#4B5563] leading-relaxed"
+                          >
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#059669]" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(track.cta, track.code)}
+                      className="inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-lg bg-[#062820] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#065F46] cursor-pointer shrink-0 sm:whitespace-nowrap"
+                    >
+                      <span>{track.cta}</span>
+                      <ArrowRight className="size-4 shrink-0" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Pricing Header & Billing Cycle Toggle */}
             <div
               id="tiers"
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E5E7EB] pt-12 mb-8"
+              className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-[#DFD9CC] pt-12 mb-8"
             >
               <div>
-                <h3 className="font-display text-2xl font-bold tracking-tight text-[#111827]">
+                <h3 className="font-display text-2xl font-bold tracking-tight text-[#141920]">
                   Partner Tiers &amp; Transparent ZAR Billing
                 </h3>
-                <p className="mt-1 text-sm text-[#6B7280]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Instant Paystack card activation with automated SARS-compliant Tax Invoices.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-1">
+                <div className="inline-flex rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1">
                   <button
                     type="button"
                     onClick={() => setBillingCycle("monthly")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                       billingCycle === "monthly"
-                        ? "bg-[#111827] text-white"
-                        : "text-[#6B7280] hover:text-[#111827]"
+                        ? "bg-[#062820] text-white"
+                        : "text-[#4B5563] hover:text-[#141920]"
                     }`}
                   >
                     Monthly
@@ -925,10 +1021,10 @@ function Index() {
                   <button
                     type="button"
                     onClick={() => setBillingCycle("annual")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                       billingCycle === "annual"
-                        ? "bg-[#111827] text-white"
-                        : "text-[#6B7280] hover:text-[#111827]"
+                        ? "bg-[#062820] text-white"
+                        : "text-[#4B5563] hover:text-[#141920]"
                     }`}
                   >
                     Annual · Save 15%
@@ -938,7 +1034,7 @@ function Index() {
                 <button
                   type="button"
                   onClick={() => setReceiptHistoryOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2 text-xs font-semibold text-[#141920] transition hover:border-[#065F46] hover:text-[#065F46] cursor-pointer whitespace-nowrap"
                 >
                   <Receipt className="size-3.5" />
                   <span>Tax Invoices ({receipts.length})</span>
@@ -961,15 +1057,15 @@ function Index() {
                     key={tier.name}
                     className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
                       tier.popular
-                        ? "border-[#059669] bg-[#0B0F17] text-white shadow-lg"
-                        : "border-[#E5E7EB] bg-[#FAFAFA] text-[#111827]"
+                        ? "border-[#10B981]/60 bg-[#062820] text-white shadow-md"
+                        : "border-[#DFD9CC] bg-white text-[#141920]"
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <p
                           className={`font-mono text-[13px] font-bold ${
-                            tier.popular ? "text-[#34D399]" : "text-[#059669]"
+                            tier.popular ? "text-[#34D399]" : "text-[#065F46]"
                           }`}
                         >
                           {tier.category}
@@ -995,7 +1091,7 @@ function Index() {
                             </span>
                             <span
                               className={`font-mono text-xs ${
-                                tier.popular ? "text-[#9CA3AF]" : "text-[#6B7280]"
+                                tier.popular ? "text-[#A7F3D0]" : "text-[#6B7280]"
                               }`}
                             >
                               {tier.suffix}
@@ -1005,7 +1101,11 @@ function Index() {
                         {tier.monthlyPrice !== null &&
                           tier.monthlyPrice > 0 &&
                           billingCycle === "annual" && (
-                            <p className="mt-1 font-mono text-[11px] text-[#059669]">
+                            <p
+                              className={`mt-1 font-mono text-[11px] ${
+                                tier.popular ? "text-[#34D399]" : "text-[#065F46]"
+                              }`}
+                            >
                               Billed annually · 15% discount applied
                             </p>
                           )}
@@ -1019,7 +1119,7 @@ function Index() {
                                 tier.popular ? "text-[#34D399]" : "text-[#059669]"
                               }`}
                             />
-                            <span className={tier.popular ? "text-[#D1D5DB]" : "text-[#6B7280]"}>
+                            <span className={tier.popular ? "text-[#E5E7EB]" : "text-[#4B5563]"}>
                               {feat}
                             </span>
                           </li>
@@ -1043,8 +1143,8 @@ function Index() {
                       }}
                       className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-xs xl:text-sm font-semibold text-center transition cursor-pointer xl:whitespace-nowrap ${
                         tier.popular
-                          ? "bg-[#059669] text-white hover:bg-[#047857]"
-                          : "bg-[#111827] text-white hover:bg-[#059669]"
+                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                          : "bg-[#141920] text-white hover:bg-[#062820]"
                       }`}
                     >
                       <span>{tier.cta}</span>
@@ -1057,54 +1157,71 @@ function Index() {
           </div>
         </section>
 
-        {/* 11. EXECUTIVE TESTIMONIALS & FAQ ACCORDION */}
-        <section className="bg-[#FAFAFA] py-16 sm:py-24">
+        {/* 11. EXECUTIVE PROOF & GOVERNANCE FAQ */}
+        <section className="border-b border-white/10 bg-[#0D1422] py-16 sm:py-22 text-white">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-              {/* Left 6 Cols: Attributable Executive Voices */}
-              <div className="lg:col-span-6 space-y-5">
-                <div>
-                  <p className="font-mono text-sm font-bold text-[#059669]">Executive Proof</p>
-                  <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
-                    Trusted by Infrastructure &amp; Transformation Leaders
-                  </h2>
-                </div>
-
-                <div className="space-y-4">
-                  {TESTIMONIALS.map((item) => (
-                    <blockquote
-                      key={item.name}
-                      className="rounded-2xl border border-[#E5E7EB] bg-white p-6"
-                    >
-                      <p className="text-sm sm:text-base text-[#111827] leading-relaxed">
-                        &ldquo;{item.quote}&rdquo;
-                      </p>
-                      <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3.5">
-                        <div>
-                          <p className="text-sm font-semibold text-[#111827]">{item.name}</p>
-                          <p className="text-xs text-[#6B7280]">{item.role}</p>
-                        </div>
-                        <span className="font-mono text-[11px] font-medium text-[#059669]">
-                          {item.metro}
-                        </span>
-                      </footer>
-                    </blockquote>
-                  ))}
-                </div>
+            {/* Editorial Header Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8 mb-10">
+              <div className="max-w-2xl">
+                <p className="font-mono text-sm font-bold text-[#38BDF8]">Executive Proof</p>
+                <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white text-balance">
+                  Trusted by Infrastructure &amp; Transformation Leaders
+                </h2>
               </div>
 
-              {/* Right 6 Cols: FAQ Accordion */}
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-[#94A3B8]">
+                <span>Auditable B-BBEE SED &amp; ESD Ledger</span>
+                <span aria-hidden="true" className="text-white/25">
+                  /
+                </span>
+                <span>GPS &amp; Photo Closure Sign-Off</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              {/* Left 6 Cols: Executive Voices */}
               <div className="lg:col-span-6 space-y-5">
-                <div>
-                  <p className="font-mono text-xs font-medium text-[#D97706]">
-                    Governance &amp; Mechanics
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
-                    Frequently Asked Questions
-                  </h2>
+                {TESTIMONIALS.map((item) => (
+                  <blockquote
+                    key={item.name}
+                    className="rounded-2xl border border-white/10 bg-[#131C2E] p-6 sm:p-7"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="font-display text-4xl leading-none font-bold text-[#38BDF8]/80 select-none mb-2"
+                    >
+                      &ldquo;
+                    </div>
+                    <p className="text-sm sm:text-base text-[#F1F5F9] leading-relaxed">
+                      {item.quote}
+                    </p>
+                    <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">{item.name}</p>
+                        <p className="text-xs text-[#94A3B8]">{item.role}</p>
+                      </div>
+                      <span className="font-mono text-[11px] font-semibold text-[#38BDF8]">
+                        {item.metro}
+                      </span>
+                    </footer>
+                  </blockquote>
+                ))}
+              </div>
+
+              {/* Right 6 Cols: Governance & Mechanics Accordion */}
+              <div className="lg:col-span-6">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs font-bold text-[#FBBF24]">
+                      Governance &amp; Mechanics
+                    </p>
+                    <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+                      Frequently Asked Questions
+                    </h3>
+                  </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white divide-y divide-[#E5E7EB]">
+                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101827] divide-y divide-white/10">
                   {FAQS.map((faq, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
@@ -1113,17 +1230,22 @@ function Index() {
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#FAFAFA] cursor-pointer"
+                          className="flex w-full items-start sm:items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.04] cursor-pointer"
                         >
-                          <span className="text-sm font-semibold text-[#111827]">{faq.q}</span>
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span className="font-mono text-xs font-bold text-[#FBBF24] tabular-nums pt-0.5 shrink-0">
+                              0{idx + 1}.
+                            </span>
+                            <span className="text-sm font-semibold text-white">{faq.q}</span>
+                          </div>
                           <ChevronDown
-                            className={`size-4 shrink-0 text-[#6B7280] transition-transform duration-200 ${
-                              isOpen ? "rotate-180 text-[#059669]" : ""
+                            className={`size-4 shrink-0 text-[#94A3B8] transition-transform duration-200 mt-0.5 sm:mt-0 ${
+                              isOpen ? "rotate-180 text-[#38BDF8]" : ""
                             }`}
                           />
                         </button>
                         {isOpen && (
-                          <div className="px-5 pb-5 text-sm text-[#6B7280] leading-relaxed">
+                          <div className="px-5 pb-5 pl-11 text-sm text-[#CBD5E1] leading-relaxed">
                             {faq.a}
                           </div>
                         )}
