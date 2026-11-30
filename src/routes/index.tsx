@@ -30,6 +30,8 @@ import { MotionReelsShowcase } from "@/components/landing/MotionReelsShowcase";
 import { MultiStakeholderSection } from "@/components/landing/MultiStakeholderSection";
 import { CivicWealthSimulator } from "@/components/landing/CivicWealthSimulator";
 import saTraditionalUnityPhoto from "@/assets/images/sa_traditional_unity_eleven_1795772576689.jpg";
+import thandiMokoenaPortrait from "@/assets/images/thandi_mokoena_portrait_1796054851894.jpg";
+import siphoKhumaloPortrait from "@/assets/images/sipho_khumalo_portrait_clean_1796054871248.jpg";
 import { submitPartnerInquiry } from "@/lib/partnerInquiry";
 
 const CULTURAL_CONCEPTS = [
@@ -275,6 +277,7 @@ const TESTIMONIALS: Testimonial[] = [
     name: "Thandi Mokoena",
     role: "Transformation Lead · National Infrastructure Supplier",
     metro: "Johannesburg & Ekurhuleni",
+    image: thandiMokoenaPortrait,
   },
   {
     quote:
@@ -282,6 +285,7 @@ const TESTIMONIALS: Testimonial[] = [
     name: "Sipho Khumalo",
     role: "Managing Director · Civics Engineering Group",
     metro: "eThekwini & Gauteng",
+    image: siphoKhumaloPortrait,
   },
 ];
 

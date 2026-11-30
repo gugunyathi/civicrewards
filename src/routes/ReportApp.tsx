@@ -728,7 +728,7 @@ async function detectWardFromLocation(): Promise<{
 }
 
 export default function ReportAppPage() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [activeTab, setActiveTab] = useState<
     "report" | "resolved" | "rewards" | "specials" | "profile"
   >("report");

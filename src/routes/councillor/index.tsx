@@ -488,17 +488,6 @@ function CouncillorDirectoryPage() {
                   Verified Active
                 </p>
               </div>
-              <Link
-                to="/ReportApp"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-3 font-display text-xs sm:text-sm font-bold transition ${
-                  isDark
-                    ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
-                    : "bg-[#062820] text-white hover:bg-[#065F46]"
-                }`}
-              >
-                <Smartphone className="size-4 shrink-0" />
-                <span>Report a Problem</span>
-              </Link>
             </div>
           </div>
         </section>
