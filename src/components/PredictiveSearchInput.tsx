@@ -12,14 +12,14 @@ interface PredictiveSearchInputProps {
   onSelectSuggestion: (suggestion: PredictiveSuggestion) => void;
   localSuggestions: PredictiveSuggestion[];
   scope: "councillor" | "candidates" | "all";
-  municipalityId?: string;
-  municipalitySlug?: string;
-  enableRemoteSearch?: boolean;
+  municipalityId?: string | undefined;
+  municipalitySlug?: string | undefined;
+  enableRemoteSearch?: boolean | undefined;
   placeholder: string;
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   isDark: boolean;
-  size?: "sm" | "md";
-  emptyHint?: string;
+  size?: "sm" | "md" | undefined;
+  emptyHint?: string | undefined;
 }
 
 const KIND_LABELS: Record<PredictiveSuggestionKind, string> = {

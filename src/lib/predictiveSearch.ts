@@ -9,15 +9,15 @@ export interface PredictiveSuggestion {
   kind: PredictiveSuggestionKind;
   title: string;
   subtitle: string;
-  badge?: string;
+  badge?: string | undefined;
   source: "site" | "database";
-  municipalityId?: string;
-  municipalitySlug?: string;
-  wardNumber?: string;
-  candidateId?: number;
-  filterText?: string;
-  partyName?: string;
-  claimed?: boolean;
+  municipalityId?: string | undefined;
+  municipalitySlug?: string | undefined;
+  wardNumber?: string | undefined;
+  candidateId?: number | undefined;
+  filterText?: string | undefined;
+  partyName?: string | undefined;
+  claimed?: boolean | undefined;
 }
 
 export interface PredictiveSearchPayload {
@@ -58,8 +58,8 @@ function extractWardDigits(clean: string): string | null {
 function validateSearchInput(data: unknown): {
   query: string;
   scope: "councillor" | "candidates" | "all";
-  municipalityId?: string;
-  municipalitySlug?: string;
+  municipalityId?: string | undefined;
+  municipalitySlug?: string | undefined;
 } {
   const d = (data ?? {}) as Record<string, unknown>;
   const query = typeof d["query"] === "string" ? d["query"].trim().slice(0, 80) : "";

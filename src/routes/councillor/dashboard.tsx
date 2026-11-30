@@ -77,7 +77,7 @@ async function loadCouncillorState(): Promise<ViewState> {
   return { kind: "dashboard", profile, reports, accessToken: session.access_token };
 }
 
-export default function CouncillorPage() {
+function CouncillorPage() {
   const { ward: wardFromClaim, municipality: municipalityFromClaim } = Route.useSearch();
   const [view, setView] = useState<ViewState>({ kind: "checking" });
   const [error, setError] = useState<string | null>(null);

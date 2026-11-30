@@ -11,7 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { OfflineIndicator } from "../components/PWAInstallUI";
+import { OfflineIndicator } from "../components/OfflineIndicator";
 import { FloatingReportButton } from "../components/councillor/FloatingReportButton";
 
 function NotFoundComponent() {
@@ -149,7 +149,7 @@ function RootShell({ children }: { children: ReactNode }) {
           <script
             dangerouslySetInnerHTML={{
               __html:
-                'try{if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if("caches"in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k==="pages-cache"||k.indexOf("workbox")!==-1){caches.delete(k);}});}).catch(function(){});}}catch(e){}',
+                'try{if("serviceWorker"in navigator){var hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}).then(function(results){var anyUnreg=results&&results.some(Boolean);if((hadCtrl||anyUnreg)&&!sessionStorage.getItem("__cr_dev_sw_reset")){sessionStorage.setItem("__cr_dev_sw_reset","1");location.reload();}}).catch(function(){});}if("caches"in window){caches.keys().then(function(ks){ks.forEach(function(k){if(k==="pages-cache"||k.indexOf("workbox")!==-1){caches.delete(k);}});}).catch(function(){});}}catch(e){}',
             }}
           />
         )}

@@ -36,7 +36,7 @@ async function loadAdminState(): Promise<ViewState> {
   return { kind: "dashboard", accessToken: session.access_token, accounts };
 }
 
-export default function AdminPage() {
+function AdminPage() {
   const [view, setView] = useState<ViewState>({ kind: "checking" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
