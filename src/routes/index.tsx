@@ -11,9 +11,9 @@ import {
   Gift,
   Home,
   LayoutGrid,
+  Mail,
   MapPin,
   Menu,
-  Receipt,
   Smartphone,
   Store,
   Tag,
@@ -23,10 +23,9 @@ import {
   X,
 } from "lucide-react";
 
-import { CardPaymentModal, type ReceiptData, type TierInfo } from "@/components/CardPaymentModal";
-import { ReceiptHistoryModal } from "@/components/ReceiptHistoryModal";
 import { PWAInstallButton } from "@/components/PWAInstallUI";
 import { CivicLoopSection } from "@/components/landing/CivicLoopSection";
+import { HeroProcessVideoLoop } from "@/components/landing/HeroProcessVideoLoop";
 import { MotionReelsShowcase } from "@/components/landing/MotionReelsShowcase";
 import { MultiStakeholderSection } from "@/components/landing/MultiStakeholderSection";
 import { CivicWealthSimulator } from "@/components/landing/CivicWealthSimulator";
@@ -102,68 +101,61 @@ const PARTNER_TRACKS = [
   },
 ];
 
-interface PricingTier {
+interface PartnerTier {
   name: string;
   category: string;
-  monthlyPrice: number | null;
-  priceLabel?: string;
-  suffix?: string;
+  summary: string;
   features: string[];
-  cta: string;
   popular?: boolean;
 }
 
-const PRICING_TIERS: PricingTier[] = [
+const PARTNER_TIERS: PartnerTier[] = [
   {
     name: "Local Retailer",
     category: "Ward SME",
-    monthlyPrice: 0,
-    priceLabel: "Free",
+    summary:
+      "Built for independent neighborhood shops, cafés, bakeries, and hardware stores looking to convert local civic engagement into repeat walk-in traffic.",
     features: [
       "Ward-locked offer & voucher listing",
       "Local leaderboard partner visibility",
       "Redemption & footfall analytics",
     ],
-    cta: "Sign Up Free",
     popular: false,
   },
   {
     name: "Ward Sponsor",
     category: "Single Ward",
-    monthlyPrice: 2500,
-    suffix: "/mo",
+    summary:
+      "Designed for community-focused brands and service providers sponsoring verified infrastructure reporting and rewards within a dedicated ward.",
     features: [
       "Exclusive banner placement in 1 ward",
       "Monthly ward resolution telemetry report",
       "Community Champion verification seal",
     ],
-    cta: "Choose Tier",
     popular: false,
   },
   {
     name: "Regional Supplier",
     category: "Metro Fleet",
-    monthlyPrice: 15000,
-    suffix: "/mo",
+    summary:
+      "Tailored for municipal engineering contractors and infrastructure suppliers seeking live outage telemetry, SLA proof, and auditable B-BBEE SED/ESD impact.",
     features: [
       "Live fault telemetry across 1 metro region",
       "B-BBEE SED / ESD impact certificate",
       "Priority SLA closure verification",
     ],
-    cta: "Choose Tier",
     popular: true,
   },
   {
     name: "Metro Corporate",
     category: "National / Enterprise",
-    monthlyPrice: null,
-    priceLabel: "Custom Quote",
+    summary:
+      "Structured for insurers, banks, energy providers, and national retailers deploying targeted campaigns, risk feeds, and ESG programs across multiple metros.",
     features: [
       "Multi-metro & national ad inventory",
       "Custom ESG & risk intelligence feeds",
       "Dedicated ERP & API webhook integration",
     ],
-    cta: "Contact Us",
     popular: false,
   },
 ];
@@ -375,8 +367,9 @@ function SAFlagMark() {
 
 function Index() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
-  const [activeTrackTab, setActiveTrackTab] = useState<string>("all");
+  const [activeTrackTab, setActiveTrackTab] = useState<"suppliers" | "businesses" | "corporate">(
+    "suppliers",
+  );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Modal & Inquiry State
@@ -394,12 +387,6 @@ function Index() {
     notes: "",
     website: "",
   });
-
-  // Payment & Receipt State
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [selectedPaymentTier, setSelectedPaymentTier] = useState<TierInfo | null>(null);
-  const [receipts, setReceipts] = useState<ReceiptData[]>([]);
-  const [receiptHistoryOpen, setReceiptHistoryOpen] = useState(false);
 
   // Civic Wealth & Merchant Redemption State
   const [simulatedPoints, setSimulatedPoints] = useState(1500);
@@ -445,15 +432,6 @@ function Index() {
     setModalSubmitted(false);
     setModalError(null);
     setPartnerModalOpen(true);
-  };
-
-  const handleOpenPayment = (tier: TierInfo) => {
-    setSelectedPaymentTier(tier);
-    setPaymentModalOpen(true);
-  };
-
-  const handlePaymentSuccess = (newReceipt: ReceiptData) => {
-    setReceipts((prev) => [newReceipt, ...prev]);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -502,9 +480,7 @@ function Index() {
     window.setTimeout(() => setCopiedCode(null), 1800);
   };
 
-  const filteredTracks = PARTNER_TRACKS.filter((t) =>
-    activeTrackTab === "all" ? true : t.id === activeTrackTab,
-  );
+  const filteredTracks = PARTNER_TRACKS.filter((t) => t.id === activeTrackTab);
   const filteredDeals = MERCHANT_DEALS.filter((d) =>
     merchantCategory === "all" ? true : d.category === merchantCategory,
   );
@@ -634,7 +610,7 @@ function Index() {
                       onClick={(e) => scrollToSection(e, "partners")}
                       className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
                     >
-                      Partners &amp; Pricing
+                      Partners &amp; Tiers
                     </a>
                   </div>
 
@@ -699,43 +675,50 @@ function Index() {
 
       <main className="pb-16 md:pb-0">
         {/* 2. EDITORIAL HERO SECTION */}
-        <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-12 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl space-y-5 sm:space-y-6">
-              <p className="font-mono text-xs sm:text-sm font-bold text-[#059669]">
-                Smart City Intelligence · A Public Service Delivery Loyalty Platform
-              </p>
+        <section className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-10 sm:py-14 lg:py-16">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
+              <div className="space-y-5 sm:space-y-6 min-w-0">
+                <p className="font-mono text-xs sm:text-sm font-bold text-[#059669]">
+                  A Public Service Delivery Loyalty Platform
+                </p>
 
-              <h1 className="font-display text-[clamp(1.75rem,3.6vw,3.35rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#111827] text-balance">
-                Fix South Africa. Reward Citizens. Grow Local Business.
-              </h1>
+                <h1 className="font-display text-[clamp(1.75rem,3vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#111827] text-balance">
+                  Fix South Africa. Reward Citizens. Grow Local Business.
+                </h1>
 
-              <p className="max-w-2xl text-sm sm:text-base text-[#6B7280] leading-relaxed">
-                CivicRewards is an institutional-grade public service delivery loyalty platform and
-                Smart City Intelligence platform that transforms verified public service outage
-                reporting and civic action into a catalyst for resilient infrastructure, efficient
-                public service delivery, and thriving local economies and municipalities.
-              </p>
+                <p className="max-w-xl text-sm sm:text-base text-[#6B7280] leading-relaxed">
+                  CivicRewards is an institutional-grade public service delivery loyalty platform
+                  and Smart City Intelligence platform that transforms verified public service
+                  outage reporting and civic action into a catalyst for resilient infrastructure,
+                  efficient public service delivery, and thriving local economies and
+                  municipalities.
+                </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")
-                  }
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#059669] cursor-pointer whitespace-nowrap"
-                >
-                  <span>Become a Partner</span>
-                  <ArrowRight className="size-4 shrink-0" />
-                </button>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")
+                    }
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#059669] cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Become a Partner</span>
+                    <ArrowRight className="size-4 shrink-0" />
+                  </button>
 
-                <Link
-                  to="/ReportApp"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] whitespace-nowrap"
-                >
-                  <Smartphone className="size-4 text-[#059669] shrink-0" />
-                  <span>Open Resident App</span>
-                </Link>
+                  <Link
+                    to="/ReportApp"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] whitespace-nowrap"
+                  >
+                    <Smartphone className="size-4 text-[#059669] shrink-0" />
+                    <span>Open Resident App</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="min-w-0 w-full">
+                <HeroProcessVideoLoop />
               </div>
             </div>
           </div>
@@ -750,12 +733,8 @@ function Index() {
         {/* MULTI-STAKEHOLDER VALUE LOOKBOOK */}
         <MultiStakeholderSection onOpenPartnerModal={handleOpenModal} />
 
-        {/* 8. CIVIC WEALTH ENGINE (DARK MODE SIMULATOR) */}
-        <CivicWealthSimulator
-          points={simulatedPoints}
-          onPointsChange={setSimulatedPoints}
-          onOpenMerchantModal={() => setMerchantModalOpen(true)}
-        />
+        {/* 8. CIVIC WEALTH ENGINE */}
+        <CivicWealthSimulator onOpenMerchantModal={() => setMerchantModalOpen(true)} />
 
         {/* 9. UNITY ACROSS LANGUAGES STRIP */}
         <section className="relative overflow-hidden border-b border-[#E5E7EB] bg-[#0B0F17] py-8 sm:py-10 lg:py-12 text-white">
@@ -816,7 +795,7 @@ function Index() {
           </div>
         </section>
 
-        {/* 10. PARTNERSHIP TRACKS & PRICING TIERS */}
+        {/* 10. PARTNERSHIP TRACKS & PARTNER TIERS */}
         <section
           id="partners"
           className="border-b border-[#DFD9CC] bg-[#F5F2EB] py-16 sm:py-22 text-[#141920]"
@@ -825,7 +804,7 @@ function Index() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
                 <p className="font-mono text-sm font-bold text-[#065F46]">
-                  Partnership Tracks &amp; Pricing
+                  Partnership Tracks &amp; Tiers
                 </p>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141920] text-balance">
                   Fund Service Delivery. Capture Measurable Commercial &amp; ESG Returns.
@@ -839,7 +818,6 @@ function Index() {
               >
                 {(
                   [
-                    { id: "all", label: "All Tracks" },
                     { id: "suppliers", label: "Municipal Suppliers" },
                     { id: "businesses", label: "Local Businesses" },
                     { id: "corporate", label: "Corporate Advertisers" },
@@ -863,115 +841,55 @@ function Index() {
               </div>
             </div>
 
-            {/* Strategic Partner Tracks — Asymmetric Featured Lead + Paired Tracks */}
-            {activeTrackTab === "all" ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-14 items-stretch">
-                {/* Featured Lead Track: Municipal Suppliers */}
-                {(() => {
-                  const lead = filteredTracks[0];
-                  if (!lead) return null;
-                  return (
-                    <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#0D4437] bg-[#062820] p-6 sm:p-8 text-white shadow-sm">
-                      <div>
-                        <p className="font-mono text-[13px] font-bold text-[#34D399]">
-                          {lead.code}
-                        </p>
-                        <h3 className="mt-2 font-display text-2xl font-bold text-white text-balance">
-                          {lead.title}
-                        </h3>
-                        <ul className="mt-6 space-y-3.5 border-t border-white/10 pt-5">
-                          {lead.bullets.map((bullet) => (
-                            <li
-                              key={bullet}
-                              className="flex items-start gap-2.5 text-sm text-[#D1FAE5]/90 leading-relaxed"
-                            >
-                              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34D399]" />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleOpenModal(lead.cta, lead.code)}
-                        className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 py-3 text-sm font-semibold text-[#041B15] transition hover:bg-[#34D399] cursor-pointer"
-                      >
-                        <span>{lead.cta}</span>
-                        <ArrowRight className="size-4 shrink-0" />
-                      </button>
-                    </div>
-                  );
-                })()}
-
-                {/* Secondary Tracks: Local Ward Businesses & Corporate Advertisers */}
-                <div className="lg:col-span-7 flex flex-col gap-5 justify-between">
-                  {filteredTracks.slice(1).map((track, idx) => (
-                    <div
-                      key={track.id}
-                      className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-7"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`font-mono text-[13px] font-bold ${
-                            idx === 0 ? "text-[#065F46]" : "text-[#92400E]"
-                          }`}
-                        >
-                          {track.code}
-                        </p>
-                        <h3 className="mt-1.5 font-display text-xl font-bold text-[#141920]">
-                          {track.title}
-                        </h3>
-                        <ul className="mt-4 space-y-2">
-                          {track.bullets.map((bullet) => (
-                            <li
-                              key={bullet}
-                              className="flex items-start gap-2.5 text-sm text-[#4B5563] leading-relaxed"
-                            >
-                              <CheckCircle2
-                                className={`mt-0.5 size-4 shrink-0 ${
-                                  idx === 0 ? "text-[#059669]" : "text-[#B45309]"
-                                }`}
-                              />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="sm:shrink-0 sm:self-end">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenModal(track.cta, track.code)}
-                          className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#141920] bg-[#141920] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#065F46] hover:border-[#065F46] cursor-pointer sm:whitespace-nowrap"
-                        >
-                          <span>{track.cta}</span>
-                          <ArrowRight className="size-4 shrink-0" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="mb-14">
-                {filteredTracks.map((track) => (
+            {/* Selected Partnership Track */}
+            <div className="mb-14">
+              {filteredTracks.map((track) => {
+                const isSuppliers = track.id === "suppliers";
+                return (
                   <div
                     key={track.id}
-                    className="max-w-4xl flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border border-[#DFD9CC] bg-white p-6 sm:p-8"
+                    className={`flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border p-6 sm:p-8 ${
+                      isSuppliers
+                        ? "border-[#0D4437] bg-[#062820] text-white shadow-sm"
+                        : "border-[#DFD9CC] bg-white text-[#141920]"
+                    }`}
                   >
-                    <div className="flex-1 min-w-0">
-                      <p className="font-mono text-[13px] font-bold text-[#065F46]">{track.code}</p>
-                      <h3 className="mt-1.5 font-display text-2xl font-bold text-[#141920]">
+                    <div className="flex-1 min-w-0 max-w-3xl">
+                      <p
+                        className={`font-mono text-[13px] font-bold ${
+                          isSuppliers
+                            ? "text-[#34D399]"
+                            : track.id === "corporate"
+                              ? "text-[#92400E]"
+                              : "text-[#065F46]"
+                        }`}
+                      >
+                        {track.code}
+                      </p>
+                      <h3
+                        className={`mt-1.5 font-display text-2xl font-bold ${
+                          isSuppliers ? "text-white" : "text-[#141920]"
+                        }`}
+                      >
                         {track.title}
                       </h3>
                       <ul className="mt-4 space-y-2.5">
                         {track.bullets.map((bullet) => (
                           <li
                             key={bullet}
-                            className="flex items-start gap-2.5 text-sm text-[#4B5563] leading-relaxed"
+                            className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+                              isSuppliers ? "text-[#D1FAE5]/90" : "text-[#4B5563]"
+                            }`}
                           >
-                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#059669]" />
+                            <CheckCircle2
+                              className={`mt-0.5 size-4 shrink-0 ${
+                                isSuppliers
+                                  ? "text-[#34D399]"
+                                  : track.id === "corporate"
+                                    ? "text-[#B45309]"
+                                    : "text-[#059669]"
+                              }`}
+                            />
                             <span>{bullet}</span>
                           </li>
                         ))}
@@ -981,178 +899,112 @@ function Index() {
                     <button
                       type="button"
                       onClick={() => handleOpenModal(track.cta, track.code)}
-                      className="inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-lg bg-[#062820] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#065F46] cursor-pointer shrink-0 sm:whitespace-nowrap"
+                      className={`inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition cursor-pointer shrink-0 sm:whitespace-nowrap ${
+                        isSuppliers
+                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                          : "bg-[#062820] text-white hover:bg-[#065F46]"
+                      }`}
                     >
                       <span>{track.cta}</span>
                       <ArrowRight className="size-4 shrink-0" />
                     </button>
                   </div>
-                ))}
-              </div>
-            )}
+                );
+              })}
+            </div>
 
-            {/* Pricing Header & Billing Cycle Toggle */}
+            {/* Partner Tiers Header & Direct Email Reach-Out */}
             <div
               id="tiers"
               className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-[#DFD9CC] pt-12 mb-8"
             >
-              <div>
+              <div className="max-w-2xl">
                 <h3 className="font-display text-2xl font-bold tracking-tight text-[#141920]">
-                  Partner Tiers &amp; Transparent ZAR Billing
+                  Partner Tiers
                 </h3>
                 <p className="mt-1 text-sm text-[#4B5563]">
-                  Instant Paystack card activation with automated SARS-compliant Tax Invoices.
+                  Explore how each partnership tier supports ward-level service delivery, local
+                  commerce, and ESG impact. Reach out directly to configure your rollout.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="inline-flex rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setBillingCycle("monthly")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                      billingCycle === "monthly"
-                        ? "bg-[#062820] text-white"
-                        : "text-[#4B5563] hover:text-[#141920]"
-                    }`}
-                  >
-                    Monthly
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBillingCycle("annual")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
-                      billingCycle === "annual"
-                        ? "bg-[#062820] text-white"
-                        : "text-[#4B5563] hover:text-[#141920]"
-                    }`}
-                  >
-                    Annual · Save 15%
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setReceiptHistoryOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD9CC] bg-white px-3.5 py-2 text-xs font-semibold text-[#141920] transition hover:border-[#065F46] hover:text-[#065F46] cursor-pointer whitespace-nowrap"
-                >
-                  <Receipt className="size-3.5" />
-                  <span>Tax Invoices ({receipts.length})</span>
-                </button>
-              </div>
+              <a
+                href="mailto:partner@civicrewards.co.za?subject=CivicRewards%20Partnership%20Inquiry"
+                className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-[#065F46]/30 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#062820] transition hover:border-[#062820] hover:bg-[#062820] hover:text-white whitespace-nowrap"
+              >
+                <Mail className="size-4 shrink-0" />
+                <span>partner@civicrewards.co.za</span>
+              </a>
             </div>
 
-            {/* 4-Column Pricing Grid */}
+            {/* 4-Column Partner Tiers Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {PRICING_TIERS.map((tier) => {
-                const computedMonthly =
-                  tier.monthlyPrice !== null && tier.monthlyPrice > 0
-                    ? billingCycle === "annual"
-                      ? Math.round(tier.monthlyPrice * 0.85)
-                      : tier.monthlyPrice
-                    : tier.monthlyPrice;
-
-                return (
-                  <div
-                    key={tier.name}
-                    className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
-                      tier.popular
-                        ? "border-[#10B981]/60 bg-[#062820] text-white shadow-md"
-                        : "border-[#DFD9CC] bg-white text-[#141920]"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <p
-                          className={`font-mono text-[13px] font-bold ${
-                            tier.popular ? "text-[#34D399]" : "text-[#065F46]"
-                          }`}
-                        >
-                          {tier.category}
-                        </p>
-                        {tier.popular && (
-                          <span className="font-mono text-[11px] font-semibold text-[#FBBF24]">
-                            Recommended
-                          </span>
-                        )}
-                      </div>
-
-                      <h4 className="mt-2 font-display text-lg font-bold">{tier.name}</h4>
-
-                      <div className="mt-4 pb-4 border-b border-current/10">
-                        {computedMonthly === 0 ? (
-                          <p className="font-mono text-3xl font-bold tabular-nums">Free</p>
-                        ) : computedMonthly === null ? (
-                          <p className="font-mono text-2xl font-bold">Custom Quote</p>
-                        ) : (
-                          <div className="flex items-baseline gap-1">
-                            <span className="font-mono text-3xl font-bold tabular-nums">
-                              R{computedMonthly.toLocaleString("en-ZA")}
-                            </span>
-                            <span
-                              className={`font-mono text-xs ${
-                                tier.popular ? "text-[#A7F3D0]" : "text-[#6B7280]"
-                              }`}
-                            >
-                              {tier.suffix}
-                            </span>
-                          </div>
-                        )}
-                        {tier.monthlyPrice !== null &&
-                          tier.monthlyPrice > 0 &&
-                          billingCycle === "annual" && (
-                            <p
-                              className={`mt-1 font-mono text-[11px] ${
-                                tier.popular ? "text-[#34D399]" : "text-[#065F46]"
-                              }`}
-                            >
-                              Billed annually · 15% discount applied
-                            </p>
-                          )}
-                      </div>
-
-                      <ul className="mt-5 space-y-2.5">
-                        {tier.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2 text-xs leading-relaxed">
-                            <CheckCircle2
-                              className={`mt-0.5 size-3.5 shrink-0 ${
-                                tier.popular ? "text-[#34D399]" : "text-[#059669]"
-                              }`}
-                            />
-                            <span className={tier.popular ? "text-[#E5E7EB]" : "text-[#4B5563]"}>
-                              {feat}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+              {PARTNER_TIERS.map((tier) => (
+                <div
+                  key={tier.name}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
+                    tier.popular
+                      ? "border-[#10B981]/60 bg-[#062820] text-white shadow-md"
+                      : "border-[#DFD9CC] bg-white text-[#141920]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p
+                        className={`font-mono text-[13px] font-bold ${
+                          tier.popular ? "text-[#34D399]" : "text-[#065F46]"
+                        }`}
+                      >
+                        {tier.category}
+                      </p>
+                      {tier.popular && (
+                        <span className="font-mono text-[11px] font-semibold text-[#FBBF24]">
+                          Recommended
+                        </span>
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (tier.monthlyPrice === 0) {
-                          handleOpenModal("Local Retailer Free Onboarding", "Local Retailer");
-                          return;
-                        }
-                        handleOpenPayment({
-                          name: tier.name,
-                          monthlyPrice: tier.monthlyPrice,
-                          features: tier.features,
-                          popular: tier.popular,
-                        });
-                      }}
-                      className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-xs xl:text-sm font-semibold text-center transition cursor-pointer xl:whitespace-nowrap ${
-                        tier.popular
-                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
-                          : "bg-[#141920] text-white hover:bg-[#062820]"
+                    <h4 className="mt-2 font-display text-lg font-bold">{tier.name}</h4>
+
+                    <p
+                      className={`mt-3 pb-4 border-b border-current/10 text-xs leading-relaxed ${
+                        tier.popular ? "text-[#D1FAE5]/90" : "text-[#4B5563]"
                       }`}
                     >
-                      <span>{tier.cta}</span>
-                      <ArrowRight className="size-4 shrink-0" />
-                    </button>
+                      {tier.summary}
+                    </p>
+
+                    <ul className="mt-4 space-y-2.5">
+                      {tier.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2 text-xs leading-relaxed">
+                          <CheckCircle2
+                            className={`mt-0.5 size-3.5 shrink-0 ${
+                              tier.popular ? "text-[#34D399]" : "text-[#059669]"
+                            }`}
+                          />
+                          <span className={tier.popular ? "text-[#E5E7EB]" : "text-[#4B5563]"}>
+                            {feat}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                );
-              })}
+
+                  <a
+                    href={`mailto:partner@civicrewards.co.za?subject=${encodeURIComponent(
+                      `CivicRewards Partner Tier — ${tier.name}`,
+                    )}`}
+                    className={`mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-center transition ${
+                      tier.popular
+                        ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                        : "bg-[#141920] text-white hover:bg-[#062820]"
+                    }`}
+                  >
+                    <Mail className="size-3.5 shrink-0" />
+                    <span>Email partner@civicrewards.co.za</span>
+                  </a>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -1637,22 +1489,6 @@ function Index() {
           </div>
         </div>
       )}
-
-      {/* PAYMENT & RECEIPT MODALS */}
-      <CardPaymentModal
-        isOpen={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
-        selectedTier={selectedPaymentTier}
-        initialBillingCycle={billingCycle}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
-
-      <ReceiptHistoryModal
-        isOpen={receiptHistoryOpen}
-        onClose={() => setReceiptHistoryOpen(false)}
-        receipts={receipts}
-        onSelectReceipt={() => setReceiptHistoryOpen(false)}
-      />
     </div>
   );
 }

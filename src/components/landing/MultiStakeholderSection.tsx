@@ -218,7 +218,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                   {isActive ? (
                     <div className="pointer-events-none absolute left-4 top-4">
                       <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/92 px-3.5 py-1.5 shadow-lg backdrop-blur-md">
-                        <span className="font-mono text-xs font-bold text-[#FBBF24]">
+                        <span className="font-mono text-xs font-bold text-white">
                           {profile.label}
                         </span>
                       </div>
@@ -249,7 +249,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
               />
               <div className="pointer-events-none absolute left-3 top-3">
                 <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/92 px-3 py-1 shadow-lg backdrop-blur-md">
-                  <span className="font-mono text-xs font-bold text-[#FBBF24]">
+                  <span className="font-mono text-xs font-bold text-white">
                     {activeProfile.label}
                   </span>
                 </div>
@@ -319,7 +319,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
                       Verified Proof Metric
                     </p>
-                    <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-[#FBBF24] tabular-nums">
+                    <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
                       {activeProfile.proofMetric}
                     </p>
                   </div>

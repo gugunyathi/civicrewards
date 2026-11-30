@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, CheckCircle2, Store, Sun, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Building2, Store, Sun, Zap } from "lucide-react";
 
 import wealthMerchantsPhoto from "@/assets/images/wealth_local_merchants_1795780571822.jpg";
 import wealthUtilityBondsPhoto from "@/assets/images/wealth_utility_bonds_1795780573240.jpg";
@@ -84,49 +84,28 @@ const INSTRUMENTS: WealthInstrument[] = [
 ];
 
 interface CivicWealthSimulatorProps {
-  points: number;
-  onPointsChange: (pts: number) => void;
   onOpenMerchantModal: () => void;
 }
 
-export function CivicWealthSimulator({
-  points,
-  onPointsChange,
-  onOpenMerchantModal,
-}: CivicWealthSimulatorProps) {
+export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulatorProps) {
   const [selectedId, setSelectedId] = useState<WealthInstrument["id"]>("merchants");
-  const [reservedBanner, setReservedBanner] = useState<string | null>(null);
 
   const selected = INSTRUMENTS.find((i) => i.id === selectedId) ?? INSTRUMENTS[0]!;
   const SelectedIcon = selected.icon;
-  const zarPrincipal = points * 1.25;
-  const estAnnualYieldZar = zarPrincipal * selected.annualRate;
-  const estFiveYearZar = zarPrincipal * Math.pow(1 + selected.annualRate, 5);
-  const eligible = points >= selected.minPoints;
-
-  const handleAction = () => {
-    if (selected.id === "merchants") {
-      onOpenMerchantModal();
-      return;
-    }
-    setReservedBanner(
-      `Allocation preview saved: ${points.toLocaleString()} CivicPoints (R${zarPrincipal.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}) queued for ${selected.title}.`,
-    );
-  };
 
   return (
     <section id="civic-wealth" className="bg-[#000000] text-white py-14 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div className="max-w-2xl">
-            <p className="font-mono text-sm font-bold text-[#FBBF24]">Civic Wealth Engine</p>
+            <p className="font-mono text-sm font-bold text-[#34D399]">Civic Wealth Engine</p>
             <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.03em] bg-gradient-to-b from-white via-white to-[#9CA3AF] bg-clip-text text-transparent text-balance">
               Turn Verified Civic Action Into Real Local Spend &amp; Municipal Yield
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-[#9CA3AF] max-w-md leading-relaxed">
-            Simulate how CivicPoints convert into high-street discounts or fractional fixed-income
-            assets funding South African infrastructure.
+            Explore how verified CivicPoints convert into high-street discounts or fractional
+            fixed-income assets funding South African infrastructure.
           </p>
         </div>
 
@@ -141,18 +120,9 @@ export function CivicWealthSimulator({
                   key={item.id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => {
-                    setSelectedId(item.id);
-                    setReservedBanner(null);
-                  }}
-                  onMouseEnter={() => {
-                    setSelectedId(item.id);
-                    setReservedBanner(null);
-                  }}
-                  onFocus={() => {
-                    setSelectedId(item.id);
-                    setReservedBanner(null);
-                  }}
+                  onClick={() => setSelectedId(item.id)}
+                  onMouseEnter={() => setSelectedId(item.id)}
+                  onFocus={() => setSelectedId(item.id)}
                   className={`group relative overflow-hidden text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus:outline-none ${
                     isSelected
                       ? "flex-[5.4] border border-[#3B82F6] bg-[#0B0F17]"
@@ -200,9 +170,7 @@ export function CivicWealthSimulator({
                   {isSelected ? (
                     <div className="pointer-events-none absolute left-4 top-4">
                       <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/92 px-3.5 py-1.5 shadow-lg backdrop-blur-md">
-                        <span className="font-mono text-xs font-bold text-[#FBBF24]">
-                          {item.title}
-                        </span>
+                        <span className="font-mono text-xs font-bold text-white">{item.title}</span>
                       </div>
                     </div>
                   ) : (
@@ -231,9 +199,7 @@ export function CivicWealthSimulator({
               />
               <div className="pointer-events-none absolute left-3 top-3">
                 <div className="rounded-xl border border-[#34D399]/50 bg-[#0B0F17]/92 px-3 py-1 shadow-lg backdrop-blur-md">
-                  <span className="font-mono text-xs font-bold text-[#FBBF24]">
-                    {selected.title}
-                  </span>
+                  <span className="font-mono text-xs font-bold text-white">{selected.title}</span>
                 </div>
               </div>
             </div>
@@ -246,10 +212,7 @@ export function CivicWealthSimulator({
                     key={item.id}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => {
-                      setSelectedId(item.id);
-                      setReservedBanner(null);
-                    }}
+                    onClick={() => setSelectedId(item.id)}
                     className={`relative h-14 overflow-hidden border transition cursor-pointer ${
                       isSelected ? "border-[#3B82F6]" : "border-white/15 opacity-75"
                     }`}
@@ -273,11 +236,10 @@ export function CivicWealthSimulator({
             </div>
           </div>
 
-          {/* Instrument Text Details + Compact Half-Width Simulator BELOW the Images */}
-          <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0F17] p-4 sm:p-5">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
-              {/* Left 6 Cols: Concise Narrative */}
-              <div className="md:col-span-6 space-y-2">
+          {/* Instrument Details BELOW the Images */}
+          <div className="mt-3 rounded-xl border border-white/10 bg-[#0B0F17] p-5 sm:p-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-2 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#34D399] tabular-nums">
                     {selected.num}
@@ -297,110 +259,29 @@ export function CivicWealthSimulator({
                   <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
                     {selected.title}
                   </h3>
-                  <p className="text-xs font-medium text-[#FBBF24]">{selected.subtitle}</p>
+                  <p className="text-xs font-medium text-[#D1D5DB]">{selected.subtitle}</p>
                 </div>
 
-                <p className="text-xs text-[#D1D5DB] leading-relaxed">{selected.benefit}</p>
-                <p className="text-[11px] text-[#9CA3AF] leading-snug">
+                <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
+                  {selected.benefit}
+                </p>
+                <p className="text-xs text-[#9CA3AF] leading-snug">
                   <span className="font-semibold text-white">Impact:</span> {selected.impact}
                 </p>
               </div>
 
-              {/* Right 6 Cols (Half Width): Compact, Shorter Portfolio Simulator */}
-              <div className="md:col-span-6 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#FBBF24]">
-                      Portfolio Simulator
-                    </span>
-                    <span className="font-mono text-xs font-bold text-white tabular-nums">
-                      {points.toLocaleString()} pts
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1">
-                    {[500, 2500, 10000, 20000].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => {
-                          onPointsChange(preset);
-                          setReservedBanner(null);
-                        }}
-                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] transition cursor-pointer tabular-nums ${
-                          points === preset
-                            ? "border-[#D97706] bg-[#D97706]/25 text-[#FBBF24]"
-                            : "border-white/10 bg-white/5 text-[#9CA3AF] hover:text-white"
-                        }`}
-                      >
-                        {preset >= 1000 ? `${preset / 1000}k` : preset}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <input
-                  type="range"
-                  min={50}
-                  max={25000}
-                  step={50}
-                  value={points}
-                  onChange={(e) => {
-                    onPointsChange(Number(e.target.value));
-                    setReservedBanner(null);
-                  }}
-                  aria-label="Simulated CivicPoints balance"
-                  className="h-1.5 w-full accent-[#D97706] cursor-pointer"
-                />
-
-                <div className="border-y border-white/10 py-2 grid grid-cols-3 divide-x divide-white/10">
-                  <div className="pr-2">
-                    <span className="block text-[10px] font-mono text-[#9CA3AF]">Asset Value</span>
-                    <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
-                      R{zarPrincipal.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div className="px-2">
-                    <span className="block text-[10px] font-mono text-[#9CA3AF]">
-                      {selected.id === "merchants" ? "Savings" : "Annual Yield"}
-                    </span>
-                    <span className="font-mono text-sm sm:text-base font-bold text-[#34D399] tabular-nums">
-                      R{estAnnualYieldZar.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div className="pl-2">
-                    <span className="block text-[10px] font-mono text-[#9CA3AF]">5-Yr Value</span>
-                    <span className="font-mono text-sm sm:text-base font-bold text-[#FBBF24] tabular-nums">
-                      R{estFiveYearZar.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                </div>
-
-                {reservedBanner && (
-                  <div className="rounded-lg border border-[#059669]/40 bg-[#059669]/15 px-2.5 py-1.5 text-[11px] text-[#34D399] flex items-start gap-1.5">
-                    <CheckCircle2 className="size-3.5 shrink-0 mt-0.5" />
-                    <span>{reservedBanner}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-end">
+              {selected.id === "merchants" && (
+                <div className="shrink-0">
                   <button
                     type="button"
-                    disabled={!eligible}
-                    onClick={handleAction}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#D97706] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#B45309] transition disabled:opacity-45 cursor-pointer"
+                    onClick={onOpenMerchantModal}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#047857] transition cursor-pointer whitespace-nowrap"
                   >
-                    <Wallet className="size-3.5" />
-                    <span>
-                      {!eligible
-                        ? `Requires ${selected.minPoints} CivicPoints`
-                        : selected.id === "merchants"
-                          ? "Browse Local Merchant Vouchers"
-                          : "Reserve Allocation Preview"}
-                    </span>
+                    <span>Browse Local Merchant Vouchers</span>
+                    <ArrowRight className="size-4 shrink-0" />
                   </button>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -420,10 +301,7 @@ export function CivicWealthSimulator({
                     role="tab"
                     aria-selected={isSelected}
                     aria-label={`Select ${item.title}`}
-                    onClick={() => {
-                      setSelectedId(item.id);
-                      setReservedBanner(null);
-                    }}
+                    onClick={() => setSelectedId(item.id)}
                     className={`size-2.5 transition cursor-pointer ${
                       isSelected
                         ? "bg-white border border-white"
