@@ -71,9 +71,9 @@ const PARTNER_TRACKS = [
     code: "Track 01 · Municipal Suppliers",
     title: "Gain a measurable SLA edge",
     bullets: [
-      "Live outage telemetry, turnaround analytics, and independent repair verification.",
-      "Qualify for municipal Service Provider Excellence scoring across wards.",
-      "Earn verifiable B-BBEE points under SED and ESD compliance pillars.",
+      "Live outage telemetry & verified repair proof.",
+      "Service Provider Excellence scoring across wards.",
+      "Auditable B-BBEE SED and ESD impact ledger.",
     ],
     cta: "Sponsor Reward Pool",
   },
@@ -82,9 +82,9 @@ const PARTNER_TRACKS = [
     code: "Track 02 · Local Ward Businesses",
     title: "Drive attributed high-street footfall",
     bullets: [
-      "Zero upfront listing fees — attract customers already active in your suburb.",
-      "Ward-locked coupon targeting prevents wasted regional ad spend.",
-      "Recognized as an official Community Champion on ward leaderboards.",
+      "Zero upfront listing fees in your ward.",
+      "Ward-locked coupons with zero ad waste.",
+      "Official Community Champion leaderboard badge.",
     ],
     cta: "List Business Free",
   },
@@ -93,9 +93,9 @@ const PARTNER_TRACKS = [
     code: "Track 03 · Corporate Advertisers",
     title: "Reach high-intent South African households",
     bullets: [
-      "Target placements by province, metro, or high-density residential ward.",
-      "Ideal context for solar, backup power, home security, and retail banking.",
-      "Transparent ESG impact ledger documenting measurable infrastructure fixes.",
+      "Target by province, metro, or residential ward.",
+      "Built for solar, security, retail, and banking.",
+      "Transparent ESG impact backed by real fixes.",
     ],
     cta: "Book Ad Inventory",
   },
@@ -105,7 +105,6 @@ interface PartnerTier {
   name: string;
   category: string;
   summary: string;
-  features: string[];
   popular?: boolean;
 }
 
@@ -114,48 +113,28 @@ const PARTNER_TIERS: PartnerTier[] = [
     name: "Local Retailer",
     category: "Ward SME",
     summary:
-      "Built for independent neighborhood shops, cafés, bakeries, and hardware stores looking to convert local civic engagement into repeat walk-in traffic.",
-    features: [
-      "Ward-locked offer & voucher listing",
-      "Local leaderboard partner visibility",
-      "Redemption & footfall analytics",
-    ],
+      "Publish ward-locked vouchers and track walk-in redemptions with local leaderboard visibility.",
     popular: false,
   },
   {
     name: "Ward Sponsor",
     category: "Single Ward",
     summary:
-      "Designed for community-focused brands and service providers sponsoring verified infrastructure reporting and rewards within a dedicated ward.",
-    features: [
-      "Exclusive banner placement in 1 ward",
-      "Monthly ward resolution telemetry report",
-      "Community Champion verification seal",
-    ],
+      "Sponsor a dedicated ward with exclusive banner placement, monthly telemetry, and a Community Champion seal.",
     popular: false,
   },
   {
     name: "Regional Supplier",
     category: "Metro Fleet",
     summary:
-      "Tailored for municipal engineering contractors and infrastructure suppliers seeking live outage telemetry, SLA proof, and auditable B-BBEE SED/ESD impact.",
-    features: [
-      "Live fault telemetry across 1 metro region",
-      "B-BBEE SED / ESD impact certificate",
-      "Priority SLA closure verification",
-    ],
+      "Unlock metro-wide fault telemetry, priority SLA closure verification, and B-BBEE SED / ESD certificates.",
     popular: true,
   },
   {
     name: "Metro Corporate",
     category: "National / Enterprise",
     summary:
-      "Structured for insurers, banks, energy providers, and national retailers deploying targeted campaigns, risk feeds, and ESG programs across multiple metros.",
-    features: [
-      "Multi-metro & national ad inventory",
-      "Custom ESG & risk intelligence feeds",
-      "Dedicated ERP & API webhook integration",
-    ],
+      "Deploy multi-metro inventory, custom ESG & risk intelligence feeds, and dedicated ERP / API webhooks.",
     popular: false,
   },
 ];
@@ -273,7 +252,23 @@ const MERCHANT_DEALS = [
   },
 ];
 
-const TESTIMONIALS = [
+interface Testimonial {
+  quote: string;
+  name: string;
+  role: string;
+  metro: string;
+  image?: string;
+}
+
+const TESTIMONIALS: Testimonial[] = [
+  {
+    quote:
+      "CivicRewards cut four hours daily of manual outage report triage from my schedule, saving me time to focus directly on assisting residents with real service delivery issues.",
+    name: "Councillor Mark Van Der Merwe",
+    role: "Ward 115",
+    metro: "City of Johannesburg",
+    image: "/assets/aistudio/image_739836aa_82c30e0e.jpg",
+  },
   {
     quote:
       "Our SED spend finally carries auditable proof. Sponsoring ward reward pools accelerated outage verification and cut repeat street-fault complaints within two quarters.",
@@ -370,6 +365,7 @@ function Index() {
   const [activeTrackTab, setActiveTrackTab] = useState<"suppliers" | "businesses" | "corporate">(
     "suppliers",
   );
+  const [activeTierTab, setActiveTierTab] = useState<string>("Local Retailer");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Modal & Inquiry State
@@ -795,19 +791,19 @@ function Index() {
           </div>
         </section>
 
-        {/* 10. PARTNERSHIP TRACKS & PARTNER TIERS */}
+        {/* 10. PARTNERSHIP TRACKS & PARTNER TIERS (MINIMAL) */}
         <section
           id="partners"
-          className="border-b border-[#DFD9CC] bg-[#F5F2EB] py-16 sm:py-22 text-[#141920]"
+          className="border-b border-[#DFD9CC] bg-[#F5F2EB] py-10 sm:py-12 text-[#141920]"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-              <div className="max-w-2xl">
-                <p className="font-mono text-sm font-bold text-[#065F46]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+              <div>
+                <p className="font-mono text-xs font-bold text-[#065F46]">
                   Partnership Tracks &amp; Tiers
                 </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141920] text-balance">
-                  Fund Service Delivery. Capture Measurable Commercial &amp; ESG Returns.
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#141920]">
+                  Fund Service Delivery. Capture Commercial &amp; ESG Returns.
                 </h2>
               </div>
 
@@ -829,7 +825,7 @@ function Index() {
                     role="tab"
                     aria-selected={activeTrackTab === tab.id}
                     onClick={() => setActiveTrackTab(tab.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
                       activeTrackTab === tab.id
                         ? "bg-[#062820] text-white shadow-sm"
                         : "text-[#4B5563] hover:text-[#141920]"
@@ -841,48 +837,51 @@ function Index() {
               </div>
             </div>
 
-            {/* Selected Partnership Track */}
-            <div className="mb-14">
+            {/* Compact Selected Track Row */}
+            <div className="mb-7">
               {filteredTracks.map((track) => {
                 const isSuppliers = track.id === "suppliers";
                 return (
                   <div
                     key={track.id}
-                    className={`flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-2xl border p-6 sm:p-8 ${
+                    className={`flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border p-4 sm:p-5 ${
                       isSuppliers
-                        ? "border-[#0D4437] bg-[#062820] text-white shadow-sm"
+                        ? "border-[#0D4437] bg-[#062820] text-white"
                         : "border-[#DFD9CC] bg-white text-[#141920]"
                     }`}
                   >
-                    <div className="flex-1 min-w-0 max-w-3xl">
-                      <p
-                        className={`font-mono text-[13px] font-bold ${
-                          isSuppliers
-                            ? "text-[#34D399]"
-                            : track.id === "corporate"
-                              ? "text-[#92400E]"
-                              : "text-[#065F46]"
-                        }`}
-                      >
-                        {track.code}
-                      </p>
-                      <h3
-                        className={`mt-1.5 font-display text-2xl font-bold ${
-                          isSuppliers ? "text-white" : "text-[#141920]"
-                        }`}
-                      >
-                        {track.title}
-                      </h3>
-                      <ul className="mt-4 space-y-2.5">
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span
+                          className={`font-mono text-xs font-bold ${
+                            isSuppliers
+                              ? "text-[#34D399]"
+                              : track.id === "corporate"
+                                ? "text-[#92400E]"
+                                : "text-[#065F46]"
+                          }`}
+                        >
+                          {track.code}
+                        </span>
+                        <h3
+                          className={`font-display text-lg font-bold ${
+                            isSuppliers ? "text-white" : "text-[#141920]"
+                          }`}
+                        >
+                          {track.title}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap gap-x-5 gap-y-1.5">
                         {track.bullets.map((bullet) => (
-                          <li
+                          <span
                             key={bullet}
-                            className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+                            className={`inline-flex items-center gap-1.5 text-xs ${
                               isSuppliers ? "text-[#D1FAE5]/90" : "text-[#4B5563]"
                             }`}
                           >
                             <CheckCircle2
-                              className={`mt-0.5 size-4 shrink-0 ${
+                              className={`size-3.5 shrink-0 ${
                                 isSuppliers
                                   ? "text-[#34D399]"
                                   : track.id === "corporate"
@@ -891,133 +890,131 @@ function Index() {
                               }`}
                             />
                             <span>{bullet}</span>
-                          </li>
+                          </span>
                         ))}
-                      </ul>
+                      </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleOpenModal(track.cta, track.code)}
-                      className={`inline-flex w-full md:w-auto items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition cursor-pointer shrink-0 sm:whitespace-nowrap ${
+                      className={`inline-flex w-full md:w-auto items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap ${
                         isSuppliers
                           ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                           : "bg-[#062820] text-white hover:bg-[#065F46]"
                       }`}
                     >
                       <span>{track.cta}</span>
-                      <ArrowRight className="size-4 shrink-0" />
+                      <ArrowRight className="size-3.5 shrink-0" />
                     </button>
                   </div>
                 );
               })}
             </div>
 
-            {/* Partner Tiers Header & Direct Email Reach-Out */}
-            <div
-              id="tiers"
-              className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-[#DFD9CC] pt-12 mb-8"
-            >
-              <div className="max-w-2xl">
-                <h3 className="font-display text-2xl font-bold tracking-tight text-[#141920]">
-                  Partner Tiers
-                </h3>
-                <p className="mt-1 text-sm text-[#4B5563]">
-                  Explore how each partnership tier supports ward-level service delivery, local
-                  commerce, and ESG impact. Reach out directly to configure your rollout.
-                </p>
-              </div>
+            {/* Tabbed Loyalty Partner Tiers */}
+            <div id="tiers" className="border-t border-[#DFD9CC] pt-6">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold tracking-tight text-[#141920]">
+                    Loyalty Partner Tiers
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
+                    Select a tier to view scope and reach out directly to configure your rollout.
+                  </p>
+                </div>
 
-              <a
-                href="mailto:partner@civicrewards.co.za?subject=CivicRewards%20Partnership%20Inquiry"
-                className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-[#065F46]/30 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#062820] transition hover:border-[#062820] hover:bg-[#062820] hover:text-white whitespace-nowrap"
-              >
-                <Mail className="size-4 shrink-0" />
-                <span>partner@civicrewards.co.za</span>
-              </a>
-            </div>
-
-            {/* 4-Column Partner Tiers Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {PARTNER_TIERS.map((tier) => (
                 <div
-                  key={tier.name}
-                  className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
-                    tier.popular
-                      ? "border-[#10B981]/60 bg-[#062820] text-white shadow-md"
-                      : "border-[#DFD9CC] bg-white text-[#141920]"
-                  }`}
+                  role="tablist"
+                  aria-label="Filter loyalty partner tiers"
+                  className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <p
-                        className={`font-mono text-[13px] font-bold ${
-                          tier.popular ? "text-[#34D399]" : "text-[#065F46]"
-                        }`}
-                      >
-                        {tier.category}
-                      </p>
-                      {tier.popular && (
-                        <span className="font-mono text-[11px] font-semibold text-[#FBBF24]">
-                          Recommended
-                        </span>
-                      )}
-                    </div>
-
-                    <h4 className="mt-2 font-display text-lg font-bold">{tier.name}</h4>
-
-                    <p
-                      className={`mt-3 pb-4 border-b border-current/10 text-xs leading-relaxed ${
-                        tier.popular ? "text-[#D1FAE5]/90" : "text-[#4B5563]"
+                  {PARTNER_TIERS.map((tier) => (
+                    <button
+                      key={tier.name}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTierTab === tier.name}
+                      onClick={() => setActiveTierTab(tier.name)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
+                        activeTierTab === tier.name
+                          ? "bg-[#062820] text-white shadow-sm"
+                          : "text-[#4B5563] hover:text-[#141920]"
                       }`}
                     >
-                      {tier.summary}
-                    </p>
+                      {tier.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                    <ul className="mt-4 space-y-2.5">
-                      {tier.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-xs leading-relaxed">
-                          <CheckCircle2
-                            className={`mt-0.5 size-3.5 shrink-0 ${
-                              tier.popular ? "text-[#34D399]" : "text-[#059669]"
-                            }`}
-                          />
-                          <span className={tier.popular ? "text-[#E5E7EB]" : "text-[#4B5563]"}>
-                            {feat}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <a
-                    href={`mailto:partner@civicrewards.co.za?subject=${encodeURIComponent(
-                      `CivicRewards Partner Tier — ${tier.name}`,
-                    )}`}
-                    className={`mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold text-center transition ${
+              {(() => {
+                const tier =
+                  PARTNER_TIERS.find((t) => t.name === activeTierTab) ?? PARTNER_TIERS[0]!;
+                return (
+                  <div
+                    className={`flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-xl border p-4 sm:p-5 ${
                       tier.popular
-                        ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
-                        : "bg-[#141920] text-white hover:bg-[#062820]"
+                        ? "border-[#10B981]/60 bg-[#062820] text-white"
+                        : "border-[#DFD9CC] bg-white text-[#141920]"
                     }`}
                   >
-                    <Mail className="size-3.5 shrink-0" />
-                    <span>Email partner@civicrewards.co.za</span>
-                  </a>
-                </div>
-              ))}
+                    <div className="min-w-0 max-w-3xl space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span
+                          className={`font-mono text-xs font-bold ${
+                            tier.popular ? "text-[#34D399]" : "text-[#065F46]"
+                          }`}
+                        >
+                          {tier.category}
+                        </span>
+                        <h4 className="font-display text-lg font-bold">{tier.name}</h4>
+                        {tier.popular && (
+                          <span className="font-mono text-[11px] font-semibold text-[#FBBF24]">
+                            Recommended
+                          </span>
+                        )}
+                      </div>
+
+                      <p
+                        className={`text-xs sm:text-sm leading-relaxed ${
+                          tier.popular ? "text-[#D1FAE5]/90" : "text-[#4B5563]"
+                        }`}
+                      >
+                        {tier.summary}
+                      </p>
+                    </div>
+
+                    <a
+                      href={`mailto:partner@civicrewards.co.za?subject=${encodeURIComponent(
+                        `CivicRewards Loyalty Partner Tier — ${tier.name}`,
+                      )}`}
+                      className={`inline-flex w-full md:w-auto items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition shrink-0 whitespace-nowrap ${
+                        tier.popular
+                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
+                          : "bg-[#062820] text-white hover:bg-[#065F46]"
+                      }`}
+                    >
+                      <Mail className="size-3.5 shrink-0" />
+                      <span>Reach out · partner@civicrewards.co.za</span>
+                      <ArrowUpRight className="size-3.5 shrink-0" />
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </section>
 
-        {/* 11. EXECUTIVE PROOF & GOVERNANCE FAQ */}
+        {/* 11. TESTIMONIALS & GOVERNANCE FAQ */}
         <section className="border-b border-white/10 bg-[#0D1422] py-16 sm:py-22 text-white">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Editorial Header Bar */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8 mb-10">
               <div className="max-w-2xl">
-                <p className="font-mono text-sm font-bold text-[#38BDF8]">Executive Proof</p>
+                <p className="font-mono text-sm font-bold text-[#38BDF8]">Testimonials</p>
                 <h2 className="mt-2 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white text-balance">
-                  Trusted by Infrastructure &amp; Transformation Leaders
+                  Trusted by Ward Leaders &amp; Infrastructure Partners
                 </h2>
               </div>
 
@@ -1031,7 +1028,7 @@ function Index() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              {/* Left 6 Cols: Executive Voices */}
+              {/* Left 6 Cols: Testimonials */}
               <div className="lg:col-span-6 space-y-5">
                 {TESTIMONIALS.map((item) => (
                   <blockquote
@@ -1047,10 +1044,19 @@ function Index() {
                     <p className="text-sm sm:text-base text-[#F1F5F9] leading-relaxed">
                       {item.quote}
                     </p>
-                    <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white">{item.name}</p>
-                        <p className="text-xs text-[#94A3B8]">{item.role}</p>
+                    <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        {item.image && (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="size-14 rounded-xl object-cover object-[center_20%] border border-white/20 shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-white">{item.name}</p>
+                          <p className="text-xs text-[#94A3B8]">{item.role}</p>
+                        </div>
                       </div>
                       <span className="font-mono text-[11px] font-semibold text-[#38BDF8]">
                         {item.metro}
@@ -1060,20 +1066,20 @@ function Index() {
                 ))}
               </div>
 
-              {/* Right 6 Cols: Governance & Mechanics Accordion */}
-              <div className="lg:col-span-6">
-                <div className="mb-4 flex items-center justify-between gap-2">
+              {/* Right 6 Cols: Distinct Light-Themed Governance & Mechanics FAQ */}
+              <div className="lg:col-span-6 rounded-2xl border border-[#DFD9CC] bg-[#F5F2EB] p-6 sm:p-7 text-[#141920] shadow-lg">
+                <div className="mb-5 flex items-center justify-between gap-2">
                   <div>
-                    <p className="font-mono text-xs font-bold text-[#FBBF24]">
+                    <p className="font-mono text-xs font-bold text-[#065F46]">
                       Governance &amp; Mechanics
                     </p>
-                    <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#141920]">
                       Frequently Asked Questions
                     </h3>
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#101827] divide-y divide-white/10">
+                <div className="overflow-hidden rounded-xl border border-[#DFD9CC] bg-white divide-y divide-[#E5E7EB]">
                   {FAQS.map((faq, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
@@ -1082,22 +1088,22 @@ function Index() {
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                          className="flex w-full items-start sm:items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-white/[0.04] cursor-pointer"
+                          className="flex w-full items-start sm:items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#F9FAFB] cursor-pointer"
                         >
                           <div className="flex items-start gap-3 min-w-0">
-                            <span className="font-mono text-xs font-bold text-[#FBBF24] tabular-nums pt-0.5 shrink-0">
+                            <span className="font-mono text-xs font-bold text-[#059669] tabular-nums pt-0.5 shrink-0">
                               0{idx + 1}.
                             </span>
-                            <span className="text-sm font-semibold text-white">{faq.q}</span>
+                            <span className="text-sm font-semibold text-[#111827]">{faq.q}</span>
                           </div>
                           <ChevronDown
-                            className={`size-4 shrink-0 text-[#94A3B8] transition-transform duration-200 mt-0.5 sm:mt-0 ${
-                              isOpen ? "rotate-180 text-[#38BDF8]" : ""
+                            className={`size-4 shrink-0 text-[#6B7280] transition-transform duration-200 mt-0.5 sm:mt-0 ${
+                              isOpen ? "rotate-180 text-[#059669]" : ""
                             }`}
                           />
                         </button>
                         {isOpen && (
-                          <div className="px-5 pb-5 pl-11 text-sm text-[#CBD5E1] leading-relaxed">
+                          <div className="px-5 pb-5 pl-11 text-sm text-[#4B5563] leading-relaxed">
                             {faq.a}
                           </div>
                         )}
