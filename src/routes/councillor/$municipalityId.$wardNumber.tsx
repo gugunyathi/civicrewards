@@ -2,14 +2,20 @@ import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import {
+  Activity,
   ArrowLeft,
+  ArrowRight,
   BarChart3,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
   Facebook,
   FileCheck2,
+  Globe,
   Home,
   Instagram,
   Linkedin,
-  Map as MapIcon,
+  MapPin,
   Moon,
   ShieldCheck,
   Smartphone,
@@ -39,15 +45,20 @@ import {
   MUNICIPALITY_BADGES,
   PartyEmblem,
   getCouncillorInitials as getInitials,
+  getPartyEditorialStyle,
   getPartyTheme,
 } from "@/components/councillor/partyTheme";
 import { useDirectoryTheme } from "@/components/councillor/useDirectoryTheme";
 import { WardTabPanel } from "@/components/councillor/WardTabPanel";
 import { ProofOfAddressTabPanel } from "@/components/councillor/ProofOfAddressTabPanel";
 
+import type { Ward115ViewId } from "@/components/councillor/ward115/Experience";
+
 const ChartsTabPanel = lazy(() =>
   import("@/components/councillor/ChartsTabPanel").then((m) => ({ default: m.ChartsTabPanel })),
 );
+
+const Ward115PersonalPage = lazy(() => import("@/components/councillor/ward115/Experience"));
 
 type CouncillorCardTab = "councillor" | "ward" | "charts" | "poa";
 
@@ -169,7 +180,7 @@ function WardProfilePage() {
   const [channels, setChannels] = useState<WardCommunityChannel[]>([]);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<CouncillorCardTab>("councillor");
+  const [markView, setMarkView] = useState<Ward115ViewId>("overview");
   const [activity, setActivity] = useState<PublicWardActivityPayload | null>(null);
   const [showSamplePreview, setShowSamplePreview] = useState(false);
   const [jumpQuery, setJumpQuery] = useState("");
@@ -177,7 +188,7 @@ function WardProfilePage() {
   useEffect(() => {
     setSummary("loading");
     setAvatarFailed(false);
-    setActiveTab("councillor");
+    setMarkView("overview");
     setShowSamplePreview(false);
     setActivity(null);
     setJumpQuery("");
@@ -377,12 +388,17 @@ function WardProfilePage() {
     }
   };
 
+  const openSection = (tab: CouncillorCardTab) => {
+    setMarkView(tab);
+  };
+
   return (
     <div
+      style={getPartyEditorialStyle(partyTheme)}
       className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
         isDark
-          ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
-          : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
+          ? "bg-[#0B0F17] text-white selection:bg-[var(--ward-sky)] selection:text-[var(--ward-navy)]"
+          : "bg-[#F5F2EB] text-[#141920] selection:bg-[var(--ward-royal)] selection:text-white"
       }`}
     >
       <header
@@ -390,7 +406,7 @@ function WardProfilePage() {
           isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/councillor"
@@ -489,25 +505,29 @@ function WardProfilePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-3 sm:px-6 pt-5 sm:pt-7 pb-24 sm:pb-12">
-        {/* Predictive Quick-Jump Search Bar */}
-        <div className="mx-auto max-w-[680px] mb-4">
-          <PredictiveSearchInput
-            size="sm"
-            value={jumpQuery}
-            onChange={setJumpQuery}
-            localSuggestions={localJumpSuggestions}
-            onSelectSuggestion={handleSelectJump}
-            scope="all"
-            municipalityId={municipalityId}
-            isDark={isDark}
-            placeholder="Quick-jump: search another ward, councillor, suburb, or 2026 candidate..."
-          />
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-24 sm:pb-14">
+        {/* Predictive Quick-Jump Search Bar (section navigation lives in the editorial top navbar) */}
+        <div className="mb-5 flex flex-col gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div className="lg:col-span-12">
+              <PredictiveSearchInput
+                size="sm"
+                value={jumpQuery}
+                onChange={setJumpQuery}
+                localSuggestions={localJumpSuggestions}
+                onSelectSuggestion={handleSelectJump}
+                scope="all"
+                municipalityId={municipalityId}
+                isDark={isDark}
+                placeholder="Quick-jump: search another ward, councillor, suburb, or 2026 candidate..."
+              />
+            </div>
+          </div>
         </div>
 
         {summary === "loading" && (
           <div
-            className={`mx-auto max-w-[680px] rounded-2xl border p-10 text-center ${
+            className={`rounded-2xl border p-12 text-center ${
               isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
@@ -519,7 +539,7 @@ function WardProfilePage() {
 
         {summary === null && (
           <div
-            className={`mx-auto max-w-[680px] rounded-2xl border p-8 text-center ${
+            className={`rounded-2xl border p-10 text-center ${
               isDark ? "border-white/10 bg-[#0D1422]" : "border-[#DFD9CC] bg-white"
             }`}
           >
@@ -544,58 +564,27 @@ function WardProfilePage() {
           </div>
         )}
 
-        {summary && summary !== "loading" && (
-          <div className="space-y-5">
-            {/* Navigation Tabs Directly Above Councillor Card */}
-            <div className="mx-auto max-w-[680px]">
-              <nav
-                aria-label="Councillor Card Sections"
-                className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5 border ${
-                  isDark ? "bg-[#0D1422] border-white/10" : "bg-[#EBE6DA] border-[#DFD9CC]"
-                }`}
-              >
-                {(
-                  [
-                    { id: "councillor", label: "Councillor", icon: User },
-                    { id: "ward", label: "Ward", icon: MapIcon },
-                    { id: "charts", label: "Charts", icon: BarChart3 },
-                    { id: "poa", label: "Proof Of Address", icon: FileCheck2 },
-                  ] as const
-                ).map((item) => {
-                  const Icon = item.icon;
-                  const active = activeTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveTab(item.id)}
-                      aria-current={active ? "page" : undefined}
-                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
-                        active
-                          ? isDark
-                            ? "bg-[#10B981] text-[#041B15]"
-                            : "bg-[#062820] text-white"
-                          : isDark
-                            ? "text-slate-300 hover:bg-white/5 hover:text-white"
-                            : "text-[#4B5563] hover:bg-white/60 hover:text-[#141920]"
-                      }`}
-                    >
-                      <Icon className="size-3.5 sm:size-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
+        {(() => {
+          if (!summary || summary === "loading") return null;
 
-            {activeTab === "councillor" && (
-              <div className="mx-auto max-w-[680px] space-y-5">
-                {/* Ward Councillor Card (shared template customized per party, portrait, and contacts) */}
+          const w115Card = isDark
+            ? "rounded-[3px] border border-[var(--ward-sapphire)]/35 bg-[var(--ward-pager-bg)] text-[var(--ward-ivory)]"
+            : "rounded-[3px] border border-[var(--ward-border)] bg-white text-[var(--ward-navy)]";
+
+          const w115InnerTile = isDark
+            ? "rounded-[2px] border border-[var(--ward-sapphire)]/30 bg-[var(--ward-navy)]"
+            : "rounded-[2px] border border-[var(--ward-border)] bg-[var(--ward-ivory)]/75";
+
+          const councillorWorkspaceContent = (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Primary Left Column: Councillor Card & Ward Suburbs */}
+              <div className="lg:col-span-7 space-y-5">
+                {/* Ward Councillor Card */}
                 <div
-                  className={`rounded-2xl overflow-hidden border transition-colors ${
+                  className={`overflow-hidden border transition-colors ${
                     isDark
-                      ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
-                      : "bg-white border-[#e2e8f0] text-[#0f172a] shadow-[0_10px_25px_rgba(13,43,86,0.12)]"
+                      ? "rounded-[3px] bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)]"
+                      : "rounded-[3px] bg-white border-[var(--ward-border)] text-[var(--ward-navy)]"
                   }`}
                 >
                   {/* Top Banner */}
@@ -621,7 +610,7 @@ function WardProfilePage() {
                           {partyTheme.slogan}
                         </span>
                         <span className="text-white/45 hidden sm:inline">•</span>
-                        <span className="ward-badge font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95">
+                        <span className="ward-badge text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95 ward115-font-mono">
                           {wardBadge}
                         </span>
                       </div>
@@ -638,7 +627,9 @@ function WardProfilePage() {
                   {/* Profile Section */}
                   <div
                     className={`flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b transition-colors ${
-                      isDark ? "bg-[#161b22] border-slate-800" : "bg-white border-[#f1f5f9]"
+                      isDark
+                        ? "bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/30"
+                        : "bg-white border-[var(--ward-border)]"
                     }`}
                   >
                     {avatarSrc && !avatarFailed ? (
@@ -647,7 +638,9 @@ function WardProfilePage() {
                         alt={displayName}
                         onError={() => setAvatarFailed(true)}
                         className="size-24 rounded-full object-cover object-top border-[3px] shrink-0"
-                        style={{ borderColor: isDark ? partyTheme.darkAccent : partyTheme.accent }}
+                        style={{
+                          borderColor: isDark ? partyTheme.darkAccent : partyTheme.accent,
+                        }}
                       />
                     ) : (
                       <div
@@ -667,15 +660,15 @@ function WardProfilePage() {
 
                     <div className="min-w-0 flex-1">
                       <h2
-                        className={`font-display m-0 mb-1 text-[1.3rem] sm:text-[1.45rem] font-extrabold leading-snug ${
-                          isDark ? "text-white" : "text-[#0f172a]"
+                        className={`m-0 mb-1 leading-snug ward115-font-serif text-2xl sm:text-[1.9rem] ${
+                          isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
                         }`}
                       >
                         {displayName}
                       </h2>
                       <p
-                        className={`m-0 mb-2.5 text-[0.9rem] leading-snug ${
-                          isDark ? "text-slate-300" : "text-[#475569]"
+                        className={`m-0 mb-3 text-[0.88rem] leading-snug ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
                         }`}
                       >
                         {subtitle}
@@ -687,10 +680,10 @@ function WardProfilePage() {
                             href={formatWaHref(whatsappDisplay)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`max-w-full break-words no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`max-w-full break-words no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
-                                : "bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/30"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             WhatsApp: {whatsappDisplay}
@@ -702,10 +695,10 @@ function WardProfilePage() {
                               ward: summary.wardNumber,
                               municipality: summary.municipalityId,
                             }}
-                            className={`max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`max-w-full no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20"
-                                : "bg-[#dcfce7]/75 text-[#166534] hover:bg-[#dcfce7]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/30"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             WhatsApp: Not yet listed
@@ -715,10 +708,10 @@ function WardProfilePage() {
                         {emailDisplay ? (
                           <a
                             href={`mailto:${emailDisplay}`}
-                            className={`max-w-full break-all sm:break-normal no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`max-w-full break-all sm:break-normal no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
-                                : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-ivory)] border-[var(--ward-sapphire)]/45 hover:bg-[var(--ward-sapphire)]/30"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-navy)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             {emailDisplay}
@@ -730,10 +723,10 @@ function WardProfilePage() {
                               ward: summary.wardNumber,
                               municipality: summary.municipalityId,
                             }}
-                            className={`max-w-full no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`max-w-full no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-sky-500/10 text-sky-300 border border-sky-500/25 hover:bg-sky-500/20"
-                                : "bg-[#eff6ff]/80 text-[#1d4ed8] hover:bg-[#eff6ff]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-mist)] border-[var(--ward-sapphire)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-secondary)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             Email: Not yet listed
@@ -745,10 +738,10 @@ function WardProfilePage() {
                             href={`https://x.com/${summary.twitterHandle}`}
                             target="_blank"
                             rel="noreferrer"
-                            className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`inline-flex items-center gap-1 no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"
-                                : "bg-[#f1f5f9] text-[#0f172a] hover:bg-[#e2e8f0]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-ivory)] border-[var(--ward-sapphire)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-navy)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             <Twitter className="size-3.5" /> X
@@ -759,10 +752,10 @@ function WardProfilePage() {
                             href={summary.facebookUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`inline-flex items-center gap-1 no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
-                                : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             <Facebook className="size-3.5" /> Facebook
@@ -773,10 +766,10 @@ function WardProfilePage() {
                             href={`https://instagram.com/${summary.instagramHandle}`}
                             target="_blank"
                             rel="noreferrer"
-                            className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`inline-flex items-center gap-1 no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-pink-500/15 text-pink-300 border border-pink-500/30 hover:bg-pink-500/25"
-                                : "bg-[#fdf2f8] text-[#be185d] hover:bg-[#fce7f3]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-ivory)] border-[var(--ward-sapphire)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-navy)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             <Instagram className="size-3.5" /> Instagram
@@ -787,10 +780,10 @@ function WardProfilePage() {
                             href={summary.linkedinUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className={`inline-flex items-center gap-1 no-underline text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition ${
+                            className={`inline-flex items-center gap-1 no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition ${
                               isDark
-                                ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
-                                : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                                ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                                : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                             }`}
                           >
                             <Linkedin className="size-3.5" /> LinkedIn
@@ -803,18 +796,23 @@ function WardProfilePage() {
                   {/* QR & Telegram Channels Grid */}
                   <div
                     className={`grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 transition-colors ${
-                      isDark ? "bg-[#0f1723]" : "bg-[#f8fafc]"
+                      isDark ? "bg-[var(--ward-navy)]" : "bg-[var(--ward-ivory)]"
                     }`}
                   >
                     <div
-                      className={`p-3 rounded-[12px] text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors ${
-                        isDark ? "bg-[#161b22] border-slate-700/80" : "bg-white border-[#e2e8f0]"
+                      className={`p-3 text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors ${
+                        isDark
+                          ? "rounded-[2px] bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/35"
+                          : "rounded-[2px] bg-white border-[var(--ward-border)]"
                       }`}
                     >
-                      <span className="block w-full bg-[#e11d48] text-white font-extrabold text-[0.75rem] py-1 px-2 rounded-[6px] mb-2 tracking-wide">
+                      <span
+                        className="block w-full text-white font-extrabold text-[0.72rem] py-1 px-2 mb-2 tracking-wide rounded-[2px] ward115-font-mono"
+                        style={{ backgroundColor: partyTheme.editorial.royal }}
+                      >
                         SCAN TO JOIN
                       </span>
-                      <div className={isDark ? "bg-white p-1.5 rounded-lg" : ""}>
+                      <div className={isDark ? "bg-white p-1.5 rounded-[2px]" : ""}>
                         {isWard115Coj ? (
                           <img
                             src="/assets/aistudio/mark_qr_code_bf777717.jpeg"
@@ -828,14 +826,14 @@ function WardProfilePage() {
                             className="size-[130px] object-contain mx-auto"
                           />
                         ) : (
-                          <div className="size-[130px] mx-auto rounded-lg bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
+                          <div className="size-[130px] mx-auto rounded-[2px] bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
                             QR Loading…
                           </div>
                         )}
                       </div>
                       <p
                         className={`text-[0.72rem] mt-1.5 mb-0 leading-snug ${
-                          isDark ? "text-slate-300" : "text-[#64748b]"
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
                         }`}
                       >
                         Point your phone camera to open Telegram
@@ -844,33 +842,28 @@ function WardProfilePage() {
 
                     <div className="min-w-0">
                       <h3
-                        className="font-display m-0 mb-1.5 text-[1.05rem] sm:text-[1.1rem] font-extrabold"
-                        style={{ color: isDark ? partyTheme.darkAccent : partyTheme.accent }}
+                        className={`m-0 mb-1.5 ward115-font-serif text-xl sm:text-2xl leading-tight ${
+                          isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+                        }`}
                       >
                         Ward {summary.wardNumber} Telegram Groups
                       </h3>
                       <p
-                        className={`text-[0.8rem] m-0 mb-3 leading-[1.4] ${
-                          isDark ? "text-slate-300" : "text-[#475569]"
+                        className={`text-[0.8rem] m-0 mb-3 leading-[1.45] ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
                         }`}
                       >
                         1. Log issue with {connectDeskName} for a Ref #.
                         <br />
-                        2. Join your area channel below or{" "}
-                        {isWard115Coj ? (
-                          <>
-                            WhatsApp{" "}
-                            <strong className={isDark ? "text-white" : "text-ink"}>JOIN115</strong>:
-                          </>
-                        ) : (
-                          <>
-                            WhatsApp{" "}
-                            <strong className={isDark ? "text-white" : "text-ink"}>
-                              JOIN{summary.wardNumber}
-                            </strong>
-                            :
-                          </>
-                        )}
+                        2. Join your area channel below or WhatsApp{" "}
+                        <strong
+                          className={`ward115-font-mono ${
+                            isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-royal)]"
+                          }`}
+                        >
+                          JOIN{summary.wardNumber}
+                        </strong>
+                        :
                       </p>
 
                       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
@@ -881,7 +874,7 @@ function WardProfilePage() {
                               href={btn.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                              className="text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 text-center transition-colors block truncate rounded-[2px] bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] ward115-font-mono"
                             >
                               {btn.label}
                             </a>
@@ -889,7 +882,7 @@ function WardProfilePage() {
                             <Link
                               key={btn.label}
                               to={btn.href}
-                              className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                              className="text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 text-center transition-colors block truncate rounded-[2px] bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] ward115-font-mono"
                             >
                               {btn.label}
                             </Link>
@@ -900,136 +893,481 @@ function WardProfilePage() {
                   </div>
                 </div>
 
-                {/* Secondary Councillor / Resident Action Row */}
-                <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                  <div
-                    className={`flex flex-wrap items-center gap-2.5 text-xs ${
-                      isDark ? "text-slate-400" : "text-[#4B5563]"
-                    }`}
-                  >
-                    {summary.openReportCount != null && (
-                      <span
-                        className={`font-mono font-semibold tabular-nums ${
-                          isDark ? "text-[#38BDF8]" : "text-[#065F46]"
+                {/* Covered Areas & Municipal Channels Strip */}
+                <div className={`p-4 sm:p-5 transition-colors ${w115Card}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                      <MapPin
+                        className={`size-4 ${
+                          isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-royal)]"
+                        }`}
+                      />
+                      <h3
+                        className={`ward115-font-serif text-xl leading-none ${
+                          isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
                         }`}
                       >
-                        {summary.openReportCount} Active Reports
-                      </span>
-                    )}
-                    <Link
-                      to="/ReportApp"
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${
+                        Covered Suburbs &amp; Ward Scope
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openSection("ward")}
+                      className={`inline-flex items-center gap-1 text-xs font-bold cursor-pointer transition ${
                         isDark
-                          ? "bg-[#0D1422] text-slate-200 hover:border-emerald-400/50 border-white/15"
-                          : "bg-white text-[#141920] hover:border-[#065F46] hover:text-[#065F46] border-[#DFD9CC]"
+                          ? "text-[var(--ward-sky)] hover:text-white"
+                          : "text-[var(--ward-royal)] hover:text-[var(--ward-sapphire)]"
                       }`}
                     >
-                      Log a Ward {summary.wardNumber} Report
-                    </Link>
+                      Interactive Ward Map <ArrowRight className="size-3.5" />
+                    </button>
                   </div>
 
-                  {summary.approved ? (
-                    <Link
-                      to="/councillor/dashboard"
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
-                        isDark
-                          ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
-                          : "bg-[#062820] text-white hover:bg-[#065F46]"
-                      }`}
-                    >
-                      <ShieldCheck className="size-4" />
-                      Sign In to Dashboard
-                    </Link>
-                  ) : (
-                    <Link
-                      to="/councillor/dashboard"
-                      search={{ ward: summary.wardNumber, municipality: summary.municipalityId }}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs sm:text-sm font-bold transition ${
-                        isDark
-                          ? "bg-[#FBBF24] text-[#0B0F17] hover:brightness-105"
-                          : "bg-[#92400E] text-white hover:bg-[#B45309]"
-                      }`}
-                    >
-                      Claim This Profile
-                    </Link>
-                  )}
+                  <div className="flex flex-wrap gap-1.5">
+                    {(effectiveActivity?.suburbs && effectiveActivity.suburbs.length > 0
+                      ? effectiveActivity.suburbs
+                      : summary.regionName
+                          .replace(/\(\+\d+\s*more\)/g, "")
+                          .split("/")
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                    ).map((suburb) => (
+                      <span
+                        key={suburb}
+                        className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold border rounded-[2px] ${
+                          isDark
+                            ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/35 text-[var(--ward-ivory)]"
+                            : "bg-[var(--ward-ivory)] border-[var(--ward-border)] text-[var(--ward-navy)]"
+                        }`}
+                      >
+                        {suburb}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            )}
 
-            {activeTab === "ward" && (
-              <div className="mx-auto max-w-4xl">
-                {effectiveActivity ? (
-                  <WardTabPanel
+              {/* Right Workspace Column: Live Ward Metrics, Quick Actions, Activity & Councillor Access */}
+              <div className="lg:col-span-5 space-y-5">
+                {/* Ward Pulse KPI Grid */}
+                <div className={`p-4 sm:p-5 transition-colors ${w115Card}`}>
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <div>
+                      <p
+                        className={`text-[10px] font-semibold uppercase tracking-[0.06em] ward115-font-mono ${
+                          isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        {summary.municipalityName}
+                      </p>
+                      <h3
+                        className={`ward115-font-serif text-2xl leading-tight mt-0.5 ${
+                          isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+                        }`}
+                      >
+                        Ward {summary.wardNumber} Activity Snapshot
+                      </h3>
+                    </div>
+                    <Activity
+                      className={`size-5 ${
+                        isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-royal)]"
+                      }`}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className={`p-3 ${w115InnerTile}`}>
+                      <p
+                        className={`text-[11px] font-semibold ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        Active Reports
+                      </p>
+                      <p
+                        className={`tabular-nums mt-0.5 ward115-font-serif text-3xl leading-none ${
+                          isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-royal)]"
+                        }`}
+                      >
+                        {effectiveActivity
+                          ? effectiveActivity.openCount
+                          : (summary.openReportCount ?? 0)}
+                      </p>
+                    </div>
+
+                    <div className={`p-3 ${w115InnerTile}`}>
+                      <p
+                        className={`text-[11px] font-semibold ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        Resolved Issues
+                      </p>
+                      <p
+                        className={`tabular-nums mt-0.5 ward115-font-serif text-3xl leading-none ${
+                          isDark ? "text-white" : "text-[var(--ward-sapphire)]"
+                        }`}
+                      >
+                        {effectiveActivity ? effectiveActivity.resolvedCount : "—"}
+                      </p>
+                    </div>
+
+                    <div className={`p-3 ${w115InnerTile}`}>
+                      <p
+                        className={`text-[11px] font-semibold ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        Total Logged
+                      </p>
+                      <p
+                        className={`tabular-nums mt-0.5 ward115-font-serif text-3xl leading-none ${
+                          isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+                        }`}
+                      >
+                        {effectiveActivity ? effectiveActivity.totalReports : "—"}
+                      </p>
+                    </div>
+
+                    <div className={`p-3 ${w115InnerTile}`}>
+                      <p
+                        className={`text-[11px] font-semibold ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        Avg Resolution
+                      </p>
+                      <p
+                        className={`tabular-nums mt-0.5 ward115-font-serif text-3xl leading-none ${
+                          isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-navy)]"
+                        }`}
+                      >
+                        {effectiveActivity?.avgResolutionHours != null
+                          ? `${Math.round(effectiveActivity.avgResolutionHours)}h`
+                          : "< 48h"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Citizen Actions Card */}
+                <div className={`p-4 sm:p-5 space-y-2.5 transition-colors ${w115Card}`}>
+                  <h3
+                    className={`ward115-font-serif text-xl mb-2 ${
+                      isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+                    }`}
+                  >
+                    Ward {summary.wardNumber} Resident Actions
+                  </h3>
+
+                  <Link
+                    to="/ReportApp"
+                    className={`w-full inline-flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-[2px] transition ${
+                      isDark
+                        ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                        : "bg-[var(--ward-royal)] text-white hover:bg-[var(--ward-sapphire)]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Smartphone className="size-4" />
+                      Log a Ward {summary.wardNumber} Report
+                    </span>
+                    <ArrowRight className="size-4" />
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => setMarkView("overview")}
+                    className={`w-full inline-flex items-center justify-between rounded-[2px] px-4 py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                      isDark
+                        ? "bg-[var(--ward-sapphire)] text-white hover:opacity-90"
+                        : "bg-[var(--ward-navy)] text-white hover:bg-[var(--ward-royal)]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Globe className="size-4" />
+                      Ward {summary.wardNumber} Overview &amp; Hub
+                    </span>
+                    <ArrowRight className="size-4" />
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => openSection("charts")}
+                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold border rounded-[2px] transition cursor-pointer ${
+                        isDark
+                          ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"
+                          : "bg-[var(--ward-ivory)] border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-border)]/40"
+                      }`}
+                    >
+                      <BarChart3 className="size-3.5" />
+                      Ward Charts
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openSection("poa")}
+                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold border rounded-[2px] transition cursor-pointer ${
+                        isDark
+                          ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"
+                          : "bg-[var(--ward-ivory)] border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-border)]/40"
+                      }`}
+                    >
+                      <FileCheck2 className="size-3.5" />
+                      Proof of Address
+                    </button>
+                  </div>
+                </div>
+
+                {/* Recent Ward Timeline Preview OR How Triage Works + Councillor Portal */}
+                <div className={`p-4 sm:p-5 space-y-3 transition-colors ${w115Card}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3
+                      className={`ward115-font-serif text-xl ${
+                        isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+                      }`}
+                    >
+                      Recent Service Updates
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => openSection("ward")}
+                      className={`text-xs font-bold cursor-pointer ${
+                        isDark
+                          ? "text-[var(--ward-sky)] hover:text-white"
+                          : "text-[var(--ward-royal)] hover:text-[var(--ward-sapphire)]"
+                      }`}
+                    >
+                      Full timeline →
+                    </button>
+                  </div>
+
+                  {effectiveActivity && effectiveActivity.timeline.length > 0 ? (
+                    <div className="space-y-2">
+                      {effectiveActivity.timeline.slice(0, 3).map((item) => (
+                        <div key={item.id} className={`p-2.5 text-xs ${w115InnerTile}`}>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="font-bold truncate">
+                              {item.suburb || `Ward ${summary.wardNumber}`}
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[2px] ${
+                                item.bucket === "resolved"
+                                  ? isDark
+                                    ? "bg-[var(--ward-sky)]/20 text-[var(--ward-sky)]"
+                                    : "bg-[var(--ward-navy)] text-[var(--ward-ivory)]"
+                                  : isDark
+                                    ? "bg-[var(--ward-sapphire)]/30 text-[var(--ward-ivory)]"
+                                    : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                              }`}
+                            >
+                              {item.bucket === "resolved" ? (
+                                <CheckCircle2 className="size-3" />
+                              ) : (
+                                <Clock className="size-3" />
+                              )}
+                              {item.statusLabel}
+                            </span>
+                          </div>
+                          <p
+                            className={`line-clamp-1 ${
+                              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                            }`}
+                          >
+                            {item.summary}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                      }`}
+                    >
+                      Log municipal issues with {connectDeskName} first, keep your reference number,
+                      then post into the matching Ward {summary.wardNumber} channel for councillor
+                      escalation.
+                    </p>
+                  )}
+
+                  <div
+                    className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2 ${
+                      isDark ? "border-[var(--ward-sapphire)]/30" : "border-[var(--ward-border)]"
+                    }`}
+                  >
+                    <span
+                      className={`text-[11px] font-medium ${
+                        isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                      }`}
+                    >
+                      {summary.approved ? "Verified Councillor Portal" : "Manage this ward profile"}
+                    </span>
+                    {summary.approved ? (
+                      <Link
+                        to="/councillor/dashboard"
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-[2px] transition ${
+                          isDark
+                            ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                            : "bg-[var(--ward-royal)] text-white hover:bg-[var(--ward-sapphire)]"
+                        }`}
+                      >
+                        <ShieldCheck className="size-3.5" />
+                        Sign In to Dashboard
+                      </Link>
+                    ) : (
+                      <Link
+                        to="/councillor/dashboard"
+                        search={{
+                          ward: summary.wardNumber,
+                          municipality: summary.municipalityId,
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-2 text-xs font-bold transition ${
+                          isDark
+                            ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                            : "bg-[var(--ward-royal)] text-white hover:bg-[var(--ward-sapphire)]"
+                        }`}
+                      >
+                        Claim This Profile
+                        <ExternalLink className="size-3" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+
+          const wardTabContent = (
+            <div className="w-full">
+              {effectiveActivity ? (
+                <WardTabPanel
+                  activity={effectiveActivity}
+                  municipalityName={summary.municipalityName}
+                  wardNumber={summary.wardNumber}
+                  isDark={isDark}
+                  showSamplePreview={showSamplePreview}
+                  onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+                  variant="ward115"
+                  partyTheme={partyTheme}
+                />
+              ) : (
+                <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+                  <p
+                    className={`text-sm font-semibold ${
+                      isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                    }`}
+                  >
+                    Loading Ward {summary.wardNumber} map, suburbs &amp; report timeline…
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+
+          const chartsTabContent = (
+            <div className="w-full">
+              {effectiveActivity ? (
+                <Suspense
+                  fallback={
+                    <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+                      <p
+                        className={`text-sm font-semibold ${
+                          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                        }`}
+                      >
+                        Loading analytics charts…
+                      </p>
+                    </div>
+                  }
+                >
+                  <ChartsTabPanel
                     activity={effectiveActivity}
-                    municipalityName={summary.municipalityName}
                     wardNumber={summary.wardNumber}
                     isDark={isDark}
                     showSamplePreview={showSamplePreview}
                     onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+                    variant="ward115"
+                    partyTheme={partyTheme}
                   />
-                ) : (
-                  <div className="rounded-2xl border border-dashed p-10 text-center">
-                    <p
-                      className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}
-                    >
-                      Loading Ward {summary.wardNumber} map, suburbs &amp; report timeline…
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === "charts" && (
-              <div className="mx-auto max-w-4xl">
-                {effectiveActivity ? (
-                  <Suspense
-                    fallback={
-                      <div className="rounded-2xl border border-dashed p-10 text-center">
-                        <p
-                          className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}
-                        >
-                          Loading analytics charts…
-                        </p>
-                      </div>
-                    }
+                </Suspense>
+              ) : (
+                <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+                  <p
+                    className={`text-sm font-semibold ${
+                      isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+                    }`}
                   >
-                    <ChartsTabPanel
-                      activity={effectiveActivity}
-                      wardNumber={summary.wardNumber}
-                      isDark={isDark}
-                      showSamplePreview={showSamplePreview}
-                      onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
-                    />
-                  </Suspense>
-                ) : (
-                  <div className="rounded-2xl border border-dashed p-10 text-center">
-                    <p
-                      className={`text-sm font-semibold ${isDark ? "text-slate-400" : "text-ink/60"}`}
-                    >
-                      Loading Ward {summary.wardNumber} activity analytics…
+                    Loading Ward {summary.wardNumber} activity analytics…
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+
+          const poaTabContent = (
+            <div className="w-full">
+              <ProofOfAddressTabPanel
+                councillorName={displayName}
+                municipalityName={summary.municipalityName}
+                municipalityId={summary.municipalityId}
+                wardNumber={summary.wardNumber}
+                suburbs={effectiveActivity?.suburbs ?? []}
+                whatsappNumber={whatsappDisplay}
+                email={emailDisplay}
+                isDark={isDark}
+                variant="ward115"
+                partyTheme={partyTheme}
+              />
+            </div>
+          );
+
+          return (
+            <div className="w-full">
+              <Suspense
+                fallback={
+                  <div
+                    className="rounded-[3px] border p-12 text-center"
+                    style={{
+                      backgroundColor: isDark
+                        ? partyTheme.editorial.navy
+                        : partyTheme.editorial.ivory,
+                      borderColor: partyTheme.editorial.border,
+                      color: isDark ? partyTheme.editorial.ivory : partyTheme.editorial.navy,
+                    }}
+                  >
+                    <p className="text-sm font-semibold">
+                      Loading {displayName}’s Ward {summary.wardNumber} page…
                     </p>
                   </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === "poa" && (
-              <div className="mx-auto max-w-4xl">
-                <ProofOfAddressTabPanel
-                  councillorName={displayName}
-                  municipalityName={summary.municipalityName}
-                  municipalityId={summary.municipalityId}
+                }
+              >
+                <Ward115PersonalPage
                   wardNumber={summary.wardNumber}
-                  suburbs={effectiveActivity?.suburbs ?? []}
+                  municipalityId={summary.municipalityId}
+                  municipalityName={summary.municipalityName}
+                  personName={displayName}
+                  roleKind="councillor"
+                  partyName={summary.party}
+                  partyTheme={partyTheme}
+                  suburbs={effectiveActivity?.suburbs}
+                  regionName={summary.regionName}
+                  mapCenter={effectiveActivity?.mapCenter}
                   whatsappNumber={whatsappDisplay}
                   email={emailDisplay}
+                  portraitUrl={avatarSrc ?? undefined}
+                  activeView={markView}
+                  onSelectView={setMarkView}
                   isDark={isDark}
+                  councillorPanel={councillorWorkspaceContent}
+                  wardPanel={wardTabContent}
+                  chartsPanel={chartsTabContent}
+                  poaPanel={poaTabContent}
                 />
-              </div>
-            )}
-          </div>
-        )}
+              </Suspense>
+            </div>
+          );
+        })()}
       </main>
     </div>
   );

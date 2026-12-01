@@ -296,7 +296,7 @@ function CouncillorDirectoryPage() {
           isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-2.5 sm:px-6 py-2.5 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/"
@@ -407,7 +407,7 @@ function CouncillorDirectoryPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-3 sm:px-6 py-4 sm:py-7 space-y-5 sm:space-y-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-7 space-y-5 sm:space-y-6">
         {/* Architectural Hero Directory Intro */}
         <section
           className={`rounded-2xl sm:rounded-3xl p-5 sm:p-7 border transition-colors ${

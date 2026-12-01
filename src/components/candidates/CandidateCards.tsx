@@ -3,13 +3,11 @@ import { Link } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
-  BarChart3,
   Check,
   Copy,
   ExternalLink,
-  FileCheck2,
+  Globe,
   Mail,
-  Map as MapIcon,
   Phone,
   Share2,
   ShieldCheck,
@@ -28,6 +26,7 @@ import {
   PartyEmblem,
   getCouncillorInitials,
   getMunicipalityBadge,
+  getPartyEditorialStyle,
   getPartyTheme,
 } from "@/components/councillor/partyTheme";
 import {
@@ -39,12 +38,14 @@ import {
 } from "@/lib/publicWardActivity";
 import { WardTabPanel } from "@/components/councillor/WardTabPanel";
 import { ProofOfAddressTabPanel } from "@/components/councillor/ProofOfAddressTabPanel";
+import type { Ward115ViewId } from "@/components/councillor/ward115/Experience";
+import "@/components/councillor/ward115/ward115.css";
 
 const ChartsTabPanel = lazy(() =>
   import("@/components/councillor/ChartsTabPanel").then((m) => ({ default: m.ChartsTabPanel })),
 );
 
-type ModalCardTab = "councillor" | "ward" | "charts" | "poa";
+const Ward115PersonalPage = lazy(() => import("@/components/councillor/ward115/Experience"));
 
 export interface CandidateCardSubject extends CandidateListItem {
   wardNumber: string;
@@ -363,6 +364,7 @@ export function CandidateLongCard({
   onClaim,
   onReport,
   showWardBallotButton = true,
+  onOpenFullPage,
 }: {
   candidate: CandidateCardSubject;
   municipalitySlug: string;
@@ -372,6 +374,7 @@ export function CandidateLongCard({
   onClaim: () => void;
   onReport: () => void;
   showWardBallotButton?: boolean;
+  onOpenFullPage?: (() => void) | undefined;
 }) {
   const partyTheme = useMemo(() => getPartyTheme(candidate.party), [candidate.party]);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -449,13 +452,14 @@ export function CandidateLongCard({
 
   return (
     <div
-      className={`rounded-2xl overflow-hidden border transition-colors ${
+      style={getPartyEditorialStyle(partyTheme)}
+      className={`rounded-[3px] overflow-hidden border transition-colors ${
         isDark
-          ? "bg-[#0D1422] border-white/10 text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
-          : "bg-white border-[#DFD9CC] text-[#141920] shadow-sm"
+          ? "bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+          : "bg-white border-[var(--ward-border)] text-[var(--ward-navy)] shadow-sm"
       }`}
     >
-      {/* Top Banner (Exact Match to Councillor Card Template) */}
+      {/* Top Banner (Party-themed Editorial Header) */}
       <div
         className="text-white px-3.5 sm:px-5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3"
         style={{ background: partyTheme.bannerBg }}
@@ -478,7 +482,7 @@ export function CandidateLongCard({
               {partyTheme.slogan}
             </span>
             <span className="text-white/45 hidden sm:inline">•</span>
-            <span className="font-display text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95">
+            <span className="ward115-font-mono text-[11px] sm:text-[0.82rem] font-bold tracking-[0.05em] text-white/95">
               {wardBadge}
             </span>
           </div>
@@ -495,7 +499,9 @@ export function CandidateLongCard({
       {/* Profile Section */}
       <div
         className={`flex flex-col sm:flex-row items-center text-center sm:text-left gap-[18px] p-4 sm:p-5 border-b transition-colors ${
-          isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#ECE6D9]"
+          isDark
+            ? "bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/30"
+            : "bg-white border-[var(--ward-border)]"
         }`}
       >
         {avatarSrc ? (
@@ -525,18 +531,18 @@ export function CandidateLongCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
             <h2
-              className={`font-display m-0 text-[1.25rem] sm:text-[1.45rem] font-extrabold leading-snug ${
-                isDark ? "text-white" : "text-[#141920]"
+              className={`m-0 leading-snug ward115-font-serif text-2xl sm:text-[1.75rem] ${
+                isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
               }`}
             >
               {candidate.name}
             </h2>
             {claim && (
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${
+                className={`inline-flex items-center gap-1 rounded-[2px] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide border ${
                   isDark
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                    : "bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]"
+                    ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35"
+                    : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)]"
                 }`}
               >
                 <ShieldCheck className="size-3" /> Claimed
@@ -545,8 +551,8 @@ export function CandidateLongCard({
           </div>
 
           <p
-            className={`m-0 mb-1.5 text-[0.88rem] leading-snug font-semibold tabular-nums ${
-              isDark ? "text-slate-200" : "text-[#374151]"
+            className={`m-0 mb-1 text-[0.88rem] leading-snug font-semibold tabular-nums ${
+              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
             }`}
           >
             2026 Ward {candidate.wardNumber} Candidate · {candidate.party}
@@ -554,7 +560,7 @@ export function CandidateLongCard({
           </p>
           <p
             className={`m-0 mb-3 text-[0.8rem] leading-snug ${
-              isDark ? "text-slate-400" : "text-[#6B7280]"
+              isDark ? "text-[var(--ward-mist)]/85" : "text-[var(--ward-muted)]"
             }`}
           >
             {areaLabel}
@@ -562,27 +568,27 @@ export function CandidateLongCard({
 
           {claim?.bio && (
             <p
-              className={`m-0 mb-3 rounded-xl px-3 py-2 text-xs leading-relaxed border text-left ${
+              className={`m-0 mb-3 rounded-[2px] px-3 py-2 text-xs leading-relaxed border text-left ${
                 isDark
-                  ? "bg-[#0B0F17] border-white/10 text-slate-200"
-                  : "bg-[#FAF8F4] border-[#DFD9CC] text-[#374151]"
+                  ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/35 text-[var(--ward-ivory)]"
+                  : "bg-[var(--ward-ivory)] border-[var(--ward-border)] text-[var(--ward-navy)]"
               }`}
             >
               “{claim.bio}”
             </p>
           )}
 
-          {/* Contact & Claim Pills */}
+          {/* Contact & Claim Actions */}
           <div className="flex flex-wrap justify-center sm:justify-start gap-2">
             {claim?.whatsappNumber ? (
               <a
                 href={formatWaHref(claim.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`max-w-full break-words no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition inline-flex items-center gap-1.5 ${
+                className={`max-w-full break-words no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition inline-flex items-center gap-1.5 ${
                   isDark
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
-                    : "bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0]"
+                    ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/30"
+                    : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                 }`}
               >
                 <Phone className="size-3.5 shrink-0" />
@@ -592,10 +598,10 @@ export function CandidateLongCard({
               <button
                 type="button"
                 onClick={onClaim}
-                className={`max-w-full text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition cursor-pointer ${
+                className={`max-w-full text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition cursor-pointer ${
                   isDark
-                    ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20"
-                    : "bg-[#dcfce7]/75 text-[#166534] hover:bg-[#dcfce7]"
+                    ? "bg-[var(--ward-navy)] text-[var(--ward-sky)] border-[var(--ward-sky)]/35 hover:bg-[var(--ward-sapphire)]/30"
+                    : "bg-[var(--ward-ivory)] text-[var(--ward-royal)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                 }`}
               >
                 WhatsApp: Claim to add
@@ -605,10 +611,10 @@ export function CandidateLongCard({
             {claim?.email ? (
               <a
                 href={`mailto:${claim.email}`}
-                className={`max-w-full break-all sm:break-normal no-underline text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition inline-flex items-center gap-1.5 ${
+                className={`max-w-full break-all sm:break-normal no-underline text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition inline-flex items-center gap-1.5 ${
                   isDark
-                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25"
-                    : "bg-[#eff6ff] text-[#1d4ed8] hover:bg-[#dbeafe]"
+                    ? "bg-[var(--ward-navy)] text-[var(--ward-ivory)] border-[var(--ward-sapphire)]/45 hover:bg-[var(--ward-sapphire)]/30"
+                    : "bg-[var(--ward-ivory)] text-[var(--ward-navy)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                 }`}
               >
                 <Mail className="size-3.5 shrink-0" />
@@ -618,10 +624,10 @@ export function CandidateLongCard({
               <button
                 type="button"
                 onClick={onClaim}
-                className={`max-w-full text-xs sm:text-[0.8rem] font-semibold px-3 py-1.5 rounded-full transition cursor-pointer ${
+                className={`max-w-full text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition cursor-pointer ${
                   isDark
-                    ? "bg-sky-500/10 text-sky-300 border border-sky-500/25 hover:bg-sky-500/20"
-                    : "bg-[#eff6ff]/80 text-[#1d4ed8] hover:bg-[#eff6ff]"
+                    ? "bg-[var(--ward-navy)] text-[var(--ward-mist)] border-[var(--ward-sapphire)]/35 hover:bg-[var(--ward-sapphire)]/25"
+                    : "bg-[var(--ward-ivory)] text-[var(--ward-muted)] border-[var(--ward-border)] hover:bg-[var(--ward-border)]/45"
                 }`}
               >
                 Email: Claim to add
@@ -632,10 +638,10 @@ export function CandidateLongCard({
               <button
                 type="button"
                 onClick={onReport}
-                className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-[2px] border transition cursor-pointer ${
                   isDark
-                    ? "bg-rose-500/10 text-rose-300 border border-rose-500/25 hover:bg-rose-500/20"
-                    : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    ? "bg-rose-500/10 text-rose-300 border-rose-500/30 hover:bg-rose-500/20"
+                    : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
                 }`}
               >
                 <AlertTriangle className="size-3" /> Not them?
@@ -644,10 +650,10 @@ export function CandidateLongCard({
               <button
                 type="button"
                 onClick={onClaim}
-                className={`inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-full transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-1.5 rounded-[2px] transition cursor-pointer ${
                   isDark
-                    ? "bg-[#C6FF3D] text-[#0a0a0a] hover:brightness-95"
-                    : "bg-gold text-ink hover:brightness-105 shadow-xs"
+                    ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                    : "bg-[var(--ward-royal)] text-white hover:bg-[var(--ward-sapphire)]"
                 }`}
               >
                 <ShieldCheck className="size-3.5" />
@@ -661,18 +667,23 @@ export function CandidateLongCard({
       {/* Bottom QR & Ward Channels / Candidate Actions Grid */}
       <div
         className={`grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 p-4 sm:p-5 transition-colors ${
-          isDark ? "bg-[#0B0F17]" : "bg-[#FAF8F4]"
+          isDark ? "bg-[var(--ward-navy)]" : "bg-[var(--ward-ivory)]"
         }`}
       >
         <div
-          className={`p-3 rounded-[12px] text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors ${
-            isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#DFD9CC]"
+          className={`p-3 text-center border flex flex-col items-center justify-center max-w-[220px] sm:max-w-none w-full mx-auto transition-colors rounded-[2px] ${
+            isDark
+              ? "bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/35"
+              : "bg-white border-[var(--ward-border)]"
           }`}
         >
-          <span className="block w-full bg-[#e11d48] text-white font-extrabold text-[0.75rem] py-1 px-2 rounded-[6px] mb-2 tracking-wide">
+          <span
+            className="block w-full text-white font-extrabold text-[0.72rem] py-1 px-2 rounded-[2px] mb-2 tracking-wide ward115-font-mono"
+            style={{ backgroundColor: partyTheme.editorial.royal }}
+          >
             SCAN TO SHARE
           </span>
-          <div className={isDark ? "bg-white p-1.5 rounded-lg" : ""}>
+          <div className={isDark ? "bg-white p-1.5 rounded-[2px]" : ""}>
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
@@ -680,14 +691,14 @@ export function CandidateLongCard({
                 className="size-[130px] object-contain mx-auto"
               />
             ) : (
-              <div className="size-[130px] mx-auto rounded-lg bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
+              <div className="size-[130px] mx-auto rounded-[2px] bg-[#f1f5f9] flex items-center justify-center text-xs font-semibold text-[#64748b]">
                 QR Loading…
               </div>
             )}
           </div>
           <p
             className={`text-[0.72rem] mt-1.5 mb-0 leading-snug ${
-              isDark ? "text-slate-300" : "text-[#64748b]"
+              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
             }`}
           >
             Point camera to open Ward {candidate.wardNumber} Ballot
@@ -696,18 +707,19 @@ export function CandidateLongCard({
 
         <div className="min-w-0">
           <h3
-            className="font-display m-0 mb-1.5 text-[1.05rem] sm:text-[1.1rem] font-extrabold"
-            style={{ color: isDark ? partyTheme.darkAccent : partyTheme.accent }}
+            className={`m-0 mb-1.5 ward115-font-serif text-xl sm:text-2xl leading-tight ${
+              isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+            }`}
           >
             Ward {candidate.wardNumber} Candidate Card
           </h3>
           <p
-            className={`text-[0.8rem] m-0 mb-3 leading-[1.4] ${
-              isDark ? "text-slate-300" : "text-[#475569]"
+            className={`text-[0.8rem] m-0 mb-3 leading-[1.45] ${
+              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
             }`}
           >
             1. Certified IEC 2026 Local Government candidate for{" "}
-            <strong className={isDark ? "text-white" : "text-ink"}>
+            <strong className={isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"}>
               {municipalityName ?? municipalitySlug}
             </strong>
             .
@@ -716,11 +728,26 @@ export function CandidateLongCard({
           </p>
 
           <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
+            {onOpenFullPage && (
+              <button
+                type="button"
+                onClick={onOpenFullPage}
+                className={`min-[400px]:col-span-2 font-semibold text-[0.8rem] py-2 px-3 rounded-[2px] text-center transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer ward115-font-mono ${
+                  isDark
+                    ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                    : "bg-[var(--ward-navy)] text-white hover:bg-[var(--ward-royal)]"
+                }`}
+              >
+                <Globe className="size-3.5 shrink-0" />
+                Open {partyTheme.abbrev} Candidate Site →
+              </button>
+            )}
+
             {showWardBallotButton && (
               <Link
                 to="/candidates/$municipalitySlug/$wardNumber"
                 params={{ municipalitySlug, wardNumber: candidate.wardNumber }}
-                className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate"
+                className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate ward115-font-mono"
               >
                 <ExternalLink className="size-3.5 shrink-0" />
                 Ward {candidate.wardNumber} Ballot
@@ -729,7 +756,7 @@ export function CandidateLongCard({
 
             <Link
               to="/ReportApp"
-              className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+              className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors block truncate ward115-font-mono"
             >
               📱 Report Ward {candidate.wardNumber}
             </Link>
@@ -738,7 +765,7 @@ export function CandidateLongCard({
               <Link
                 key={tag}
                 to="/ReportApp"
-                className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors block truncate ward115-font-mono"
               >
                 ✈️ {tag}
               </Link>
@@ -747,7 +774,7 @@ export function CandidateLongCard({
             <button
               type="button"
               onClick={handleCopyShare}
-              className="bg-[#0088cc] hover:bg-[#006699] text-white font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate cursor-pointer"
+              className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate cursor-pointer ward115-font-mono"
             >
               {copiedLink ? (
                 <>
@@ -764,7 +791,11 @@ export function CandidateLongCard({
               <button
                 type="button"
                 onClick={onClaim}
-                className="bg-[#0f766e] hover:bg-[#115e59] text-white font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate cursor-pointer"
+                className={`font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors inline-flex items-center justify-center gap-1.5 truncate cursor-pointer ward115-font-mono ${
+                  isDark
+                    ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
+                    : "bg-[var(--ward-navy)] text-white hover:bg-[var(--ward-royal)]"
+                }`}
               >
                 <ShieldCheck className="size-3.5 shrink-0" />
                 Claim Profile (R{CLAIM_PRICE_ZAR})
@@ -772,7 +803,7 @@ export function CandidateLongCard({
             ) : (
               <Link
                 to="/councillor"
-                className="bg-[#0088cc] hover:bg-[#006699] text-white no-underline font-semibold text-[0.8rem] py-2 px-2.5 rounded-[8px] text-center transition-colors block truncate"
+                className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] py-2 px-2.5 rounded-[2px] text-center transition-colors block truncate ward115-font-mono"
               >
                 🏛️ Sitting Councillors
               </Link>
@@ -803,12 +834,18 @@ export function CandidateLongCardModal({
   onClaim: () => void;
   onReport: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<ModalCardTab>("councillor");
+  const [activeView, setActiveView] = useState<Ward115ViewId>("overview");
   const [activity, setActivity] = useState<PublicWardActivityPayload | null>(null);
   const [showSamplePreview, setShowSamplePreview] = useState(false);
 
+  const partyTheme = useMemo(() => getPartyTheme(candidate.party), [candidate.party]);
+  const fallbackSuburbs = useMemo(
+    () => splitCandidateAreas(candidate.areas).names,
+    [candidate.areas],
+  );
+
   useEffect(() => {
-    setActiveTab("councillor");
+    setActiveView("overview");
     setShowSamplePreview(false);
     setActivity(null);
     getPublicWardActivity({
@@ -821,7 +858,7 @@ export function CandidateLongCardModal({
     })
       .then(setActivity)
       .catch(() => setActivity(null));
-  }, [municipalitySlug, candidate.wardNumber, candidate.areas]);
+  }, [municipalitySlug, candidate.wardNumber, candidate.areas, candidate.id]);
 
   const effectiveActivity = useMemo<PublicWardActivityPayload | null>(() => {
     if (!activity) return null;
@@ -831,160 +868,191 @@ export function CandidateLongCardModal({
     return mergeLocalReportsIntoActivity(base, localReports);
   }, [activity, showSamplePreview, candidate.wardNumber]);
 
-  const modalMaxWidth = activeTab === "councillor" ? "max-w-[700px]" : "max-w-4xl";
+  const candidateCardPanel = (
+    <CandidateLongCard
+      candidate={candidate}
+      municipalitySlug={municipalitySlug}
+      municipalityName={municipalityName}
+      claim={claim}
+      isDark={isDark}
+      onClaim={onClaim}
+      onReport={onReport}
+      showWardBallotButton={true}
+    />
+  );
+
+  const wardTabPanel = effectiveActivity ? (
+    <WardTabPanel
+      activity={effectiveActivity}
+      municipalityName={municipalityName ?? municipalitySlug}
+      wardNumber={candidate.wardNumber}
+      isDark={isDark}
+      showSamplePreview={showSamplePreview}
+      onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+      variant="ward115"
+      partyTheme={partyTheme}
+    />
+  ) : (
+    <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+      <p
+        className={`text-sm font-semibold ${
+          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
+        }`}
+      >
+        Loading Ward {candidate.wardNumber} map, suburbs &amp; timeline…
+      </p>
+    </div>
+  );
+
+  const chartsTabPanel = effectiveActivity ? (
+    <Suspense
+      fallback={
+        <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+          <p
+            className={`text-sm font-semibold ${
+              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
+            }`}
+          >
+            Loading Ward {candidate.wardNumber} charts…
+          </p>
+        </div>
+      }
+    >
+      <ChartsTabPanel
+        activity={effectiveActivity}
+        wardNumber={candidate.wardNumber}
+        isDark={isDark}
+        showSamplePreview={showSamplePreview}
+        onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
+        variant="ward115"
+        partyTheme={partyTheme}
+      />
+    </Suspense>
+  ) : (
+    <div className="rounded-[3px] border border-dashed border-[var(--ward-border)] p-10 text-center">
+      <p
+        className={`text-sm font-semibold ${
+          isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-muted)]"
+        }`}
+      >
+        Loading Ward {candidate.wardNumber} charts…
+      </p>
+    </div>
+  );
+
+  const poaTabPanel = (
+    <ProofOfAddressTabPanel
+      councillorName={candidate.name}
+      municipalityName={municipalityName ?? municipalitySlug}
+      municipalityId={effectiveActivity?.municipalityId ?? municipalitySlug}
+      wardNumber={candidate.wardNumber}
+      suburbs={effectiveActivity?.suburbs ?? fallbackSuburbs}
+      whatsappNumber={claim?.whatsappNumber ?? null}
+      email={claim?.email ?? null}
+      isDark={isDark}
+      variant="ward115"
+      partyTheme={partyTheme}
+    />
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/65 backdrop-blur-sm p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 backdrop-blur-sm p-2 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`relative w-full ${modalMaxWidth} max-h-[92dvh] overflow-y-auto rounded-2xl space-y-3 transition-all`}
+        style={getPartyEditorialStyle(partyTheme)}
+        className="relative w-full max-w-6xl max-h-[94dvh] overflow-y-auto rounded-[4px] space-y-2.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <Link
-            to="/candidates/$municipalitySlug/$wardNumber"
-            params={{ municipalitySlug, wardNumber: candidate.wardNumber }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition min-w-0 max-w-full"
-          >
-            <ExternalLink className="size-3.5 shrink-0" />
-            <span className="truncate">All Ward {candidate.wardNumber} Candidates</span>
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close candidate card"
-            className="inline-flex items-center gap-1 rounded-xl bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition cursor-pointer shrink-0"
-          >
-            <X className="size-4" />
-            Close
-          </button>
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <Link
+              to="/candidates/$municipalitySlug/$wardNumber"
+              params={{ municipalitySlug, wardNumber: candidate.wardNumber }}
+              className="inline-flex items-center gap-1.5 rounded-[2px] bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition min-w-0 max-w-full"
+            >
+              <ExternalLink className="size-3.5 shrink-0" />
+              <span className="truncate">All Ward {candidate.wardNumber} Candidates</span>
+            </Link>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-[11px] font-extrabold text-white shadow-md ward115-font-mono"
+              style={{ background: partyTheme.bannerBg }}
+            >
+              {partyTheme.abbrev} · {claim ? "CLAIMED SHADOW COUNCILLOR" : "2026 CANDIDATE"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {!claim && (
+              <button
+                type="button"
+                onClick={onClaim}
+                className="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white px-3 py-1.5 text-xs font-bold shadow-md transition cursor-pointer"
+              >
+                <ShieldCheck className="size-3.5" />
+                Claim Profile
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close candidate page"
+              className="inline-flex items-center gap-1 rounded-[2px] bg-white/95 text-slate-900 px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white transition cursor-pointer shrink-0"
+            >
+              <X className="size-4" />
+              Close
+            </button>
+          </div>
         </div>
 
-        {/* 4-Tab Bar Above Card */}
-        <nav
-          aria-label="Candidate Card Sections"
-          className={`grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl p-1.5 border ${
-            isDark ? "bg-[#0D1422] border-white/10" : "bg-white border-[#DFD9CC]"
-          }`}
+        <Suspense
+          fallback={
+            <div
+              className="rounded-[3px] border p-12 text-center"
+              style={{
+                backgroundColor: isDark ? partyTheme.editorial.navy : partyTheme.editorial.ivory,
+                borderColor: partyTheme.editorial.border,
+                color: isDark ? partyTheme.editorial.ivory : partyTheme.editorial.navy,
+              }}
+            >
+              <p className="text-sm font-semibold">
+                Loading {candidate.name}’s Ward {candidate.wardNumber} page…
+              </p>
+            </div>
+          }
         >
-          {(
-            [
-              { id: "councillor", label: "Councillor", icon: User },
-              { id: "ward", label: "Ward", icon: MapIcon },
-              { id: "charts", label: "Charts", icon: BarChart3 },
-              { id: "poa", label: "Proof Of Address", icon: FileCheck2 },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-2.5 py-2 font-display text-[11px] sm:text-[13px] font-bold transition min-w-0 cursor-pointer ${
-                  active
-                    ? isDark
-                      ? "bg-[#10B981] text-[#041B15]"
-                      : "bg-[#062820] text-white"
-                    : isDark
-                      ? "text-slate-300 hover:bg-white/5 hover:text-white"
-                      : "text-[#4B5563] hover:bg-[#F5F2EB] hover:text-[#141920]"
-                }`}
-              >
-                <Icon className="size-3.5 sm:size-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {activeTab === "councillor" && (
-          <CandidateLongCard
-            candidate={candidate}
-            municipalitySlug={municipalitySlug}
-            municipalityName={municipalityName}
-            claim={claim}
+          <Ward115PersonalPage
+            wardNumber={candidate.wardNumber}
+            municipalityId={effectiveActivity?.municipalityId ?? municipalitySlug}
+            municipalityName={municipalityName ?? municipalitySlug}
+            personName={candidate.name}
+            roleKind="candidate"
+            partyName={candidate.party}
+            partyTheme={partyTheme}
+            suburbs={
+              effectiveActivity?.suburbs && effectiveActivity.suburbs.length > 0
+                ? effectiveActivity.suburbs
+                : fallbackSuburbs
+            }
+            regionName={candidate.areas}
+            mapCenter={effectiveActivity?.mapCenter}
+            whatsappNumber={claim?.whatsappNumber ?? null}
+            email={claim?.email ?? null}
+            bio={claim?.bio ?? null}
+            claimed={Boolean(claim)}
+            portraitUrl={claim?.photoUrl ?? undefined}
+            activeView={activeView}
+            onSelectView={setActiveView}
             isDark={isDark}
             onClaim={onClaim}
-            onReport={onReport}
+            councillorPanel={candidateCardPanel}
+            wardPanel={wardTabPanel}
+            chartsPanel={chartsTabPanel}
+            poaPanel={poaTabPanel}
           />
-        )}
-
-        {activeTab === "ward" && (
-          <div
-            className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
-            }`}
-          >
-            {effectiveActivity ? (
-              <WardTabPanel
-                activity={effectiveActivity}
-                municipalityName={municipalityName ?? municipalitySlug}
-                wardNumber={candidate.wardNumber}
-                isDark={isDark}
-                showSamplePreview={showSamplePreview}
-                onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
-              />
-            ) : (
-              <p className="py-8 text-center text-xs font-semibold text-slate-400">
-                Loading Ward {candidate.wardNumber} map, suburbs &amp; timeline…
-              </p>
-            )}
-          </div>
-        )}
-
-        {activeTab === "charts" && (
-          <div
-            className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
-            }`}
-          >
-            {effectiveActivity ? (
-              <Suspense
-                fallback={
-                  <p className="py-8 text-center text-xs font-semibold text-slate-400">
-                    Loading Ward {candidate.wardNumber} charts…
-                  </p>
-                }
-              >
-                <ChartsTabPanel
-                  activity={effectiveActivity}
-                  wardNumber={candidate.wardNumber}
-                  isDark={isDark}
-                  showSamplePreview={showSamplePreview}
-                  onToggleSamplePreview={() => setShowSamplePreview((v) => !v)}
-                />
-              </Suspense>
-            ) : (
-              <p className="py-8 text-center text-xs font-semibold text-slate-400">
-                Loading Ward {candidate.wardNumber} charts…
-              </p>
-            )}
-          </div>
-        )}
-
-        {activeTab === "poa" && (
-          <div
-            className={`rounded-2xl p-3 sm:p-4 border ${
-              isDark ? "bg-[#0B0F17] border-white/10" : "bg-[#FAF8F4] border-[#DFD9CC]"
-            }`}
-          >
-            <ProofOfAddressTabPanel
-              councillorName={candidate.name}
-              municipalityName={municipalityName ?? municipalitySlug}
-              municipalityId={effectiveActivity?.municipalityId ?? municipalitySlug}
-              wardNumber={candidate.wardNumber}
-              suburbs={effectiveActivity?.suburbs ?? []}
-              whatsappNumber={claim?.whatsappNumber ?? null}
-              email={claim?.email ?? null}
-              isDark={isDark}
-            />
-          </div>
-        )}
+        </Suspense>
       </div>
     </div>
   );

@@ -21,13 +21,24 @@ import {
   type PublicWardActivityPayload,
 } from "@/lib/publicWardActivity";
 import { CATEGORY_COLORS, type ReportBucket } from "@/lib/wardReportUtils";
+import {
+  DA_THEME,
+  getPartyEditorialStyle,
+  type PartyEditorialPalette,
+  type PartyTheme,
+} from "@/components/councillor/partyTheme";
 
 type MapMode = "interactive" | "street";
 type TimelineFilter = "all" | ReportBucket;
 
 const BUCKET_META: Record<
   ReportBucket,
-  { label: string; dotColor: string; badgeLight: string; badgeDark: string }
+  {
+    label: string;
+    dotColor: string;
+    badgeLight: string;
+    badgeDark: string;
+  }
 > = {
   pending: {
     label: "Pending",
@@ -54,6 +65,60 @@ const BUCKET_META: Record<
     badgeDark: "bg-slate-800 text-slate-300 border-slate-700",
   },
 };
+
+function getEditorialBucketColor(bucket: ReportBucket, palette: PartyEditorialPalette): string {
+  switch (bucket) {
+    case "pending":
+      return palette.water;
+    case "escalated":
+      return palette.sapphire;
+    case "resolved":
+      return palette.royal;
+    default:
+      return palette.secondary;
+  }
+}
+
+function getEditorialBucketBadgeStyle(
+  bucket: ReportBucket,
+  palette: PartyEditorialPalette,
+  isDark: boolean,
+): { backgroundColor: string; color: string; borderColor: string } {
+  if (bucket === "pending") {
+    return isDark
+      ? {
+          backgroundColor: `${palette.sapphire}33`,
+          color: palette.sky,
+          borderColor: `${palette.sky}4d`,
+        }
+      : {
+          backgroundColor: `${palette.border}66`,
+          color: palette.royal,
+          borderColor: palette.border,
+        };
+  }
+  if (bucket === "escalated") {
+    return isDark
+      ? {
+          backgroundColor: `${palette.sapphire}40`,
+          color: palette.ivory,
+          borderColor: `${palette.sky}66`,
+        }
+      : { backgroundColor: `${palette.sky}26`, color: palette.navy, borderColor: palette.sapphire };
+  }
+  if (bucket === "resolved") {
+    return isDark
+      ? { backgroundColor: `${palette.sky}33`, color: palette.sky, borderColor: `${palette.sky}66` }
+      : { backgroundColor: palette.navy, color: palette.ivory, borderColor: palette.navy };
+  }
+  return isDark
+    ? {
+        backgroundColor: palette.pagerBg,
+        color: palette.mist,
+        borderColor: `${palette.sapphire}4d`,
+      }
+    : { backgroundColor: palette.ivory, color: palette.secondary, borderColor: palette.border };
+}
 
 function formatTimelineDate(iso: string): string {
   const date = new Date(iso);
@@ -86,6 +151,8 @@ export function WardTabPanel({
   isDark,
   showSamplePreview,
   onToggleSamplePreview,
+  variant = "default",
+  partyTheme = DA_THEME,
 }: {
   activity: PublicWardActivityPayload;
   municipalityName: string;
@@ -93,7 +160,12 @@ export function WardTabPanel({
   isDark: boolean;
   showSamplePreview: boolean;
   onToggleSamplePreview: () => void;
+  variant?: "default" | "ward115";
+  partyTheme?: PartyTheme;
 }) {
+  const isW115 = variant === "ward115";
+  const palette = partyTheme.editorial;
+  const gridPatternId = `wardGrid-${variant}-${wardNumber.replace(/[^a-zA-Z0-9]/g, "")}`;
   const [mapMode, setMapMode] = useState<MapMode>("interactive");
   const [zoom, setZoom] = useState(1);
   const [statusFilter, setStatusFilter] = useState<TimelineFilter>("all");
@@ -117,13 +189,11 @@ export function WardTabPanel({
     });
   }, [activity.timeline, statusFilter, selectedSuburb]);
 
-  // Project report coordinates or suburb hubs onto our interactive SVG map (560x300 viewBox)
   const mapPins: PositionedPin[] = useMemo(() => {
     const pins: PositionedPin[] = [];
     const centerLat = activity.mapCenter.lat;
     const centerLng = activity.mapCenter.lng;
 
-    // Add report pins (up to 24 most recent filtered reports)
     filteredTimeline.slice(0, 24).forEach((rep: PublicTimelineReport, idx: number) => {
       let x = 280;
       let y = 150;
@@ -145,14 +215,15 @@ export function WardTabPanel({
         title: formatCategoryLabel(rep.category),
         subtitle: `${rep.suburb} — ${rep.summary}`,
         bucket: rep.bucket,
-        color: BUCKET_META[rep.bucket].dotColor,
+        color: isW115
+          ? getEditorialBucketColor(rep.bucket, palette)
+          : BUCKET_META[rep.bucket].dotColor,
         categoryLabel: rep.statusLabel,
         referenceNumber: rep.referenceNumber,
         createdAt: rep.createdAt,
       });
     });
 
-    // Always place suburb markers so the ward map is informative even with 0 reports
     if (pins.length === 0) {
       const displaySubs =
         activity.suburbs.length > 0 ? activity.suburbs.slice(0, 10) : [`Ward ${wardNumber} Centre`];
@@ -167,13 +238,22 @@ export function WardTabPanel({
           title: sub,
           subtitle: `Community area in ${municipalityName} Ward ${wardNumber}`,
           bucket: "suburb",
-          color: "#1B8A6B",
+          color: isW115 ? (isDark ? palette.sky : palette.royal) : "#1B8A6B",
         });
       });
     }
 
     return pins;
-  }, [filteredTimeline, activity.mapCenter, activity.suburbs, municipalityName, wardNumber]);
+  }, [
+    filteredTimeline,
+    activity.mapCenter,
+    activity.suburbs,
+    municipalityName,
+    wardNumber,
+    isW115,
+    isDark,
+    palette,
+  ]);
 
   const selectedPin = useMemo(
     () => mapPins.find((p) => p.id === selectedPinId) ?? mapPins[0] ?? null,
@@ -190,32 +270,120 @@ export function WardTabPanel({
 
   const osmDirectUrl = `https://www.openstreetmap.org/?mlat=${activity.mapCenter.lat}&mlon=${activity.mapCenter.lng}#map=14/${activity.mapCenter.lat}/${activity.mapCenter.lng}`;
 
-  const cardSurface = isDark
-    ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
-    : "bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
+  const cardSurface = isW115
+    ? isDark
+      ? "rounded-[3px] border border-[var(--ward-sapphire)]/35 bg-[var(--ward-pager-bg)] text-[var(--ward-ivory)]"
+      : "rounded-[3px] border border-[var(--ward-border)] bg-white text-[var(--ward-navy)]"
+    : isDark
+      ? "rounded-2xl border bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+      : "rounded-2xl border bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
+
+  const cardHeaderClass = isW115
+    ? isDark
+      ? "border-[var(--ward-sapphire)]/30 bg-[var(--ward-navy)]"
+      : "border-[var(--ward-border)] bg-[var(--ward-ivory)]"
+    : isDark
+      ? "border-slate-800 bg-[#0f1723]"
+      : "border-ink/10 bg-[#f8fafc]";
+
+  const headingFontClass = isW115
+    ? "ward115-font-serif text-xl sm:text-2xl"
+    : "font-display text-sm sm:text-base font-extrabold";
+
+  const primaryBtnClass = isW115
+    ? isDark
+      ? "rounded-[2px] bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white font-semibold"
+      : "rounded-[2px] bg-[var(--ward-royal)] text-white hover:bg-[var(--ward-sapphire)] font-semibold"
+    : isDark
+      ? "rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-display font-bold"
+      : "rounded-xl bg-brand text-white hover:bg-brand-deep font-display font-bold";
+
+  const secondaryBtnClass = isW115
+    ? isDark
+      ? "rounded-[2px] border border-[var(--ward-sky)]/30 bg-transparent text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25 font-semibold"
+      : "rounded-[2px] border border-[var(--ward-border)] bg-white text-[var(--ward-navy)] hover:bg-[var(--ward-ivory)] font-semibold"
+    : isDark
+      ? "rounded-xl border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 font-display font-bold"
+      : "rounded-xl border-ink/15 bg-white text-ink hover:bg-cream font-display font-bold";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6" style={isW115 ? getPartyEditorialStyle(partyTheme) : undefined}>
+      {isW115 && (
+        <div
+          className={`flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b ${
+            isDark ? "border-[var(--ward-sapphire)]/30" : "border-[var(--ward-navy)]/15"
+          }`}
+        >
+          <div>
+            <span
+              className={`eyebrow ${isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-secondary)]"}`}
+            >
+              02 / Service Operations &amp; Incidents
+            </span>
+            <h2
+              className={`ward115-font-serif text-3xl sm:text-5xl leading-[1.03] mt-2 ${
+                isDark ? "text-[var(--ward-ivory)]" : "text-[var(--ward-navy)]"
+              }`}
+            >
+              Fault pins &amp;{" "}
+              <em className={isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-secondary)]"}>
+                service timeline.
+              </em>
+            </h2>
+          </div>
+          <p
+            className={`text-xs sm:text-[13px] max-w-sm leading-relaxed ${
+              isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+            }`}
+          >
+            Inspect mapped municipal faults, filter by Ward {wardNumber} suburb, and follow
+            anonymized escalation status updates.
+          </p>
+        </div>
+      )}
+
       {/* Live feed / preview banner when Ward Reports service key is absent */}
       {!activity.hasLiveFeed && (
         <div
-          className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDark
-              ? "bg-slate-900/80 border-slate-700 text-slate-300"
-              : "bg-mint/60 border-brand/25 text-ink"
+          className={`border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isW115
+              ? isDark
+                ? "rounded-[3px] bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)]"
+                : "rounded-[3px] bg-[var(--ward-ivory)] border-[var(--ward-border)] text-[var(--ward-navy)]"
+              : isDark
+                ? "rounded-2xl bg-slate-900/80 border-slate-700 text-slate-300"
+                : "rounded-2xl bg-mint/60 border-brand/25 text-ink"
           }`}
         >
           <div className="flex items-start gap-2.5 min-w-0">
             <Sparkles
-              className={`size-4 mt-0.5 shrink-0 ${isDark ? "text-emerald-400" : "text-brand-deep"}`}
+              className={`size-4 mt-0.5 shrink-0 ${
+                isW115
+                  ? isDark
+                    ? "text-[var(--ward-sky)]"
+                    : "text-[var(--ward-royal)]"
+                  : isDark
+                    ? "text-emerald-400"
+                    : "text-brand-deep"
+              }`}
             />
             <div className="text-xs leading-relaxed">
-              <p className="font-bold">
+              <p className="font-semibold">
                 {showSamplePreview
-                  ? `Showing Sample Activity Preview for Ward ${wardNumber}`
+                  ? `Showing sample activity preview for Ward ${wardNumber}`
                   : `Live municipal database feed is disconnected in preview mode`}
               </p>
-              <p className={isDark ? "text-slate-400" : "text-ink/70"}>
+              <p
+                className={
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-mist)]"
+                      : "text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/70"
+                }
+              >
                 Suburb boundaries and{" "}
                 {activity.partyBreakdown.length > 0 ? "2026 ballot data" : "ward map"} are live. Any
                 issues you log in the Reporting App appear here immediately.
@@ -226,14 +394,8 @@ export function WardTabPanel({
           <button
             type="button"
             onClick={onToggleSamplePreview}
-            className={`shrink-0 rounded-xl px-3 py-1.5 font-display text-xs font-bold border transition cursor-pointer ${
-              showSamplePreview
-                ? isDark
-                  ? "bg-slate-800 text-slate-200 border-slate-600 hover:bg-slate-700"
-                  : "bg-white text-ink border-ink/15 hover:bg-cream"
-                : isDark
-                  ? "bg-emerald-500 text-slate-950 border-emerald-400 hover:bg-emerald-400"
-                  : "bg-brand text-white border-brand hover:bg-brand-deep"
+            className={`shrink-0 px-3.5 py-2 text-xs border transition cursor-pointer whitespace-nowrap ${
+              showSamplePreview ? secondaryBtnClass : primaryBtnClass
             }`}
           >
             {showSamplePreview ? "Hide Sample Activity" : "Preview Sample Activity"}
@@ -242,25 +404,39 @@ export function WardTabPanel({
       )}
 
       {/* 1. WARD MAP */}
-      <section className={`rounded-2xl border overflow-hidden transition-colors ${cardSurface}`}>
+      <section className={`overflow-hidden transition-colors ${cardSurface}`}>
         <div
-          className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ${
-            isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-[#f8fafc]"
-          }`}
+          className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ${cardHeaderClass}`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`grid size-8 place-items-center rounded-xl shrink-0 ${
-                isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+              className={`grid size-8 place-items-center shrink-0 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 text-[var(--ward-sky)] border border-[var(--ward-sky)]/30"
+                    : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                  : isDark
+                    ? "rounded-xl bg-emerald-500/15 text-emerald-400"
+                    : "rounded-xl bg-mint text-brand-deep"
               }`}
             >
               <Compass className="size-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-display text-sm sm:text-base font-extrabold leading-tight truncate">
+              <h3 className={`${headingFontClass} leading-tight truncate`}>
                 Ward {wardNumber} Map &amp; Fault Pins
               </h3>
-              <p className={`text-[11px] truncate ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+              <p
+                className={`text-[11px] truncate ${
+                  isW115
+                    ? isDark
+                      ? "ward115-font-mono text-[var(--ward-mist)]"
+                      : "ward115-font-mono text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/65"
+                }`}
+              >
                 {activity.mapCenter.label} ({activity.mapCenter.lat}, {activity.mapCenter.lng})
               </p>
             </div>
@@ -270,21 +446,37 @@ export function WardTabPanel({
             <div
               role="group"
               aria-label="Map view mode"
-              className={`inline-flex rounded-xl p-0.5 border ${
-                isDark ? "border-slate-700 bg-slate-900" : "border-ink/10 bg-white"
+              className={`inline-flex p-0.5 border ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/40 bg-[var(--ward-navy)]"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-white"
+                  : isDark
+                    ? "rounded-xl border-slate-700 bg-slate-900"
+                    : "rounded-xl border-ink/10 bg-white"
               }`}
             >
               <button
                 type="button"
                 onClick={() => setMapMode("interactive")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
+                } ${
                   mapMode === "interactive"
-                    ? isDark
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-brand text-white"
-                    : isDark
-                      ? "text-slate-400 hover:text-white"
-                      : "text-ink/70 hover:text-ink"
+                    ? isW115
+                      ? isDark
+                        ? "bg-[var(--ward-sky)] text-[var(--ward-navy)]"
+                        : "bg-[var(--ward-royal)] text-white"
+                      : isDark
+                        ? "bg-emerald-500 text-slate-950"
+                        : "bg-brand text-white"
+                    : isW115
+                      ? isDark
+                        ? "text-[var(--ward-mist)] hover:text-white"
+                        : "text-[var(--ward-secondary)] hover:text-[var(--ward-navy)]"
+                      : isDark
+                        ? "text-slate-400 hover:text-white"
+                        : "text-ink/70 hover:text-ink"
                 }`}
               >
                 <Layers className="size-3" />
@@ -293,14 +485,24 @@ export function WardTabPanel({
               <button
                 type="button"
                 onClick={() => setMapMode("street")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
+                } ${
                   mapMode === "street"
-                    ? isDark
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-brand text-white"
-                    : isDark
-                      ? "text-slate-400 hover:text-white"
-                      : "text-ink/70 hover:text-ink"
+                    ? isW115
+                      ? isDark
+                        ? "bg-[var(--ward-sky)] text-[var(--ward-navy)]"
+                        : "bg-[var(--ward-royal)] text-white"
+                      : isDark
+                        ? "bg-emerald-500 text-slate-950"
+                        : "bg-brand text-white"
+                    : isW115
+                      ? isDark
+                        ? "text-[var(--ward-mist)] hover:text-white"
+                        : "text-[var(--ward-secondary)] hover:text-[var(--ward-navy)]"
+                      : isDark
+                        ? "text-slate-400 hover:text-white"
+                        : "text-ink/70 hover:text-ink"
                 }`}
               >
                 <Navigation className="size-3" />
@@ -312,10 +514,14 @@ export function WardTabPanel({
               href={osmDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold border transition ${
-                isDark
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:text-white"
-                  : "border-ink/10 bg-white text-ink/80 hover:border-brand/40 hover:text-brand-deep"
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] border transition ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/40 bg-[var(--ward-navy)] text-[var(--ward-sky)] hover:bg-[var(--ward-sapphire)]/25 font-semibold"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-white text-[var(--ward-royal)] hover:bg-[var(--ward-ivory)] font-semibold"
+                  : isDark
+                    ? "rounded-xl border-slate-700 bg-slate-800 text-slate-300 hover:text-white font-bold"
+                    : "rounded-xl border-ink/10 bg-white text-ink/80 hover:border-brand/40 hover:text-brand-deep font-bold"
               }`}
             >
               <span>Open Map</span>
@@ -337,7 +543,9 @@ export function WardTabPanel({
                 type="button"
                 onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.35).toFixed(2))))}
                 aria-label="Zoom in map"
-                className="grid size-8 place-items-center rounded-lg bg-white text-ink shadow-md border border-ink/15 hover:bg-cream cursor-pointer"
+                className={`grid size-8 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer ${
+                  isW115 ? "rounded-[2px]" : "rounded-lg"
+                }`}
               >
                 <ZoomIn className="size-4" />
               </button>
@@ -345,7 +553,9 @@ export function WardTabPanel({
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.35).toFixed(2))))}
                 aria-label="Zoom out map"
-                className="grid size-8 place-items-center rounded-lg bg-white text-ink shadow-md border border-ink/15 hover:bg-cream cursor-pointer"
+                className={`grid size-8 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer ${
+                  isW115 ? "rounded-[2px]" : "rounded-lg"
+                }`}
               >
                 <ZoomOut className="size-4" />
               </button>
@@ -354,8 +564,14 @@ export function WardTabPanel({
         ) : (
           <div className="p-3.5 sm:p-4 space-y-3">
             <div
-              className={`relative rounded-xl border overflow-hidden ${
-                isDark ? "border-slate-800 bg-[#0b1220]" : "border-ink/10 bg-[#eef5f2]"
+              className={`relative border overflow-hidden ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/35 bg-[var(--ward-charcoal)]"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]"
+                  : isDark
+                    ? "rounded-xl border-slate-800 bg-[#0b1220]"
+                    : "rounded-xl border-ink/10 bg-[#eef5f2]"
               }`}
             >
               {/* Zoom controls */}
@@ -364,10 +580,14 @@ export function WardTabPanel({
                   type="button"
                   onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(2))))}
                   aria-label="Zoom in"
-                  className={`grid size-7 place-items-center rounded-lg border text-xs font-bold cursor-pointer ${
-                    isDark
-                      ? "bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800"
-                      : "bg-white/95 border-ink/15 text-ink hover:bg-cream"
+                  className={`grid size-7 place-items-center border text-xs font-bold cursor-pointer ${
+                    isW115
+                      ? isDark
+                        ? "rounded-[2px] bg-[var(--ward-navy)]/90 border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-pager-bg)]"
+                        : "rounded-[2px] bg-white/95 border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-ivory)]"
+                      : isDark
+                        ? "rounded-lg bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800"
+                        : "rounded-lg bg-white/95 border-ink/15 text-ink hover:bg-cream"
                   }`}
                 >
                   <ZoomIn className="size-3.5" />
@@ -376,10 +596,14 @@ export function WardTabPanel({
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(2))))}
                   aria-label="Zoom out"
-                  className={`grid size-7 place-items-center rounded-lg border text-xs font-bold cursor-pointer ${
-                    isDark
-                      ? "bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800"
-                      : "bg-white/95 border-ink/15 text-ink hover:bg-cream"
+                  className={`grid size-7 place-items-center border text-xs font-bold cursor-pointer ${
+                    isW115
+                      ? isDark
+                        ? "rounded-[2px] bg-[var(--ward-navy)]/90 border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-pager-bg)]"
+                        : "rounded-[2px] bg-white/95 border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-ivory)]"
+                      : isDark
+                        ? "rounded-lg bg-slate-900/90 border-slate-700 text-slate-200 hover:bg-slate-800"
+                        : "rounded-lg bg-white/95 border-ink/15 text-ink hover:bg-cream"
                   }`}
                 >
                   <ZoomOut className="size-3.5" />
@@ -394,43 +618,83 @@ export function WardTabPanel({
                 aria-label={`Interactive Ward ${wardNumber} Sector Map`}
               >
                 <defs>
-                  <pattern id="wardGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                  <pattern id={gridPatternId} width="28" height="28" patternUnits="userSpaceOnUse">
                     <path
                       d="M 28 0 L 0 0 0 28"
                       fill="none"
-                      stroke={isDark ? "#1e293b" : "#cbd5e1"}
+                      stroke={
+                        isW115
+                          ? isDark
+                            ? palette.sapphire
+                            : palette.border
+                          : isDark
+                            ? "#1e293b"
+                            : "#cbd5e1"
+                      }
                       strokeWidth="0.7"
-                      strokeOpacity="0.65"
+                      strokeOpacity={isW115 && isDark ? "0.45" : "0.65"}
                     />
                   </pattern>
                 </defs>
-                <rect width="560" height="300" fill="url(#wardGrid)" />
+                <rect width="560" height="300" fill={`url(#${gridPatternId})`} />
 
                 <g
                   transform={`translate(280,150) scale(${zoom}) translate(-280,-150)`}
                   className="transition-transform duration-200"
                 >
-                  {/* Simulated arterial roads */}
                   <path
                     d="M 20 220 Q 170 165 280 150 T 540 85"
                     fill="none"
-                    stroke={isDark ? "#334155" : "#ffffff"}
+                    stroke={
+                      isW115
+                        ? isDark
+                          ? palette.sapphire
+                          : "#ffffff"
+                        : isDark
+                          ? "#334155"
+                          : "#ffffff"
+                    }
+                    strokeOpacity={isW115 && isDark ? "0.45" : "1"}
                     strokeWidth="6"
                     strokeLinecap="round"
                   />
                   <path
                     d="M 110 20 Q 220 110 280 150 T 420 285"
                     fill="none"
-                    stroke={isDark ? "#334155" : "#ffffff"}
+                    stroke={
+                      isW115
+                        ? isDark
+                          ? palette.sapphire
+                          : "#ffffff"
+                        : isDark
+                          ? "#334155"
+                          : "#ffffff"
+                    }
+                    strokeOpacity={isW115 && isDark ? "0.45" : "1"}
                     strokeWidth="5"
                     strokeLinecap="round"
                   />
 
-                  {/* Ward Boundary Polygon */}
                   <polygon
                     points="120,56 260,34 420,58 468,148 418,246 250,264 114,228 84,132"
-                    fill={isDark ? "rgba(16,185,129,0.09)" : "rgba(40,90,72,0.08)"}
-                    stroke={isDark ? "#34d399" : "#285a48"}
+                    fill={
+                      isW115
+                        ? isDark
+                          ? `${palette.sky}1a`
+                          : `${palette.royal}12`
+                        : isDark
+                          ? "rgba(16,185,129,0.09)"
+                          : "rgba(40,90,72,0.08)"
+                    }
+                    stroke={
+                      isW115
+                        ? isDark
+                          ? palette.sky
+                          : palette.royal
+                        : isDark
+                          ? "#34d399"
+                          : "#285a48"
+                    }
                     strokeWidth="2"
                     strokeDasharray="6 4"
                   />
@@ -439,14 +703,26 @@ export function WardTabPanel({
                     x="280"
                     y="28"
                     textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="800"
-                    fill={isDark ? "#94a3b8" : "#475569"}
+                    fontSize="10"
+                    fontWeight="700"
+                    fill={
+                      isW115
+                        ? isDark
+                          ? palette.mist
+                          : palette.secondary
+                        : isDark
+                          ? "#94a3b8"
+                          : "#475569"
+                    }
+                    style={
+                      isW115
+                        ? { fontFamily: "JetBrains Mono, monospace", letterSpacing: "0.08em" }
+                        : undefined
+                    }
                   >
                     WARD {wardNumber} SERVICE ZONE
                   </text>
 
-                  {/* Pins */}
                   {mapPins.map((pin) => {
                     const isSelected = selectedPin?.id === pin.id;
                     return (
@@ -469,7 +745,15 @@ export function WardTabPanel({
                             textAnchor="middle"
                             fontSize="9.5"
                             fontWeight="700"
-                            fill={isDark ? "#e2e8f0" : "#0f172a"}
+                            fill={
+                              isW115
+                                ? isDark
+                                  ? palette.ivory
+                                  : palette.navy
+                                : isDark
+                                  ? "#e2e8f0"
+                                  : "#0f172a"
+                            }
                           >
                             {pin.title}
                           </text>
@@ -482,31 +766,67 @@ export function WardTabPanel({
 
               {/* Map Legend */}
               <div
-                className={`px-3 py-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-                  isDark
-                    ? "border-slate-800 bg-[#0f1723] text-slate-300"
-                    : "border-ink/10 bg-white text-ink/75"
+                className={`px-3.5 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+                  isW115
+                    ? isDark
+                      ? "border-[var(--ward-sapphire)]/30 bg-[var(--ward-navy)] text-[var(--ward-mist)]"
+                      : "border-[var(--ward-border)] bg-white text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "border-slate-800 bg-[#0f1723] text-slate-300"
+                      : "border-ink/10 bg-white text-ink/75"
                 }`}
               >
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3.5">
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <span className="size-2.5 rounded-full bg-amber-500" />
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{
+                        backgroundColor: isW115
+                          ? getEditorialBucketColor("pending", palette)
+                          : BUCKET_META.pending.dotColor,
+                      }}
+                    />
                     Pending
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <span className="size-2.5 rounded-full bg-blue-500" />
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{
+                        backgroundColor: isW115
+                          ? getEditorialBucketColor("escalated", palette)
+                          : BUCKET_META.escalated.dotColor,
+                      }}
+                    />
                     Escalated
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <span className="size-2.5 rounded-full bg-emerald-500" />
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{
+                        backgroundColor: isW115
+                          ? getEditorialBucketColor("resolved", palette)
+                          : BUCKET_META.resolved.dotColor,
+                      }}
+                    />
                     Resolved
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <span className="size-2.5 rounded-full bg-[#1B8A6B]" />
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{
+                        backgroundColor: isW115
+                          ? isDark
+                            ? palette.sky
+                            : palette.royal
+                          : "#1B8A6B",
+                      }}
+                    />
                     Suburb Hub
                   </span>
                 </div>
-                <span className="font-bold tabular-nums">
+                <span
+                  className={`font-bold tabular-nums ${isW115 ? "ward115-font-mono text-[10px]" : ""}`}
+                >
                   {activity.timeline.length} mapped report
                   {activity.timeline.length === 1 ? "" : "s"}
                 </span>
@@ -516,8 +836,14 @@ export function WardTabPanel({
             {/* Selected Pin Readout */}
             {selectedPin && (
               <div
-                className={`rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-cream/60"
+                className={`border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  isW115
+                    ? isDark
+                      ? "rounded-[2px] border-[var(--ward-sapphire)]/35 bg-[var(--ward-navy)]"
+                      : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]"
+                    : isDark
+                      ? "rounded-xl border-slate-800 bg-[#0f1723]"
+                      : "rounded-xl border-ink/10 bg-cream/60"
                 }`}
               >
                 <div className="min-w-0">
@@ -526,15 +852,25 @@ export function WardTabPanel({
                       className="size-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: selectedPin.color }}
                     />
-                    <p className="font-display text-xs sm:text-sm font-extrabold truncate">
+                    <p
+                      className={`truncate ${
+                        isW115
+                          ? "ward115-font-serif text-lg leading-none"
+                          : "font-display text-xs sm:text-sm font-extrabold"
+                      }`}
+                    >
                       {selectedPin.title}
                     </p>
                     {selectedPin.referenceNumber && (
                       <span
-                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                          isDark
-                            ? "bg-slate-800 text-slate-300"
-                            : "bg-white text-ink/80 border border-ink/10"
+                        className={`px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                          isW115
+                            ? isDark
+                              ? "rounded-[2px] ward115-font-mono bg-[var(--ward-pager-bg)] text-[var(--ward-sky)] border border-[var(--ward-sapphire)]/40"
+                              : "rounded-[2px] ward115-font-mono bg-white text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                            : isDark
+                              ? "rounded-md bg-slate-800 text-slate-300"
+                              : "rounded-md bg-white text-ink/80 border border-ink/10"
                         }`}
                       >
                         Ref: {selectedPin.referenceNumber}
@@ -542,7 +878,15 @@ export function WardTabPanel({
                     )}
                   </div>
                   <p
-                    className={`text-xs mt-1 line-clamp-2 ${isDark ? "text-slate-400" : "text-ink/70"}`}
+                    className={`text-xs mt-1 line-clamp-2 ${
+                      isW115
+                        ? isDark
+                          ? "text-[var(--ward-mist)]"
+                          : "text-[var(--ward-secondary)]"
+                        : isDark
+                          ? "text-slate-400"
+                          : "text-ink/70"
+                    }`}
                   >
                     {selectedPin.subtitle}
                   </p>
@@ -550,11 +894,7 @@ export function WardTabPanel({
 
                 <Link
                   to="/ReportApp"
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 font-display text-xs font-bold shrink-0 transition ${
-                    isDark
-                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                      : "bg-brand text-white hover:bg-brand-deep"
-                  }`}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs shrink-0 transition ${primaryBtnClass}`}
                 >
                   <PlusCircle className="size-3.5" />
                   Report Here
@@ -566,25 +906,39 @@ export function WardTabPanel({
       </section>
 
       {/* 2. SUBURBS LIST */}
-      <section className={`rounded-2xl border overflow-hidden transition-colors ${cardSurface}`}>
+      <section className={`overflow-hidden transition-colors ${cardSurface}`}>
         <div
-          className={`px-4 sm:px-5 py-3.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-[#f8fafc]"
-          }`}
+          className={`px-4 sm:px-5 py-3.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardHeaderClass}`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`grid size-8 place-items-center rounded-xl shrink-0 ${
-                isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+              className={`grid size-8 place-items-center shrink-0 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 text-[var(--ward-sky)] border border-[var(--ward-sky)]/30"
+                    : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                  : isDark
+                    ? "rounded-xl bg-emerald-500/15 text-emerald-400"
+                    : "rounded-xl bg-mint text-brand-deep"
               }`}
             >
               <MapPin className="size-4" />
             </div>
             <div>
-              <h3 className="font-display text-sm sm:text-base font-extrabold leading-tight">
+              <h3 className={`${headingFontClass} leading-tight`}>
                 Suburbs &amp; Estates in Ward {wardNumber}
               </h3>
-              <p className={`text-[11px] ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+              <p
+                className={`text-[11px] ${
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-mist)]"
+                      : "text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/65"
+                }`}
+              >
                 Tap a suburb to filter the report timeline or log a fault there
               </p>
             </div>
@@ -593,7 +947,13 @@ export function WardTabPanel({
           <div className="relative w-full sm:w-56">
             <Search
               className={`size-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${
-                isDark ? "text-slate-400" : "text-ink/50"
+                isW115
+                  ? isDark
+                    ? "text-[var(--ward-sky)]"
+                    : "text-[var(--ward-secondary)]"
+                  : isDark
+                    ? "text-slate-400"
+                    : "text-ink/50"
               }`}
             />
             <input
@@ -601,10 +961,14 @@ export function WardTabPanel({
               value={suburbQuery}
               onChange={(e) => setSuburbQuery(e.target.value)}
               placeholder="Filter suburbs…"
-              className={`w-full rounded-xl pl-8 pr-3 py-1.5 text-xs border outline-none transition ${
-                isDark
-                  ? "bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:border-emerald-500"
-                  : "bg-white border-ink/15 text-ink placeholder:text-ink/45 focus:border-brand"
+              className={`w-full pl-8 pr-3 py-1.5 text-xs border outline-none transition ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] placeholder:text-[var(--ward-mist)]/50 focus:border-[var(--ward-sky)]"
+                    : "rounded-[2px] bg-white border-[var(--ward-border)] text-[var(--ward-navy)] placeholder:text-[var(--ward-secondary)]/60 focus:border-[var(--ward-royal)]"
+                  : isDark
+                    ? "rounded-xl bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:border-emerald-500"
+                    : "rounded-xl bg-white border-ink/15 text-ink placeholder:text-ink/45 focus:border-brand"
               }`}
             />
           </div>
@@ -612,19 +976,25 @@ export function WardTabPanel({
 
         <div className="p-4 sm:p-5">
           {filteredSuburbs.length === 0 ? (
-            <div className="text-center py-4 space-y-2">
-              <p className={`text-xs font-semibold ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+            <div className="text-center py-4 space-y-2.5">
+              <p
+                className={`text-xs font-semibold ${
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-mist)]"
+                      : "text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/65"
+                }`}
+              >
                 {suburbQuery
                   ? `No suburbs matching "${suburbQuery}" in Ward ${wardNumber}.`
                   : `Suburb boundary breakdown for Ward ${wardNumber} is being expanded as residents submit geo-tagged reports.`}
               </p>
               <Link
                 to="/ReportApp"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-display text-xs font-bold transition ${
-                  isDark
-                    ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                    : "bg-brand text-white hover:bg-brand-deep"
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs transition ${primaryBtnClass}`}
               >
                 <PlusCircle className="size-3.5" />
                 Report Issue in Ward {wardNumber}
@@ -637,14 +1007,22 @@ export function WardTabPanel({
                 return (
                   <div
                     key={sub.name}
-                    className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 transition ${
-                      isSelected
-                        ? isDark
-                          ? "bg-emerald-500/15 border-emerald-400/50"
-                          : "bg-mint/70 border-brand/50"
-                        : isDark
-                          ? "bg-[#0f1723] border-slate-800 hover:border-slate-600"
-                          : "bg-cream/40 border-ink/10 hover:border-brand/30"
+                    className={`border px-3.5 py-2.5 flex items-center justify-between gap-2 transition ${
+                      isW115
+                        ? isSelected
+                          ? isDark
+                            ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 border-[var(--ward-sky)]"
+                            : "rounded-[2px] bg-[var(--ward-ivory)] border-[var(--ward-royal)]"
+                          : isDark
+                            ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/30 hover:border-[var(--ward-sky)]/50"
+                            : "rounded-[2px] bg-[var(--ward-ivory)]/75 border-[var(--ward-border)] hover:border-[var(--ward-royal)]/50"
+                        : isSelected
+                          ? isDark
+                            ? "rounded-xl bg-emerald-500/15 border-emerald-400/50"
+                            : "rounded-xl bg-mint/70 border-brand/50"
+                          : isDark
+                            ? "rounded-xl bg-[#0f1723] border-slate-800 hover:border-slate-600"
+                            : "rounded-xl bg-cream/40 border-ink/10 hover:border-brand/30"
                     }`}
                   >
                     <button
@@ -652,12 +1030,24 @@ export function WardTabPanel({
                       onClick={() => setSelectedSuburb(isSelected ? null : sub.name)}
                       className="min-w-0 flex-1 text-left cursor-pointer"
                     >
-                      <p className="font-display text-xs sm:text-sm font-bold truncate">
+                      <p
+                        className={`truncate ${
+                          isW115
+                            ? "ward115-font-serif text-lg leading-snug"
+                            : "font-display text-xs sm:text-sm font-bold"
+                        }`}
+                      >
                         {sub.name}
                       </p>
                       <p
                         className={`text-[11px] tabular-nums ${
-                          isDark ? "text-slate-400" : "text-ink/65"
+                          isW115
+                            ? isDark
+                              ? "text-[var(--ward-mist)]"
+                              : "text-[var(--ward-secondary)]"
+                            : isDark
+                              ? "text-slate-400"
+                              : "text-ink/65"
                         }`}
                       >
                         {sub.reportCount > 0
@@ -668,10 +1058,14 @@ export function WardTabPanel({
 
                     <Link
                       to="/ReportApp"
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border shrink-0 transition ${
-                        isDark
-                          ? "bg-slate-800 border-slate-700 text-emerald-300 hover:bg-slate-700"
-                          : "bg-white border-ink/10 text-brand-deep hover:border-brand/40"
+                      className={`px-2.5 py-1 text-[11px] font-semibold border shrink-0 transition ${
+                        isW115
+                          ? isDark
+                            ? "rounded-[2px] bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/45 text-[var(--ward-sky)] hover:bg-[var(--ward-sapphire)]/35"
+                            : "rounded-[2px] bg-white border-[var(--ward-border)] text-[var(--ward-royal)] hover:bg-[var(--ward-royal)] hover:text-white"
+                          : isDark
+                            ? "rounded-lg bg-slate-800 border-slate-700 text-emerald-300 hover:bg-slate-700 font-bold"
+                            : "rounded-lg bg-white border-ink/10 text-brand-deep hover:border-brand/40 font-bold"
                       }`}
                     >
                       Report
@@ -684,7 +1078,17 @@ export function WardTabPanel({
 
           {selectedSuburb && (
             <div className="mt-3 flex items-center justify-between gap-2 text-xs">
-              <span className={isDark ? "text-emerald-300" : "text-brand-deep"}>
+              <span
+                className={
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-sky)]"
+                      : "text-[var(--ward-royal)]"
+                    : isDark
+                      ? "text-emerald-300"
+                      : "text-brand-deep"
+                }
+              >
                 Filtering timeline for: <strong>{selectedSuburb}</strong>
               </span>
               <button
@@ -700,25 +1104,37 @@ export function WardTabPanel({
       </section>
 
       {/* 3. TIMELINE OF REPORTS */}
-      <section className={`rounded-2xl border overflow-hidden transition-colors ${cardSurface}`}>
+      <section className={`overflow-hidden transition-colors ${cardSurface}`}>
         <div
-          className={`px-4 sm:px-5 py-3.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-[#f8fafc]"
-          }`}
+          className={`px-4 sm:px-5 py-3.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardHeaderClass}`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <div
-              className={`grid size-8 place-items-center rounded-xl shrink-0 ${
-                isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+              className={`grid size-8 place-items-center shrink-0 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 text-[var(--ward-sky)] border border-[var(--ward-sky)]/30"
+                    : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                  : isDark
+                    ? "rounded-xl bg-emerald-500/15 text-emerald-400"
+                    : "rounded-xl bg-mint text-brand-deep"
               }`}
             >
               <Clock className="size-4" />
             </div>
             <div>
-              <h3 className="font-display text-sm sm:text-base font-extrabold leading-tight">
-                Timeline of Reports
-              </h3>
-              <p className={`text-[11px] ${isDark ? "text-slate-400" : "text-ink/65"}`}>
+              <h3 className={`${headingFontClass} leading-tight`}>Timeline of Reports</h3>
+              <p
+                className={`text-[11px] ${
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-mist)]"
+                      : "text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/65"
+                }`}
+              >
                 Anonymized service delivery log &amp; SLA progression (personal info hidden)
               </p>
             </div>
@@ -732,14 +1148,24 @@ export function WardTabPanel({
                   key={bucket}
                   type="button"
                   onClick={() => setStatusFilter(bucket)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
+                  className={`px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                    isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
+                  } ${
                     active
-                      ? isDark
-                        ? "bg-emerald-500 text-slate-950 border-emerald-400"
-                        : "bg-brand text-white border-brand"
-                      : isDark
-                        ? "bg-slate-900 text-slate-400 border-slate-700 hover:text-white"
-                        : "bg-white text-ink/70 border-ink/10 hover:text-ink"
+                      ? isW115
+                        ? isDark
+                          ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] border-[var(--ward-sky)]"
+                          : "bg-[var(--ward-royal)] text-white border-[var(--ward-royal)]"
+                        : isDark
+                          ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                          : "bg-brand text-white border-brand"
+                      : isW115
+                        ? isDark
+                          ? "bg-[var(--ward-navy)] text-[var(--ward-mist)] border-[var(--ward-sapphire)]/35 hover:text-white"
+                          : "bg-white text-[var(--ward-secondary)] border-[var(--ward-border)] hover:text-[var(--ward-navy)]"
+                        : isDark
+                          ? "bg-slate-900 text-slate-400 border-slate-700 hover:text-white"
+                          : "bg-white text-ink/70 border-ink/10 hover:text-ink"
                   }`}
                 >
                   {bucket === "all" ? "All" : BUCKET_META[bucket].label}
@@ -751,13 +1177,31 @@ export function WardTabPanel({
 
         <div className="p-4 sm:p-5">
           {filteredTimeline.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-6 text-center space-y-2.5">
-              <p className="font-display text-sm font-bold">
+            <div
+              className={`border border-dashed p-6 text-center space-y-2.5 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/40 bg-[var(--ward-navy)]"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]/60"
+                  : "rounded-xl"
+              }`}
+            >
+              <p
+                className={isW115 ? "ward115-font-serif text-xl" : "font-display text-sm font-bold"}
+              >
                 No {statusFilter === "all" ? "" : `${statusFilter} `}reports logged yet
                 {selectedSuburb ? ` for ${selectedSuburb}` : ""}
               </p>
               <p
-                className={`text-xs max-w-md mx-auto ${isDark ? "text-slate-400" : "text-ink/65"}`}
+                className={`text-xs max-w-md mx-auto ${
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-mist)]"
+                      : "text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "text-slate-400"
+                      : "text-ink/65"
+                }`}
               >
                 Submit a pothole, water leak, power outage, or waste issue via the Reporting App to
                 track it live on this timeline.
@@ -765,11 +1209,7 @@ export function WardTabPanel({
               <div className="flex flex-wrap justify-center gap-2 pt-1">
                 <Link
                   to="/ReportApp"
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
-                    isDark
-                      ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                      : "bg-brand text-white hover:bg-brand-deep"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs transition ${primaryBtnClass}`}
                 >
                   <PlusCircle className="size-3.5" />
                   Log First Ward Report
@@ -778,11 +1218,7 @@ export function WardTabPanel({
                   <button
                     type="button"
                     onClick={onToggleSamplePreview}
-                    className={`rounded-xl px-3.5 py-2 font-display text-xs font-bold border transition cursor-pointer ${
-                      isDark
-                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                        : "border-ink/15 bg-white text-ink hover:bg-cream"
-                    }`}
+                    className={`px-3.5 py-2 text-xs border transition cursor-pointer ${secondaryBtnClass}`}
                   >
                     Preview Sample Activity
                   </button>
@@ -790,15 +1226,27 @@ export function WardTabPanel({
               </div>
             </div>
           ) : (
-            <ol className="relative space-y-4 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700/80">
+            <ol
+              className={`relative space-y-3.5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px ${
+                isW115
+                  ? isDark
+                    ? "before:bg-[var(--ward-sapphire)]/45"
+                    : "before:bg-[var(--ward-border)]"
+                  : "before:bg-slate-200 dark:before:bg-slate-700/80"
+              }`}
+            >
               {filteredTimeline.slice(0, 25).map((item) => {
                 const meta = BUCKET_META[item.bucket];
-                const catColor = CATEGORY_COLORS[item.category] ?? "#64748B";
+                const catColor = CATEGORY_COLORS[item.category] ?? palette.royal;
+                const editorialBucketColor = getEditorialBucketColor(item.bucket, palette);
+                const editorialBadgeStyle = isW115
+                  ? getEditorialBucketBadgeStyle(item.bucket, palette, isDark)
+                  : undefined;
                 return (
                   <li key={item.id} className="relative pl-8">
                     <span
                       className="absolute left-0 top-1.5 grid size-6 place-items-center rounded-full border-2 border-white shadow-xs"
-                      style={{ backgroundColor: meta.dotColor }}
+                      style={{ backgroundColor: isW115 ? editorialBucketColor : meta.dotColor }}
                     >
                       {item.bucket === "resolved" ? (
                         <CheckCircle2 className="size-3 text-white" />
@@ -810,37 +1258,58 @@ export function WardTabPanel({
                     </span>
 
                     <div
-                      className={`rounded-xl border p-3 transition ${
-                        isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-cream/35"
+                      className={`border p-3.5 transition ${
+                        isW115
+                          ? isDark
+                            ? "rounded-[2px] border-[var(--ward-sapphire)]/30 bg-[var(--ward-navy)]"
+                            : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]/65"
+                          : isDark
+                            ? "rounded-xl border-slate-800 bg-[#0f1723]"
+                            : "rounded-xl border-ink/10 bg-cream/35"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span
-                            className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-extrabold text-white"
+                            className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${
+                              isW115 ? "rounded-[2px]" : "rounded-md"
+                            }`}
                             style={{ backgroundColor: catColor }}
                           >
                             {formatCategoryLabel(item.category)}
                           </span>
                           <span
-                            className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${
-                              isDark ? meta.badgeDark : meta.badgeLight
-                            }`}
+                            className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                              isW115 ? "rounded-[2px]" : "rounded-md"
+                            } ${isW115 ? "" : isDark ? meta.badgeDark : meta.badgeLight}`}
+                            style={editorialBadgeStyle}
                           >
                             {item.statusLabel}
                           </span>
                           <span
                             className={`text-[11px] font-semibold ${
-                              isDark ? "text-slate-300" : "text-ink/80"
+                              isW115
+                                ? isDark
+                                  ? "text-[var(--ward-ivory)]"
+                                  : "text-[var(--ward-navy)]"
+                                : isDark
+                                  ? "text-slate-300"
+                                  : "text-ink/80"
                             }`}
                           >
-                            • {item.suburb}
+                            · {item.suburb}
                           </span>
                         </div>
 
                         <span
                           className={`text-[11px] font-semibold tabular-nums ${
-                            isDark ? "text-slate-400" : "text-ink/60"
+                            isW115
+                              ? isDark
+                                ? "ward115-font-mono text-[var(--ward-mist)]"
+                                : "ward115-font-mono text-[var(--ward-secondary)]"
+                              : isDark
+                                ? "text-slate-400"
+                                : "text-ink/60"
                           }`}
                         >
                           {formatTimelineDate(item.createdAt)}
@@ -848,8 +1317,14 @@ export function WardTabPanel({
                       </div>
 
                       <p
-                        className={`text-xs sm:text-[13px] mt-1.5 leading-relaxed ${
-                          isDark ? "text-slate-200" : "text-ink/90"
+                        className={`text-xs sm:text-[13px] mt-2 leading-relaxed ${
+                          isW115
+                            ? isDark
+                              ? "text-[var(--ward-ivory)]/90"
+                              : "text-[var(--ward-navy)]/90"
+                            : isDark
+                              ? "text-slate-200"
+                              : "text-ink/90"
                         }`}
                       >
                         {item.summary}
@@ -858,22 +1333,40 @@ export function WardTabPanel({
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px]">
                         {item.referenceNumber && (
                           <span
-                            className={`rounded px-1.5 py-0.5 font-mono font-bold tabular-nums ${
-                              isDark
-                                ? "bg-slate-800 text-slate-300"
-                                : "bg-white text-ink/75 border border-ink/10"
+                            className={`px-1.5 py-0.5 font-mono font-bold tabular-nums ${
+                              isW115
+                                ? isDark
+                                  ? "rounded-[2px] bg-[var(--ward-pager-bg)] text-[var(--ward-sky)] border border-[var(--ward-sapphire)]/40"
+                                  : "rounded-[2px] bg-white text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                                : isDark
+                                  ? "rounded bg-slate-800 text-slate-300"
+                                  : "rounded bg-white text-ink/75 border border-ink/10"
                             }`}
                           >
                             Ref: {item.referenceNumber}
                           </span>
                         )}
                         {item.source === "local" && (
-                          <span className="rounded px-1.5 py-0.5 font-bold bg-emerald-500/15 text-emerald-500">
+                          <span
+                            className={`px-1.5 py-0.5 font-bold ${
+                              isW115
+                                ? "rounded-[2px] bg-[var(--ward-royal)]/10 text-[var(--ward-royal)]"
+                                : "rounded bg-emerald-500/15 text-emerald-500"
+                            }`}
+                          >
                             Submitted by You
                           </span>
                         )}
                         {item.source === "sample" && (
-                          <span className="rounded px-1.5 py-0.5 font-bold bg-amber-500/15 text-amber-500">
+                          <span
+                            className={`px-1.5 py-0.5 font-bold ${
+                              isW115
+                                ? isDark
+                                  ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 text-[var(--ward-sky)]"
+                                  : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-secondary)]"
+                                : "rounded bg-amber-500/15 text-amber-500"
+                            }`}
+                          >
                             Sample Preview
                           </span>
                         )}

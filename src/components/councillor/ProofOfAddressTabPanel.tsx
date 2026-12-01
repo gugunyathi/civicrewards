@@ -10,6 +10,11 @@ import {
   Printer,
   ShieldCheck,
 } from "lucide-react";
+import {
+  DA_THEME,
+  getPartyEditorialStyle,
+  type PartyTheme,
+} from "@/components/councillor/partyTheme";
 
 const PURPOSES = [
   "Bank Account / FICA Verification",
@@ -44,6 +49,8 @@ export function ProofOfAddressTabPanel({
   whatsappNumber,
   email,
   isDark,
+  variant = "default",
+  partyTheme = DA_THEME,
 }: {
   councillorName: string;
   municipalityName: string;
@@ -53,7 +60,10 @@ export function ProofOfAddressTabPanel({
   whatsappNumber: string | null;
   email: string | null;
   isDark: boolean;
+  variant?: "default" | "ward115";
+  partyTheme?: PartyTheme;
 }) {
+  const isW115 = variant === "ward115";
   const [fullName, setFullName] = useState("");
   const [idLastFour, setIdLastFour] = useState("");
   const [phone, setPhone] = useState("");
@@ -108,7 +118,7 @@ export function ProofOfAddressTabPanel({
       `Supporting Document Available: ${supportingDoc}`,
       notes.trim() ? `Notes: ${notes.trim()}` : null,
       ``,
-      `Submitted via CivicRewards Resident Desk.`,
+      `Submitted via Ward ${wardNumber} Resident Desk.`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -149,40 +159,72 @@ export function ProofOfAddressTabPanel({
       )}&body=${encodeURIComponent(formattedMessage)}`
     : null;
 
-  const cardSurface = isDark
-    ? "bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
-    : "bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
+  const cardSurface = isW115
+    ? isDark
+      ? "rounded-[3px] border border-[var(--ward-sapphire)]/35 bg-[var(--ward-pager-bg)] text-[var(--ward-ivory)]"
+      : "rounded-[3px] border border-[var(--ward-border)] bg-white text-[var(--ward-navy)]"
+    : isDark
+      ? "rounded-2xl border bg-[#161b22] border-slate-700/80 text-slate-100 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+      : "rounded-2xl border bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
 
-  const inputClass = `w-full rounded-xl px-3 py-2 text-xs sm:text-sm border outline-none transition ${
-    isDark
-      ? "bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:border-emerald-500"
-      : "bg-white border-ink/15 text-ink placeholder:text-ink/40 focus:border-brand"
-  }`;
+  const inputClass = isW115
+    ? `w-full rounded-[2px] px-3 py-2.5 text-xs sm:text-sm border outline-none transition ${
+        isDark
+          ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] placeholder:text-[var(--ward-mist)]/45 focus:border-[var(--ward-sky)]"
+          : "bg-[var(--ward-ivory)]/60 border-[var(--ward-border)] text-[var(--ward-navy)] placeholder:text-[var(--ward-secondary)]/55 focus:border-[var(--ward-royal)] focus:bg-white"
+      }`
+    : `w-full rounded-xl px-3 py-2 text-xs sm:text-sm border outline-none transition ${
+        isDark
+          ? "bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:border-emerald-500"
+          : "bg-white border-ink/15 text-ink placeholder:text-ink/40 focus:border-brand"
+      }`;
 
-  const labelClass = `block text-[11px] font-bold uppercase tracking-wider mb-1 ${
-    isDark ? "text-slate-300" : "text-ink/75"
-  }`;
+  const labelClass = isW115
+    ? `block text-[10px] font-semibold uppercase tracking-[0.06em] mb-1.5 ${
+        isDark ? "text-[var(--ward-mist)]" : "text-[var(--ward-secondary)]"
+      }`
+    : `block text-[11px] font-bold uppercase tracking-wider mb-1 ${
+        isDark ? "text-slate-300" : "text-ink/75"
+      }`;
+
+  const mutedText = isW115
+    ? isDark
+      ? "text-[var(--ward-mist)]"
+      : "text-[var(--ward-secondary)]"
+    : isDark
+      ? "text-slate-300"
+      : "text-ink/70";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6" style={isW115 ? getPartyEditorialStyle(partyTheme) : undefined}>
       {/* Intro Process Steps */}
-      <section className={`rounded-2xl border p-4 sm:p-5 ${cardSurface}`}>
+      <section className={`p-4 sm:p-6 ${cardSurface}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
-              className={`grid size-9 place-items-center rounded-xl shrink-0 ${
-                isDark ? "bg-emerald-500/15 text-emerald-400" : "bg-mint text-brand-deep"
+              className={`grid size-9 place-items-center shrink-0 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] bg-[var(--ward-sapphire)]/25 text-[var(--ward-sky)] border border-[var(--ward-sky)]/30"
+                    : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-royal)] border border-[var(--ward-border)]"
+                  : isDark
+                    ? "rounded-xl bg-emerald-500/15 text-emerald-400"
+                    : "rounded-xl bg-mint text-brand-deep"
               }`}
             >
               <FileCheck2 className="size-5" />
             </div>
             <div>
-              <h3 className="font-display text-base sm:text-lg font-extrabold leading-tight">
+              <h3
+                className={
+                  isW115
+                    ? "ward115-font-serif text-2xl sm:text-3xl leading-tight"
+                    : "font-display text-base sm:text-lg font-extrabold leading-tight"
+                }
+              >
                 Ward {wardNumber} Proof of Address Assistance
               </h3>
-              <p
-                className={`text-xs mt-1 leading-relaxed ${isDark ? "text-slate-300" : "text-ink/70"}`}
-              >
+              <p className={`text-xs mt-1.5 leading-relaxed ${mutedText}`}>
                 Prepare your signed Ward Residence Confirmation request for {councillorName}. Ideal
                 for FICA banking, school enrolment, employers, or residents living with family or in
                 informal leases without municipal bills in their name.
@@ -191,39 +233,50 @@ export function ProofOfAddressTabPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
           {[
             {
-              step: "1. Complete Form",
+              num: "01",
+              step: "Complete Form",
               desc: "Enter your residential details & select the FICA document you will show.",
             },
             {
-              step: "2. Dispatch or Print",
+              num: "02",
+              step: "Dispatch or Print",
               desc: "Send directly to your councillor via WhatsApp/Email or print your confirmation draft.",
             },
             {
-              step: "3. Verify & Stamp",
+              num: "03",
+              step: "Verify & Stamp",
               desc: "Present your ID + supporting proof at the Ward Office / Councillor clinic for endorsement.",
             },
           ].map((item) => (
             <div
               key={item.step}
-              className={`rounded-xl border p-3 ${
-                isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-cream/50"
+              className={`border p-3.5 ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/35 bg-[var(--ward-navy)]"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]/75"
+                  : isDark
+                    ? "rounded-xl border-slate-800 bg-[#0f1723]"
+                    : "rounded-xl border-ink/10 bg-cream/50"
               }`}
             >
               <p
-                className={`font-display text-xs font-extrabold ${
-                  isDark ? "text-emerald-400" : "text-brand-deep"
+                className={`text-xs ${
+                  isW115
+                    ? isDark
+                      ? "ward115-font-mono text-[var(--ward-sky)] font-semibold"
+                      : "ward115-font-mono text-[var(--ward-royal)] font-semibold"
+                    : isDark
+                      ? "font-display text-emerald-400 font-extrabold"
+                      : "font-display text-brand-deep font-extrabold"
                 }`}
               >
-                {item.step}
+                {item.num} · {item.step}
               </p>
-              <p
-                className={`text-[11px] mt-0.5 leading-snug ${isDark ? "text-slate-400" : "text-ink/70"}`}
-              >
-                {item.desc}
-              </p>
+              <p className={`text-[11px] mt-1 leading-snug ${mutedText}`}>{item.desc}</p>
             </div>
           ))}
         </div>
@@ -232,10 +285,35 @@ export function ProofOfAddressTabPanel({
       {/* Main Builder + Live Official Draft */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* Request Form */}
-        <section className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 ${cardSurface}`}>
-          <h4 className="font-display text-sm sm:text-base font-extrabold">
-            Resident Verification Details
-          </h4>
+        <section className={`p-4 sm:p-6 space-y-4 ${cardSurface}`}>
+          <div
+            className={`pb-3 border-b ${
+              isW115
+                ? isDark
+                  ? "border-[var(--ward-sapphire)]/30"
+                  : "border-[var(--ward-border)]"
+                : "border-current/10"
+            }`}
+          >
+            {isW115 && (
+              <span
+                className={`eyebrow ${
+                  isDark ? "text-[var(--ward-sky)]" : "text-[var(--ward-secondary)]"
+                }`}
+              >
+                Resident Details
+              </span>
+            )}
+            <h4
+              className={
+                isW115
+                  ? "ward115-font-serif text-2xl mt-1 leading-none"
+                  : "font-display text-sm sm:text-base font-extrabold"
+              }
+            >
+              Resident Verification Details
+            </h4>
+          </div>
 
           <div>
             <label htmlFor="poa-name" className={labelClass}>
@@ -399,27 +477,57 @@ export function ProofOfAddressTabPanel({
         </section>
 
         {/* Live Official Draft + Actions */}
-        <section className={`rounded-2xl border overflow-hidden ${cardSurface}`}>
+        <section className={`overflow-hidden ${cardSurface}`}>
           <div
-            className={`px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${
-              isDark ? "border-slate-800 bg-[#0f1723]" : "border-ink/10 bg-[#f8fafc]"
+            className={`px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2 ${
+              isW115
+                ? isDark
+                  ? "border-[var(--ward-sapphire)]/30 bg-[var(--ward-navy)]"
+                  : "border-[var(--ward-border)] bg-[var(--ward-ivory)]"
+                : isDark
+                  ? "border-slate-800 bg-[#0f1723]"
+                  : "border-ink/10 bg-[#f8fafc]"
             }`}
           >
             <div className="min-w-0">
-              <p className="font-display text-xs sm:text-sm font-extrabold">
+              <p
+                className={
+                  isW115
+                    ? "ward115-font-serif text-xl leading-tight"
+                    : "font-display text-xs sm:text-sm font-extrabold"
+                }
+              >
                 Ward Residence Confirmation Draft
               </p>
-              <p className="text-[11px] font-mono tabular-nums opacity-75">{referenceCode}</p>
+              <p
+                className={`text-[11px] font-mono tabular-nums ${
+                  isW115
+                    ? isDark
+                      ? "text-[var(--ward-sky)]"
+                      : "text-[var(--ward-royal)]"
+                    : "opacity-75"
+                }`}
+              >
+                {referenceCode}
+              </p>
             </div>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                isReady
-                  ? isDark
-                    ? "bg-emerald-500/20 text-emerald-300"
-                    : "bg-[#dcfce7] text-[#166534]"
-                  : isDark
-                    ? "bg-slate-800 text-slate-300"
-                    : "bg-amber-50 text-amber-800"
+              className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shrink-0 border ${
+                isW115
+                  ? isReady
+                    ? isDark
+                      ? "rounded-[2px] bg-[var(--ward-sky)] text-[var(--ward-navy)] border-[var(--ward-sky)]"
+                      : "rounded-[2px] bg-[var(--ward-royal)] text-white border-[var(--ward-royal)]"
+                    : isDark
+                      ? "rounded-[2px] bg-[var(--ward-pager-bg)] text-[var(--ward-mist)] border-[var(--ward-sapphire)]/40"
+                      : "rounded-[2px] bg-[var(--ward-ivory)] text-[var(--ward-secondary)] border-[var(--ward-border)]"
+                  : isReady
+                    ? isDark
+                      ? "rounded-full bg-emerald-500/20 text-emerald-300 border-transparent"
+                      : "rounded-full bg-[#dcfce7] text-[#166534] border-transparent"
+                    : isDark
+                      ? "rounded-full bg-slate-800 text-slate-300 border-transparent"
+                      : "rounded-full bg-amber-50 text-amber-800 border-transparent"
               }`}
             >
               {isReady ? "Ready to Send" : "Fill Required Fields"}
@@ -428,25 +536,45 @@ export function ProofOfAddressTabPanel({
 
           <div className="p-4 sm:p-5 space-y-4">
             <div
-              className={`rounded-xl border p-4 text-xs space-y-2.5 leading-relaxed ${
-                isDark ? "border-slate-800 bg-[#0d1117]" : "border-ink/10 bg-cream/40"
+              className={`border p-4 text-xs space-y-3 leading-relaxed ${
+                isW115
+                  ? isDark
+                    ? "rounded-[2px] border-[var(--ward-sapphire)]/35 bg-[var(--ward-navy)]"
+                    : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)]/75"
+                  : isDark
+                    ? "rounded-xl border-slate-800 bg-[#0d1117]"
+                    : "rounded-xl border-ink/10 bg-cream/40"
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 border-current/10">
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${
+                  isW115
+                    ? isDark
+                      ? "border-[var(--ward-sapphire)]/30"
+                      : "border-[var(--ward-border)]"
+                    : "border-current/10"
+                }`}
+              >
                 <div className="min-w-0">
-                  <p className="font-display font-extrabold text-sm break-words">
+                  <p
+                    className={
+                      isW115
+                        ? "ward115-font-serif text-lg leading-snug break-words"
+                        : "font-display font-extrabold text-sm break-words"
+                    }
+                  >
                     {municipalityName}
                   </p>
-                  <p className="text-[11px] opacity-75">
+                  <p className={`text-[11px] ${mutedText}`}>
                     Office of {councillorName} — Ward {wardNumber}
                   </p>
                 </div>
-                <span className="text-[11px] font-semibold tabular-nums opacity-75 shrink-0">
+                <span className={`text-[11px] font-mono tabular-nums shrink-0 ${mutedText}`}>
                   {issueDate}
                 </span>
               </div>
 
-              <div className="space-y-1 break-words">
+              <div className="space-y-1.5 break-words">
                 <p>
                   <strong>Applicant:</strong> {fullName.trim() || "— (Enter full name)"}
                   {idLastFour.trim() ? ` (ID ending ${idLastFour.trim()})` : ""}
@@ -473,15 +601,39 @@ export function ProofOfAddressTabPanel({
                 )}
               </div>
 
-              <div className="pt-2 border-t border-current/10 text-[11px] opacity-80">
-                <p className="font-bold mb-1">Ward Verification Checklist:</p>
+              <div
+                className={`pt-2.5 border-t text-[11px] ${
+                  isW115
+                    ? isDark
+                      ? "border-[var(--ward-sapphire)]/30 text-[var(--ward-mist)]"
+                      : "border-[var(--ward-border)] text-[var(--ward-secondary)]"
+                    : "border-current/10 opacity-80"
+                }`}
+              >
+                <p className="font-bold mb-1.5">Ward Verification Checklist:</p>
                 <ul className="space-y-1">
                   <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+                    <CheckCircle2
+                      className={`size-3.5 shrink-0 ${
+                        isW115
+                          ? isDark
+                            ? "text-[var(--ward-sky)]"
+                            : "text-[var(--ward-royal)]"
+                          : "text-emerald-500"
+                      }`}
+                    />
                     Original South African ID / Passport
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+                    <CheckCircle2
+                      className={`size-3.5 shrink-0 ${
+                        isW115
+                          ? isDark
+                            ? "text-[var(--ward-sky)]"
+                            : "text-[var(--ward-royal)]"
+                          : "text-emerald-500"
+                      }`}
+                    />
                     {supportingDoc}
                   </li>
                 </ul>
@@ -495,7 +647,11 @@ export function ProofOfAddressTabPanel({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] px-3.5 py-2.5 font-display text-xs font-extrabold text-white transition text-center"
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white transition text-center ${
+                    isW115
+                      ? "rounded-[2px] bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)]"
+                      : "rounded-xl bg-[#16a34a] hover:bg-[#15803d] font-display font-extrabold"
+                  }`}
                 >
                   <MessageSquare className="size-4 shrink-0" />
                   Send via WhatsApp
@@ -505,7 +661,11 @@ export function ProofOfAddressTabPanel({
               {mailtoHref && (
                 <a
                   href={mailtoHref}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] px-3.5 py-2.5 font-display text-xs font-extrabold text-white transition text-center"
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white transition text-center ${
+                    isW115
+                      ? "rounded-[2px] bg-[var(--ward-navy)] hover:bg-[var(--ward-sapphire)]"
+                      : "rounded-xl bg-[#0284c7] hover:bg-[#0369a1] font-display font-extrabold"
+                  }`}
                 >
                   <Mail className="size-4 shrink-0" />
                   Email Councillor
@@ -515,14 +675,20 @@ export function ProofOfAddressTabPanel({
               <button
                 type="button"
                 onClick={handleCopy}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 font-display text-xs font-bold border transition cursor-pointer ${
-                  isDark
-                    ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
-                    : "bg-white border-ink/15 text-ink hover:bg-cream"
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+                  isW115
+                    ? isDark
+                      ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"
+                      : "rounded-[2px] bg-white border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-ivory)]"
+                    : isDark
+                      ? "rounded-xl bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 font-display font-bold"
+                      : "rounded-xl bg-white border-ink/15 text-ink hover:bg-cream font-display font-bold"
                 }`}
               >
                 {copied ? (
-                  <Check className="size-4 text-emerald-500" />
+                  <Check
+                    className={`size-4 ${isW115 ? "text-[var(--ward-royal)]" : "text-emerald-500"}`}
+                  />
                 ) : (
                   <Copy className="size-4" />
                 )}
@@ -532,10 +698,14 @@ export function ProofOfAddressTabPanel({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 font-display text-xs font-bold border transition cursor-pointer ${
-                  isDark
-                    ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
-                    : "bg-white border-ink/15 text-ink hover:bg-cream"
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+                  isW115
+                    ? isDark
+                      ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"
+                      : "rounded-[2px] bg-white border-[var(--ward-border)] text-[var(--ward-navy)] hover:bg-[var(--ward-ivory)]"
+                    : isDark
+                      ? "rounded-xl bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 font-display font-bold"
+                      : "rounded-xl bg-white border-ink/15 text-ink hover:bg-cream font-display font-bold"
                 }`}
               >
                 <Printer className="size-4" />
@@ -545,10 +715,14 @@ export function ProofOfAddressTabPanel({
 
             {!whatsappHref && !mailtoHref && (
               <div
-                className={`rounded-xl border p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                  isDark
-                    ? "border-slate-800 bg-slate-900/70 text-slate-300"
-                    : "border-ink/10 bg-cream/60 text-ink/75"
+                className={`border p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                  isW115
+                    ? isDark
+                      ? "rounded-[2px] border-[var(--ward-sapphire)]/35 bg-[var(--ward-navy)] text-[var(--ward-mist)]"
+                      : "rounded-[2px] border-[var(--ward-border)] bg-[var(--ward-ivory)] text-[var(--ward-secondary)]"
+                    : isDark
+                      ? "rounded-xl border-slate-800 bg-slate-900/70 text-slate-300"
+                      : "rounded-xl border-ink/10 bg-cream/60 text-ink/75"
                 }`}
               >
                 <span>
@@ -558,8 +732,14 @@ export function ProofOfAddressTabPanel({
                 <Link
                   to="/councillor/dashboard"
                   search={{ ward: wardNumber, municipality: municipalityId }}
-                  className={`inline-flex items-center gap-1 font-display font-bold whitespace-nowrap ${
-                    isDark ? "text-emerald-400" : "text-brand-deep"
+                  className={`inline-flex items-center gap-1 font-bold whitespace-nowrap ${
+                    isW115
+                      ? isDark
+                        ? "text-[var(--ward-sky)]"
+                        : "text-[var(--ward-royal)]"
+                      : isDark
+                        ? "text-emerald-400"
+                        : "text-brand-deep"
                   }`}
                 >
                   <ShieldCheck className="size-3.5" />

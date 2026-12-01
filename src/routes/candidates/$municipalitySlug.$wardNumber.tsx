@@ -425,7 +425,7 @@ function WardCandidatesPage() {
                 ))}
               </div>
             ) : (
-              <div className="mx-auto max-w-[680px] space-y-5">
+              <div className="mx-auto max-w-[760px] space-y-5">
                 {subjects.map((c) => (
                   <CandidateLongCard
                     key={c.id}
@@ -435,6 +435,7 @@ function WardCandidatesPage() {
                     claim={claims[c.id] ?? null}
                     isDark={isDark}
                     showWardBallotButton={false}
+                    onOpenFullPage={() => setActiveLongCard(c)}
                     onClaim={() => setClaimingCandidate(c)}
                     onReport={() => setReportingCandidate(c)}
                   />
