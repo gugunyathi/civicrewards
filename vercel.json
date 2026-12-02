@@ -6,6 +6,8 @@
     { "source": "/setup/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/setup/:path*" },
     { "source": "/proof-of-residence", "destination": "https://civicrewardsapp-theta.vercel.app/proof-of-residence" },
     { "source": "/proof-of-residence/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/proof-of-residence/:path*" },
+    { "source": "/service-directory", "destination": "https://civicrewardsapp-theta.vercel.app/service-directory" },
+    { "source": "/service-directory/:path*", "destination": "https://civicrewardsapp-theta.vercel.app/service-directory/:path*" },
     { "source": "/api/((?!telegram-webhook|telegram-debug|moja-magic-link).*)", "destination": "https://civicrewardsapp-theta.vercel.app/api/$1" }
   ]
 }
