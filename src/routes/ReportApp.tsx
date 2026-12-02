@@ -43,6 +43,7 @@ import { saveLocalWardReport } from "@/lib/publicWardActivity";
 import {
   resolveWardForAddress,
   submitCivicReport,
+  toE164Phone,
   type ResolvedWard,
 } from "@/lib/submitCivicReport";
 import { createOtpSession, getOtpSessionStatus, verifyOtpCode } from "@/lib/reportOtp";
@@ -1076,6 +1077,16 @@ export default function ReportAppPage() {
       showNotice(msg, "error");
       return;
     }
+    if (!toE164Phone(reporterPhone)) {
+      // Catches this early, before the address round-trip, rather than
+      // letting an unnormalizable number reach submitCivicReport's own
+      // server-side check (same validation, just a faster no-round-trip
+      // failure for the common case of a mistyped number).
+      const msg = "Please enter a valid South African mobile number, e.g. 082 123 4567.";
+      setSubmitError(msg);
+      showNotice(msg, "error");
+      return;
+    }
     if (!consentGiven) {
       const msg = "Please confirm you agree to share your details before submitting.";
       setSubmitError(msg);
@@ -1165,7 +1176,25 @@ export default function ReportAppPage() {
       setCivicPhase("form");
       setCivicWard(null);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Report submission failed");
+      // submitCivicReport's own validator throws already-friendly messages
+      // (missing fields, bad phone shape) — those read fine as-is. What
+      // doesn't is a raw backend error code crossing the server-function
+      // boundary as err.message (e.g. "phone_must_be_e164",
+      // "civic_backend_error") — same class of issue resolveWardForAddress's
+      // {error: code} path already guards against above; mirror that mapping
+      // here instead of showing a resident a snake_case code.
+      const raw = err instanceof Error ? err.message : "";
+      const KNOWN_CODES: Record<string, string> = {
+        phone_must_be_e164: "Please enter a valid South African mobile number, e.g. 082 123 4567.",
+        civic_backend_not_configured: "The pilot backend isn't configured yet — this report was not sent anywhere.",
+        civic_backend_error: "The municipal reporting service didn't accept this report — please try again shortly.",
+        civic_service_unavailable: "Couldn't reach the municipal reporting service — please try again shortly.",
+        pilot_limited_to_ward_115: "This pilot currently only covers Ward 115 (Fourways area) — we'll widen coverage once the DA data partnership is confirmed.",
+      };
+      const looksLikeRawCode = /^[a-z][a-z0-9_]*$/.test(raw) && raw.includes("_");
+      setSubmitError(
+        KNOWN_CODES[raw] ?? (looksLikeRawCode ? "Report submission failed — please try again shortly." : raw || "Report submission failed"),
+      );
     } finally {
       setIsSubmitting(false);
     }

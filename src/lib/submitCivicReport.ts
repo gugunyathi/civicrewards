@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { normalizePhone } from "./residentAuth";
 
 // Real civic case pipeline (Buildvessel/signal-desk-v4, branch
 // feat/civic-intake-outbox — not yet merged there either). Replaces the
@@ -14,6 +15,27 @@ const CIVIC_BACKEND_BASE_URL =
   process.env["CIVIC_BACKEND_BASE_URL"] ?? "https://www.signaldesk.co.za";
 const CIVIC_SERVICE_KEY = process.env["CIVIC_SERVICE_KEY"];
 const CIVIC_ACTOR_PREFIX = "civicrewards-web";
+
+// The civic backend (signal-desk-v4's civic_submit_report_v1 pipeline)
+// strictly requires E.164 ("+27821234567"), confirmed 20 Nov 2026 against
+// CivicRewardsApp — that fix normalized there only; this front door
+// (civicrewards.co.za) never got the same treatment, so it would have sent
+// whatever the resident typed ("082 123 4567" etc.) and had every report
+// silently rejected with phone_must_be_e164. normalizePhone() (residentAuth,
+// shared with WhatsApp/360dialog) already strips to digits and adds the 27
+// country code; this just adds the "+" E.164 needs on top and validates the
+// shape, returning null (never guessing) for anything that doesn't look like
+// a real SA mobile.
+export function toE164Phone(raw: string): string | null {
+  const digits = normalizePhone(raw);
+  // 27 + 9 digits = a real SA number in international form (0-prefixed
+  // 10-digit local numbers become this once normalizePhone adds the country
+  // code) — deliberately not range-restricted beyond that per Postel's Law,
+  // a human-typed number in a plausible SA shape should never be rejected
+  // for guessing at which digit ranges "look like" a mobile.
+  if (!/^27\d{9}$/.test(digits)) return null;
+  return `+${digits}`;
+}
 
 export class CivicProxyError extends Error {
   code: string;
@@ -155,9 +177,15 @@ function validateInput(data: unknown): SubmitCivicReportInput {
   if (!/test/i.test(d.description)) {
     throw new Error('Pilot stage: please include the word "TEST" in the description');
   }
+  const e164Phone = toE164Phone(d.phone);
+  if (!e164Phone) {
+    throw new Error(
+      "Please enter a valid South African mobile number, e.g. 082 123 4567.",
+    );
+  }
   return {
     name: d.name.trim(),
-    phone: d.phone.trim(),
+    phone: e164Phone,
     address: d.address.trim(),
     category: d.category as CivicReportCategory,
     description: d.description.trim(),
