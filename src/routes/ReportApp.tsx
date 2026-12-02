@@ -9,6 +9,7 @@ import {
   Clock,
   Coins,
   Compass,
+  Download,
   FileText,
   Flame,
   Gift,
@@ -37,8 +38,13 @@ import {
   Zap,
 } from "lucide-react";
 import { useDragToScroll, useHorizontalSwipe } from "@/lib/useTouchGestures";
-import { submitWardReport, type WardReportCategory } from "@/lib/submitWardReport";
+import { type WardReportCategory } from "@/lib/submitWardReport";
 import { saveLocalWardReport } from "@/lib/publicWardActivity";
+import {
+  resolveWardForAddress,
+  submitCivicReport,
+  type ResolvedWard,
+} from "@/lib/submitCivicReport";
 import { createOtpSession, getOtpSessionStatus, verifyOtpCode } from "@/lib/reportOtp";
 import { TOP_MUNICIPALITIES, WARDS_BY_MUNICIPALITY } from "@/lib/wardDirectory";
 import {
@@ -756,8 +762,22 @@ interface ToastNotice {
   message: string;
 }
 
-function ReportAppPage() {
-  const [theme, setTheme] = useState<"dark" | "light">("light");
+export default function ReportAppPage() {
+  // MERGE-REVIEW (2026-12-02 Gugu-update merge): Gugu's refactor defaulted
+  // this to "light"; the already-shipped civic-bot-report-entry behavior was
+  // "dark". Kept "dark" (the previously-live default) rather than guess that
+  // the rest of Gugu's light-first redesign is meant to apply here too —
+  // confirm the intended default with Gugu/Thami before shipping.
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // The installable app is CivicRewardsApp (Buildvessel/civicrewardsapp,
+  // deployed under Signal Desk's own Vercel team) — it already has its own
+  // complete PWA manifest/icons/service worker. This site (civicrewards.co.za)
+  // isn't itself a PWA; the button below just opens CivicRewardsApp at /app
+  // (see vercel.json's rewrite to the civicrewardsapp deployment — one
+  // domain, not a separate vercel.app URL), where its own install prompt
+  // takes over. Not live until that deploy exists; VITE_CIVIC_APP_URL can
+  // override/disable before then.
+  const CIVIC_APP_URL = (import.meta.env["VITE_CIVIC_APP_URL"] as string | undefined) ?? "/app";
   const [activeTab, setActiveTab] = useState<ReportTabId>("report");
   const [selectedWard, setSelectedWard] = useState<WardOption>(DEFAULT_WARD);
   const [showWardSelect, setShowWardSelect] = useState(false);
@@ -790,6 +810,7 @@ function ReportAppPage() {
   // Form State
   const [department, setDepartment] = useState("");
   const [reporterName, setReporterName] = useState("");
+  const [reporterPhone, setReporterPhone] = useState("");
   const [reporterSuburb, setReporterSuburb] = useState("");
   const [refNumber, setRefNumber] = useState("");
   const [isEmergency, setIsEmergency] = useState(false);
@@ -801,6 +822,14 @@ function ReportAppPage() {
   const [otpStepKey, setOtpStepKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // CivicRewards pilot (Nov 2026, Ward 115 only): resolving the real DA
+  // ward/councillor from the typed address before final submission, instead
+  // of trusting the static selectedWard.isLive badge. 'form' -> 'confirm' ->
+  // actual submit, via submitCivicReport (the legacy submitWardReport path
+  // is kept in the file for reference but no longer called).
+  const [civicPhase, setCivicPhase] = useState<"form" | "confirm">("form");
+  const [civicWard, setCivicWard] = useState<ResolvedWard | null>(null);
+  const [civicResolving, setCivicResolving] = useState(false);
   const [submittedReport, setSubmittedReport] = useState<{
     reference: string | null;
     escalated: boolean;
@@ -936,7 +965,6 @@ function ReportAppPage() {
         );
         setActiveTab("profile");
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSignOut = async () => {
@@ -1000,16 +1028,12 @@ function ReportAppPage() {
     },
   });
 
+  // Phase 1: validate, then resolve the real ward/councillor from the typed
+  // address before showing anything as final. Phase 2 (handleConfirmSubmit
+  // below) is the actual submission, only reachable once civicWard is set.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-
-    if (!selectedWard.isLive) {
-      setSubmitError(
-        `Reporting for Ward ${selectedWard.wardNumber} (${selectedWard.regionName}) isn't connected yet — right now only Ward 115 in the City of Johannesburg reaches a real councillor. Switch wards above, or check back soon.`,
-      );
-      return;
-    }
 
     if (isEmergency) {
       setSubmitError(
@@ -1026,11 +1050,18 @@ function ReportAppPage() {
     }
     if (
       !reporterName.trim() ||
+      !reporterPhone.trim() ||
       !reporterSuburb.trim() ||
       !locationText.trim() ||
-      !description.trim()
+      !description.trim() ||
+      !refNumber.trim()
     ) {
-      const msg = "Please fill in your name, suburb, address, and description.";
+      // phone and refNumber are required here, not just cosmetically: both
+      // are required by submitCivicReport's own server-side validator
+      // (src/lib/submitCivicReport.ts), and the confirm screen below has no
+      // inputs of its own to catch a missing value before handleConfirmSubmit
+      // fires.
+      const msg = "Please fill in your name, phone, suburb, address, description, and municipal reference number.";
       setSubmitError(msg);
       showNotice(msg, "error");
       return;
@@ -1048,23 +1079,63 @@ function ReportAppPage() {
       return;
     }
 
+    setCivicResolving(true);
+    try {
+      const result = await resolveWardForAddress({ data: { address: locationText.trim() } });
+      if ("error" in result) {
+        setSubmitError(
+          result.error === "pilot_limited_to_ward_115"
+            ? "This pilot currently only covers Ward 115 (Fourways area) — we'll widen coverage once the DA data partnership is confirmed."
+            : result.error === "address_not_found"
+              ? "Sorry, we couldn't place that address — please include street number, street name and suburb."
+              : result.error === "civic_backend_not_configured"
+                ? "The pilot backend isn't configured yet — this report was not sent anywhere."
+                : `Could not verify your ward (${result.error}).`,
+        );
+        return;
+      }
+      setCivicWard(result.ward);
+      setCivicPhase("confirm");
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Could not verify your ward — please try again",
+      );
+    } finally {
+      setCivicResolving(false);
+    }
+  };
+
+  // Phase 2 — the resident has seen the resolved ward/councillor and
+  // confirmed. Actually submits via the real civic pipeline.
+  const handleConfirmSubmit = async () => {
+    const dept = DEPARTMENTS.find((d) => d.name === department);
+    if (!dept) return;
+    setSubmitError(null);
     setIsSubmitting(true);
     try {
-      const result = await submitWardReport({
+      const result = await submitCivicReport({
         data: {
           name: reporterName.trim(),
+          phone: reporterPhone.trim(),
           address: locationText.trim(),
-          suburb: reporterSuburb.trim(),
           category: dept.category,
           description: description.trim(),
-          ...(refNumber.trim() ? { reference: refNumber.trim() } : {}),
+          municipalReference: refNumber.trim(),
         },
       });
-      setSubmittedReport(result);
+      setSubmittedReport({
+        reference: refNumber.trim(),
+        escalated: result.deliveryStatus === "queued",
+        noReferenceExpected: false,
+      });
+      // result has no .reference (SubmitCivicReportResult is only
+      // {reportId, deliveryStatus, isTest}) — the only real reference here
+      // is the municipal reference number the resident themselves typed,
+      // same value used for submittedReport above. Never invent one.
       saveLocalWardReport({
         municipalityId: "coj",
         wardNumber: "115",
-        referenceNumber: result.reference,
+        referenceNumber: refNumber.trim(),
         category: dept.category,
         suburb: reporterSuburb.trim(),
         description: description.trim(),
@@ -1072,6 +1143,7 @@ function ReportAppPage() {
       // reset form
       setDepartment("");
       setReporterName("");
+      setReporterPhone("");
       setReporterSuburb("");
       setRefNumber("");
       setLocationText("");
@@ -1080,6 +1152,8 @@ function ReportAppPage() {
       setConsentGiven(false);
       setOtpVerified(false);
       setOtpStepKey((k) => k + 1);
+      setCivicPhase("form");
+      setCivicWard(null);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Report submission failed");
     } finally {
@@ -1282,6 +1356,18 @@ function ReportAppPage() {
               </h1>
             </div>
           </div>
+
+          {CIVIC_APP_URL && (
+            <a
+              href={CIVIC_APP_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 rounded-full border border-lime-500/50 bg-lime-500/10 px-3.5 py-1.5 text-xs font-semibold text-lime-400 hover:bg-lime-500/20 transition mr-2"
+            >
+              <Download className="size-3.5" />
+              <span>Install App</span>
+            </a>
+          )}
 
           {/* Light / Dark Mode Switcher matching screenshot */}
           <button
@@ -1552,49 +1638,93 @@ function ReportAppPage() {
               )}
 
               {/* Report Form */}
-              <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-                {/* Department Selector */}
-                <div>
-                  <label
-                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                      isDark ? "text-zinc-300" : "text-zinc-800"
-                    }`}
-                  >
-                    Department{" "}
-                    <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      required={!isEmergency}
-                      className={`w-full min-h-[46px] appearance-none rounded-xl border px-4 pr-10 py-3 text-base sm:text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                        isDark
-                          ? "border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-lime-400 focus:border-lime-400"
-                          : "border-zinc-300 bg-white text-zinc-900 focus:ring-emerald-500 focus:border-emerald-500"
-                      }`}
+              {civicPhase === "confirm" && civicWard ? (
+                <div
+                  className={`rounded-2xl border p-5 space-y-4 ${
+                    isDark
+                      ? "border-lime-500/50 bg-lime-950/20 text-lime-100"
+                      : "border-emerald-300 bg-emerald-50 text-emerald-950"
+                  }`}
+                >
+                  <div className="rounded-xl border border-amber-400/50 bg-amber-500/10 p-3 text-amber-300 text-xs font-semibold">
+                    🧪 TEST — Ward 115 pilot. No reward points, no fabricated impact — this is a
+                    proof of concept only.
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wide opacity-70">Resolved ward</p>
+                    <p className="text-lg font-bold">
+                      Ward {civicWard.wardNumber} — {civicWard.municipalityName}
+                    </p>
+                    <p className="text-sm mt-1">
+                      Councillor: <strong>{civicWard.councillorName ?? "unknown"}</strong>
+                    </p>
+                  </div>
+                  <p className="text-xs opacity-80 leading-relaxed">
+                    Category: {department} · Address: {locationText.trim()}
+                  </p>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setCivicPhase("form")}
+                      disabled={isSubmitting}
+                      className="flex-1 min-h-[46px] rounded-xl border border-zinc-600 px-4 py-3 text-sm font-bold"
                     >
-                      <option value="">Select a department</option>
-                      {DEPARTMENTS.map((dept) => (
-                        <option key={dept.id} value={dept.name}>
-                          {dept.icon} {dept.name}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmSubmit}
+                      disabled={isSubmitting}
+                      className="flex-1 min-h-[46px] rounded-xl bg-lime-500 px-4 py-3 text-sm font-bold text-black disabled:opacity-60"
+                    >
+                      {isSubmitting ? "Submitting…" : "Submit TEST Report"}
+                    </button>
                   </div>
                 </div>
-
-                {/* Reporter Name + Suburb */}
-                <div className="grid gap-3 sm:grid-cols-2">
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+                  {/* Department Selector */}
                   <div>
                     <label
                       className={`block text-xs sm:text-sm font-bold mb-1.5 ${
                         isDark ? "text-zinc-300" : "text-zinc-800"
                       }`}
                     >
-                      Your Name{" "}
+                      Department{" "}
                       <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        required={!isEmergency}
+                        className={`w-full min-h-[46px] appearance-none rounded-xl border px-4 pr-10 py-3 text-base sm:text-sm font-medium transition focus:outline-none focus:ring-2 ${
+                          isDark
+                            ? "border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-lime-400 focus:border-lime-400"
+                            : "border-zinc-300 bg-white text-zinc-900 focus:ring-emerald-500 focus:border-emerald-500"
+                        }`}
+                      >
+                        <option value="">Select a department</option>
+                        {DEPARTMENTS.map((dept) => (
+                          <option key={dept.id} value={dept.name}>
+                            {dept.icon} {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
+                    </div>
+                  </div>
+
+                  {/* Reporter Name + Suburb */}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                          isDark ? "text-zinc-300" : "text-zinc-800"
+                        }`}
+                      >
+                        Your Name{" "}
+                        <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                     </label>
                     <input
                       type="text"
@@ -1633,17 +1763,47 @@ function ReportAppPage() {
                   </div>
                 </div>
 
-                {/* Municipal Reference Number */}
+                {/* Phone — required by the real civic pipeline so the
+                  councillor and any confirmation can actually reach the
+                  reporter; the legacy path never asked for this. */}
                 <div>
                   <label
                     className={`block text-xs sm:text-sm font-bold mb-1.5 ${
                       isDark ? "text-zinc-300" : "text-zinc-800"
                     }`}
                   >
-                    Municipal Reference Number
+                    Your Phone (WhatsApp){" "}
+                    <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={reporterPhone}
+                    onChange={(e) => setReporterPhone(e.target.value)}
+                    placeholder="+27821234567"
+                    className={`w-full min-h-[46px] rounded-xl border px-4 py-3 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
+                      isDark
+                        ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
+                        : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
+                    }`}
+                  />
+                </div>
+
+                {/* Municipal Reference Number — required by the real civic
+                  pipeline (never fabricated/invented), unlike the legacy
+                  path where this was optional. */}
+                <div>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
+                    }`}
+                  >
+                    Municipal Reference Number{" "}
+                    <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                   </label>
                   <input
                     type="text"
+                    required
                     value={refNumber}
                     onChange={(e) => setRefNumber(e.target.value)}
                     placeholder="Enter your ref number"
@@ -1654,8 +1814,8 @@ function ReportAppPage() {
                     }`}
                   />
                   <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-zinc-500">
-                    Only if you already logged this with the department yourself — leave blank
-                    otherwise. Looks like CPWEB5012172 or JWAPP-40128554.
+                    Required — log it with the relevant department first if you don't have one yet.
+                    Looks like CPWEB5012172 or JWAPP-40128554.
                   </p>
                 </div>
 
@@ -1806,30 +1966,34 @@ function ReportAppPage() {
                     onVerifiedChange={setOtpVerified}
                   />
                 )}
-
-                {/* Submit CTA */}
+                {/* Submit CTA — resolves the real ward/councillor first
+                  (phase 'confirm' above), doesn't submit directly. Must use
+                  civicResolving (not isSubmitting, which only applies to the
+                  confirm screen's real submit button) so this button shows
+                  its own loading state during ward lookup. */}
                 <button
                   type="submit"
                   disabled={
-                    isSubmitting || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)
+                    civicResolving || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)
                   }
                   className="w-full min-h-[52px] rounded-2xl bg-[#c4f224] py-3.5 sm:py-4 font-display text-base font-extrabold text-black shadow-md transition hover:bg-lime-400 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {isSubmitting ? (
+                  {civicResolving ? (
                     <>
                       <RefreshCw className="size-5 animate-spin" />
-                      <span>Logging Report...</span>
+                      <span>Checking your ward…</span>
                     </>
                   ) : (
                     <>
                       <Send className="size-5" />
-                      <span>Submit Report to Ward 115</span>
+                      <span>Check Ward &amp; Continue</span>
                     </>
                   )}
                 </button>
               </form>
-            </div>
-          )}
+            )}
+          </div>
+        )}
 
           {/* Tab 2: RESOLVED (Community Feed) */}
           {activeTab === "resolved" && (

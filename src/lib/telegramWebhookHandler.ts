@@ -42,27 +42,103 @@ interface TelegramUpdate {
 
 const LINK_COMMAND = /^\s*\/link\s+([A-Za-z0-9]+)\s*$/i;
 const START_COMMAND = /^\s*\/start\s+(\S+)\s*$/i;
+const REPORT_ENTRY_TRIGGER = /^\s*(\/start|\/report|hi|hello|hey|howzit)\s*[!.?]*\s*$/i;
+// Group/supergroup commands always reach the webhook regardless of the
+// bot's privacy mode setting (unlike plain-text greetings, which privacy
+// mode can hide from us) — Telegram also appends "@botusername" to
+// commands typed in a group, so that suffix must be optional here.
+const GROUP_APP_TRIGGER = /^\s*\/(report|app)(@\w+)?\s*$/i;
 
 function generateOtpCode(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
+type InlineKeyboardButton =
+  { text: string; web_app: { url: string } } | { text: string; url: string };
+
 // Telegram's sendMessage — a plain, free Bot API call. TELEGRAM_BOT_TOKEN
 // is read server-side only and never logged; a failure here (e.g. token
 // not configured yet) is caught by the caller and just means the OTP
-// never arrives, not a crash.
-async function sendTelegramMessage(chatId: number, text: string): Promise<void> {
+// never arrives, not a crash. `buttons` is optional — existing OTP call
+// sites pass none and get byte-for-byte the same plain-text send as before.
+async function sendTelegramMessage(
+  chatId: number,
+  text: string,
+  buttons?: InlineKeyboardButton[][],
+  parseMode?: "HTML",
+): Promise<void> {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
 
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text }),
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      ...(parseMode ? { parse_mode: parseMode } : {}),
+      ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
+    }),
   });
   if (!response.ok) {
     throw new Error(`Telegram sendMessage failed: ${response.status}`);
   }
+}
+
+// Ward 115 proof-of-concept only (DA has not approved wider rollout). Points
+// at CivicRewardsApp (Buildvessel/civicrewardsapp — Signal Desk's own copy,
+// deployed under the same Vercel team as this site, not a third-party
+// account) — it has a real Telegram Mini-App SDK integration (initData/
+// start_param detection, see src/utils/telegram.ts there) and its own
+// complete PWA manifest/icons/service worker, unlike this repo's
+// /ReportApp page. Served at /app on this same domain (see vercel.json's
+// rewrite to the civicrewardsapp deployment) rather than a separate
+// vercel.app URL — one domain for residents and for the bot. Degrades to a
+// plain-text message with no button if that deploy doesn't exist yet
+// (CIVIC_APP_URL unset lets a non-production environment override/disable
+// the default before the first real deploy).
+const CIVIC_APP_URL = process.env["CIVIC_APP_URL"] ?? "https://civicrewards.co.za/app";
+
+async function sendCivicReportEntry(chatId: number): Promise<void> {
+  if (!CIVIC_APP_URL) {
+    console.error("CIVIC_APP_URL is not configured — sending without a button");
+    await sendTelegramMessage(
+      chatId,
+      "🌟 Welcome to CivicRewards. Report a municipal issue directly to your ward councillor — this pilot covers Ward 115 (Fourways area) only for now.",
+    );
+    return;
+  }
+  await sendTelegramMessage(
+    chatId,
+    "🌟 <b>Welcome to CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
+    [[{ text: "📣 Report a problem", web_app: { url: CIVIC_APP_URL } }]],
+    "HTML",
+  );
+}
+
+// Group/supergroup counterpart to sendCivicReportEntry. Telegram's Bot API
+// does not allow an inline keyboard button of type web_app outside a
+// private chat (InlineKeyboardButton.web_app is documented as "available
+// only in private chats"), so group messages get a plain url button
+// instead — it opens the same civicrewards.co.za/app, just as a normal
+// link/installed-PWA launch rather than an embedded Telegram Mini App
+// WebView. This is why sendCivicReportEntry's web_app button was never
+// usable here; it's a platform rule, not something this file got wrong.
+async function sendCivicAppLinkToGroup(chatId: number): Promise<void> {
+  if (!CIVIC_APP_URL) {
+    console.error("CIVIC_APP_URL is not configured — sending without a button");
+    await sendTelegramMessage(
+      chatId,
+      "🌟 CivicRewards: report a municipal issue directly to your ward councillor. Pilot stage, Ward 115 (Fourways area) only.",
+    );
+    return;
+  }
+  await sendTelegramMessage(
+    chatId,
+    "🌟 <b>CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor. Tap below to open the app.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
+    [[{ text: "📣 Open CivicRewards", url: CIVIC_APP_URL }]],
+    "HTML",
+  );
 }
 
 // Private-chat /start <session_token> — the OTP verification flow for
@@ -160,7 +236,11 @@ async function handleSignInStartCommand(
   }
 }
 
-async function handleLinkCommand(code: string, chatId: number, chatTitle: string | null): Promise<void> {
+async function handleLinkCommand(
+  code: string,
+  chatId: number,
+  chatTitle: string | null,
+): Promise<void> {
   const admin = getSupabaseAdmin();
   const { data: row } = await admin
     .from("ward_telegram_links")
@@ -175,7 +255,12 @@ async function handleLinkCommand(code: string, chatId: number, chatTitle: string
 
   await admin
     .from("ward_telegram_links")
-    .update({ chat_id: chatId, chat_title: chatTitle, verified: true, verified_at: new Date().toISOString() })
+    .update({
+      chat_id: chatId,
+      chat_title: chatTitle,
+      verified: true,
+      verified_at: new Date().toISOString(),
+    })
     .eq("id", row.id);
 }
 
@@ -225,6 +310,8 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
       const code = linkMatch?.[1];
       if (code) {
         await handleLinkCommand(code, message.chat.id, message.chat.title ?? null);
+      } else if (message.text && GROUP_APP_TRIGGER.test(message.text)) {
+        await sendCivicAppLinkToGroup(message.chat.id);
       } else {
         await storeGroupMessage(message);
       }
@@ -239,6 +326,12 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
         );
       } else if (token) {
         await handleStartCommand(token, message.chat.id);
+      } else if (message.text && REPORT_ENTRY_TRIGGER.test(message.text)) {
+        // Bare /start (no token), /report, or a plain greeting — none of
+        // these match START_COMMAND above (it requires a token), so they
+        // fall through here. Checked last, after every token-bearing /start
+        // variant, so an OTP/sign-in link is never mistaken for a greeting.
+        await sendCivicReportEntry(message.chat.id);
       }
     }
   } catch (error) {
