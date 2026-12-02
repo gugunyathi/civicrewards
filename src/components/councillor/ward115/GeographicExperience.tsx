@@ -123,7 +123,7 @@ export function GeographicExperience({
         </div>
 
         <div className="geography-layout reveal">
-          <div className={`geographic-map ${active ? "is-active" : ""}`}>
+          <div className={`geographic-map ${active ? "is-active" : ""}`} data-no-swipe="true">
             {active ? (
               <ClientOnly
                 fallback={
@@ -170,7 +170,12 @@ export function GeographicExperience({
                   ? "MDB / WARD 79800115"
                   : `WARD ${wardNumber} · ${shortMunicipality.toUpperCase()}`}
               </span>
-              <Button variant="outline" size="sm" onClick={() => setActive(!active)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="min-h-[40px] sm:min-h-[36px] active:scale-[0.98]"
+                onClick={() => setActive(!active)}
+              >
                 {active ? <X /> : <Plus />}
                 {active ? "Boundary view" : "Explore street map"}
               </Button>
@@ -195,13 +200,18 @@ export function GeographicExperience({
                   placeholder="e.g. 10 Main Road, a suburb"
                   required
                   autoComplete="street-address"
+                  className="text-base sm:text-xs"
                 />
               </div>
               <p className="fine-print">
                 Street and suburb only. Your lookup is sent to OpenStreetMap. Don’t include your
                 name or unit number.
               </p>
-              <Button type="submit" className="civic-button w-full" disabled={loading}>
+              <Button
+                type="submit"
+                className="civic-button w-full min-h-[44px] active:scale-[0.98]"
+                disabled={loading}
+              >
                 {loading ? <LoaderCircle className="animate-spin" /> : <Search />}
                 {loading ? "Checking address…" : "Check my address"}
               </Button>
@@ -213,10 +223,14 @@ export function GeographicExperience({
             </div>
 
             {places.length > 0 && (
-              <ul className="address-results">
+              <ul className="address-results overscroll-contain">
                 {places.map((place, i) => (
                   <li key={`${place.lat}-${place.lon}-${i}`}>
-                    <Button variant="ghost" onClick={() => select(place)}>
+                    <Button
+                      variant="ghost"
+                      className="min-h-[44px] active:scale-[0.99]"
+                      onClick={() => select(place)}
+                    >
                       {place.display_name}
                       <ArrowUpRight />
                     </Button>

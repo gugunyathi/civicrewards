@@ -93,17 +93,18 @@ export function PredictiveSearchInput({
   const [remoteSuggestions, setRemoteSuggestions] = useState<PredictiveSuggestion[]>([]);
   const [loadingRemote, setLoadingRemote] = useState(false);
   const reqIdRef = useRef(0);
+  const touchMovedRef = useRef(false);
 
-  // Outside click dismissal
+  // Outside click/tap dismissal
   useEffect(() => {
-    const onMouseDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
         setActiveIndex(-1);
       }
     };
-    document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
   // Debounced server + Supabase database predictive query
@@ -225,7 +226,9 @@ export function PredictiveSearchInput({
         }}
         placeholder={placeholder}
         className={`w-full border font-medium transition focus:outline-none focus:ring-2 ${
-          isSm ? "rounded-xl pl-8 pr-8 py-2 text-xs" : "rounded-xl pl-10 pr-16 py-2.5 text-sm"
+          isSm
+            ? "rounded-xl pl-8 pr-10 py-2.5 sm:py-2 text-base sm:text-xs"
+            : "rounded-xl pl-10 pr-16 py-2.5 text-base sm:text-sm"
         } ${
           isDark
             ? "border-white/15 bg-[#131C2E] text-white placeholder:text-slate-400 focus:ring-emerald-400"
@@ -235,7 +238,7 @@ export function PredictiveSearchInput({
 
       <div
         className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1 ${
-          isSm ? "right-2" : "right-2.5"
+          isSm ? "right-1.5" : "right-2"
         }`}
       >
         {loadingRemote && (
@@ -254,7 +257,7 @@ export function PredictiveSearchInput({
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className={`rounded-lg p-1 transition cursor-pointer ${
+            className={`grid size-9 sm:size-7 place-items-center rounded-lg transition cursor-pointer active:scale-95 ${
               isDark
                 ? "text-slate-400 hover:bg-white/10 hover:text-white"
                 : "text-[#6B7280] hover:bg-[#F5F2EB] hover:text-[#141920]"
@@ -268,11 +271,12 @@ export function PredictiveSearchInput({
       {showDropdown && (
         <div
           role="listbox"
-          className={`absolute left-0 right-0 top-full mt-1.5 z-50 overflow-hidden rounded-xl border shadow-xl max-h-[340px] overflow-y-auto ${
+          className={`absolute left-0 right-0 top-full mt-1.5 z-50 overflow-hidden rounded-xl border shadow-xl max-h-[min(340px,55dvh)] overflow-y-auto overscroll-contain ${
             isDark
               ? "border-white/15 bg-[#0F1728] text-white"
               : "border-[#D6CFC0] bg-white text-[#141920]"
           }`}
+          style={{ WebkitOverflowScrolling: "touch" }}
         >
           <div
             className={`flex items-center justify-between px-3 py-1.5 text-[10px] font-mono border-b ${
@@ -305,12 +309,25 @@ export function PredictiveSearchInput({
                       type="button"
                       role="option"
                       aria-selected={active}
+                      onTouchStart={() => {
+                        touchMovedRef.current = false;
+                      }}
+                      onTouchMove={() => {
+                        touchMovedRef.current = true;
+                      }}
                       onMouseDown={(e) => {
+                        // Prevent input blur from closing dropdown prematurely on mouse click
                         e.preventDefault();
+                      }}
+                      onClick={() => {
+                        if (touchMovedRef.current) {
+                          touchMovedRef.current = false;
+                          return;
+                        }
                         handleSelect(item);
                       }}
                       onMouseEnter={() => setActiveIndex(idx)}
-                      className={`w-full text-left px-3 py-2.5 flex items-start justify-between gap-2.5 transition cursor-pointer ${
+                      className={`w-full min-h-[44px] text-left px-3 py-2.5 flex items-start justify-between gap-2.5 transition cursor-pointer active:scale-[0.99] ${
                         active
                           ? isDark
                             ? "bg-emerald-500/15 text-white"

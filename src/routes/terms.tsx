@@ -59,7 +59,7 @@ function TermsPage() {
         <div className="mx-auto max-w-4xl flex items-center justify-between gap-2 sm:gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 sm:px-3 py-1.5 text-xs font-bold text-brand-deep hover:bg-mint transition shadow-sm border border-ink/10 shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-white px-3 py-2 sm:py-1.5 text-xs font-bold text-brand-deep hover:bg-mint active:scale-[0.98] transition shadow-sm border border-ink/10 shrink-0"
           >
             <ArrowLeft className="size-3.5 shrink-0" />
             <span className="hidden sm:inline">Back to Home</span>
@@ -68,7 +68,7 @@ function TermsPage() {
           <p className="font-display text-sm font-extrabold text-ink truncate">CivicRewards</p>
           <Link
             to="/ReportApp"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep transition shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-brand px-3 py-2 sm:py-1.5 text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:scale-[0.98] transition shrink-0"
           >
             <Smartphone className="size-3.5 shrink-0" />
             <span className="hidden sm:inline">Reporting App</span>
@@ -77,7 +77,7 @@ function TermsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-14">
+      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-14 safe-bottom-pb">
         <p className="text-[11px] font-bold uppercase tracking-wider text-brand-deep">
           Terms and Conditions
         </p>
@@ -104,7 +104,10 @@ function TermsPage() {
           <ul className="grid sm:grid-cols-2 gap-1.5 text-xs">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-brand-deep hover:underline">
+                <a
+                  href={`#${s.id}`}
+                  className="inline-flex items-center min-h-[36px] py-1 text-brand-deep hover:underline"
+                >
                   {s.label}
                 </a>
               </li>

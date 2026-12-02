@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useHorizontalSwipe } from "@/lib/useTouchGestures";
 
 import suburbCitizenReportPhoto from "@/assets/images/suburb_citizen_report_1795767716305.jpg";
 import wardCouncillorVerifyPhoto from "@/assets/images/ward_councillor_verify_1795767715358.jpg";
@@ -140,6 +141,13 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
   const [activeIdx, setActiveIdx] = useState(0);
   const activeProfile = STAKEHOLDER_PROFILES[activeIdx] ?? STAKEHOLDER_PROFILES[0]!;
   const ActiveIcon = activeProfile.icon;
+  const mobileSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => setActiveIdx((prev) => (prev + 1) % STAKEHOLDER_PROFILES.length),
+    onSwipeRight: () =>
+      setActiveIdx(
+        (prev) => (prev - 1 + STAKEHOLDER_PROFILES.length) % STAKEHOLDER_PROFILES.length,
+      ),
+  });
 
   return (
     <section id="stakeholders" className="border-t border-[#E5E7EB] bg-white py-16 sm:py-24">
@@ -238,9 +246,12 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
             })}
           </div>
 
-          {/* Mobile: Clean Active Image + 6-Tile Thumbnail Selector */}
+          {/* Mobile: Clean Active Image (Swipeable) + 6-Tile Thumbnail Selector */}
           <div className="md:hidden space-y-2.5">
-            <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
+            <div
+              {...mobileSwipe}
+              className="relative aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17] touch-pan-y select-none"
+            >
               <img
                 src={activeProfile.image}
                 alt={activeProfile.imageAlt}
@@ -265,7 +276,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setActiveIdx(idx)}
-                    className={`relative h-16 overflow-hidden border transition cursor-pointer ${
+                    className={`relative h-16 overflow-hidden border active:scale-[0.97] transition cursor-pointer ${
                       isActive ? "border-[#3B82F6]" : "border-white/15 opacity-75"
                     }`}
                   >
@@ -337,7 +348,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                   {activeProfile.ctaType === "link" && activeProfile.ctaHref ? (
                     <Link
                       to={activeProfile.ctaHref}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap"
+                      className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#047857] active:scale-[0.98] whitespace-nowrap"
                     >
                       <span>{activeProfile.ctaLabel}</span>
                       <ArrowRight className="size-4" />
@@ -351,7 +362,7 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                           activeProfile.label,
                         )
                       }
-                      className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#111827] transition hover:bg-[#34D399] hover:text-[#070B12] cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#111827] transition hover:bg-[#34D399] hover:text-[#070B12] active:scale-[0.98] cursor-pointer whitespace-nowrap"
                     >
                       <span>{activeProfile.ctaLabel}</span>
                       <ArrowRight className="size-4" />
@@ -363,9 +374,9 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
           </div>
 
           {/* Bottom-Left Square Indicator Strip (■ □ □ □ □ □) */}
-          <div className="mt-3 flex items-center justify-between gap-4 px-0.5">
+          <div className="mt-2 flex items-center justify-between gap-4 px-0.5">
             <div
-              className="flex items-center gap-1.5"
+              className="flex items-center"
               role="tablist"
               aria-label="Multi-Stakeholder profiles"
             >
@@ -379,17 +390,21 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
                     aria-selected={isActive}
                     aria-label={`Select ${profile.label}`}
                     onClick={() => setActiveIdx(idx)}
-                    className={`size-2.5 transition cursor-pointer ${
-                      isActive
-                        ? "bg-white border border-white"
-                        : "bg-transparent border border-white/45 hover:border-white"
-                    }`}
-                  />
+                    className="grid size-9 sm:size-7 place-items-center cursor-pointer active:scale-90 transition"
+                  >
+                    <span
+                      className={`size-2.5 transition ${
+                        isActive
+                          ? "bg-white border border-white"
+                          : "bg-transparent border border-white/45 hover:border-white"
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>
 
-            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums truncate">
               {activeProfile.num} / 0{STAKEHOLDER_PROFILES.length} · {activeProfile.label}
             </span>
           </div>

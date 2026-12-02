@@ -547,7 +547,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
     const createDistrictBase = (id: DistrictId, x: number, z: number) => {
       const group = new THREE.Group();
       group.position.set(x, 0, z);
-      group.userData.districtId = id;
+      group.userData["districtId"] = id;
 
       const matEmissive = trackMat(
         new THREE.MeshStandardMaterial({
@@ -628,7 +628,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       group.add(topRing);
 
       group.traverse((obj) => {
-        obj.userData.districtId = "energy-grid";
+        obj.userData["districtId"] = "energy-grid";
       });
       scene.add(group);
       districtGroups["energy-grid"] = group;
@@ -671,7 +671,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       group.add(beaconSpire);
 
       group.traverse((obj) => {
-        obj.userData.districtId = "transit-hub";
+        obj.userData["districtId"] = "transit-hub";
       });
       scene.add(group);
       districtGroups["transit-hub"] = group;
@@ -720,7 +720,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       group.add(beaconOrb);
 
       group.traverse((obj) => {
-        obj.userData.districtId = "civic-comms";
+        obj.userData["districtId"] = "civic-comms";
       });
       scene.add(group);
       districtGroups["civic-comms"] = group;
@@ -757,7 +757,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       group.add(aqueductBridge);
 
       group.traverse((obj) => {
-        obj.userData.districtId = "water-infra";
+        obj.userData["districtId"] = "water-infra";
       });
       scene.add(group);
       districtGroups["water-infra"] = group;
@@ -853,7 +853,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       const hits = raycaster.intersectObjects(interactiveMeshes, true);
       if (hits.length > 0) {
         const hitObj = hits[0]!.object;
-        const found = hitObj.userData?.districtId as DistrictId | undefined;
+        const found = hitObj.userData?.["districtId"] as DistrictId | undefined;
         return found ?? null;
       }
       return null;
@@ -1072,25 +1072,27 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       {/* Isolated WebGL Canvas Container */}
       <div
         ref={mountRef}
-        className="h-full w-full min-h-[500px]"
+        className="h-full w-full min-h-[440px] sm:min-h-[500px]"
         aria-label="Interactive 3D Smart City Digital Twin with Rotating Titanium Gyroscope"
       />
 
       {/* Minimal Top-Left Live Telemetry Status Bar (No backdrop-blur over WebGL) */}
-      <div className="pointer-events-none absolute left-4 top-4 right-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="pointer-events-none absolute left-3 top-3 right-3 sm:left-4 sm:top-4 sm:right-4 flex flex-wrap items-start justify-between gap-2 sm:gap-3">
         <div
-          className="pointer-events-auto rounded-xl border border-white/15 px-3.5 py-2.5 text-white"
+          className="pointer-events-auto max-w-full rounded-xl border border-white/15 px-3 py-2 sm:px-3.5 sm:py-2.5 text-white"
           style={{ backgroundColor: "rgba(8, 10, 14, 0.92)" }}
         >
-          <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-[#9CA3AF]">
+          <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] sm:tracking-[0.18em] uppercase text-[#9CA3AF]">
             <span
-              className="inline-block size-2 rounded-full"
+              className="inline-block size-2 rounded-full shrink-0"
               style={{ backgroundColor: modeAccentCss }}
             />
-            <span>SMART CITY DIGITAL TWIN · {CITY_MODE_CONFIG[cityState].label}</span>
+            <span className="truncate">
+              SMART CITY DIGITAL TWIN · {CITY_MODE_CONFIG[cityState].label}
+            </span>
           </div>
           {telemetry && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs tabular-nums">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 font-mono text-[11px] sm:text-xs tabular-nums">
               <span>
                 GRID <strong className="text-white">{telemetry.globalGridLoadPct}%</strong>
               </span>
@@ -1109,7 +1111,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
           href="/smart-city-gyro.html"
           target="_blank"
           rel="noopener noreferrer"
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 font-mono text-[11px] font-medium text-[#D1D5DB] transition hover:border-white/40 hover:text-white whitespace-nowrap"
+          className="pointer-events-auto min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 font-mono text-[11px] font-medium text-[#D1D5DB] transition hover:border-white/40 hover:text-white active:scale-95 whitespace-nowrap"
           style={{ backgroundColor: "rgba(8, 10, 14, 0.92)" }}
         >
           <span>Standalone Embed</span>
@@ -1117,22 +1119,22 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
         </a>
       </div>
 
-      {/* Selected District Minimalist HUD Card (Top-Right / Right Edge, No backdrop-blur) */}
+      {/* Selected District Minimalist HUD Card (Responsive mobile placement) */}
       {activeDistrictData && (
         <aside
           aria-label="Selected city district telemetry"
-          className="absolute right-4 top-20 z-20 w-[290px] sm:w-[310px] rounded-xl border border-white/15 p-4 text-white"
+          className="absolute left-3 right-3 top-[106px] sm:left-auto sm:right-4 sm:top-20 z-20 sm:w-[310px] rounded-xl border border-white/15 p-3.5 sm:p-4 text-white max-h-[42%] sm:max-h-none overflow-y-auto overscroll-contain"
           style={{ backgroundColor: "rgba(8, 10, 14, 0.92)" }}
         >
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <p
-                className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase"
+                className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase truncate"
                 style={{ color: modeAccentCss }}
               >
                 {activeDistrictData.sectorCode}
               </p>
-              <h3 className="mt-1 font-display text-base font-bold text-white">
+              <h3 className="mt-0.5 sm:mt-1 font-display text-sm sm:text-base font-bold text-white truncate">
                 {activeDistrictData.name}
               </h3>
             </div>
@@ -1140,18 +1142,18 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
               type="button"
               onClick={() => handleSelectDistrict(null)}
               aria-label="Close district telemetry card"
-              className="grid size-7 place-items-center rounded-md border border-white/10 text-[#9CA3AF] hover:text-white cursor-pointer"
+              className="grid size-9 sm:size-7 place-items-center rounded-md border border-white/10 text-[#9CA3AF] hover:text-white active:scale-95 cursor-pointer shrink-0"
             >
               <X className="size-3.5" />
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5 border-y border-white/10 py-3 font-mono">
+          <div className="mt-2.5 sm:mt-3 grid grid-cols-2 gap-2.5 border-y border-white/10 py-2.5 sm:py-3 font-mono">
             <div>
               <span className="block text-[10px] text-[#9CA3AF]">
                 {activeDistrictData.primaryMetricLabel}
               </span>
-              <span className="mt-0.5 block text-sm font-bold text-white tabular-nums">
+              <span className="mt-0.5 block text-xs sm:text-sm font-bold text-white tabular-nums">
                 {activeDistrictData.primaryMetricValue}
               </span>
             </div>
@@ -1160,7 +1162,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                 {activeDistrictData.secondaryMetricLabel}
               </span>
               <span
-                className="mt-0.5 block text-sm font-bold tabular-nums"
+                className="mt-0.5 block text-xs sm:text-sm font-bold tabular-nums"
                 style={{ color: modeAccentCss }}
               >
                 {activeDistrictData.secondaryMetricValue}
@@ -1168,7 +1170,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-[#9CA3AF] tabular-nums">
+          <div className="mt-2.5 sm:mt-3 flex items-center justify-between text-[11px] font-mono text-[#9CA3AF] tabular-nums">
             <span>AQI {activeDistrictData.airQualityIndex} · Good</span>
             <span className="text-[#34D399]">SLA {activeDistrictData.slaCompliance}</span>
           </div>
@@ -1176,11 +1178,11 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
       )}
 
       {/* Collapsible Bottom Control Dock (Keeps center 3D viewport unobstructed) */}
-      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-col items-start sm:items-center gap-2">
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 z-20 flex flex-col items-start sm:items-center gap-2">
         <button
           type="button"
           onClick={() => setControlsCollapsed((v) => !v)}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 font-mono text-[11px] font-medium text-[#D1D5DB] hover:border-white/35 hover:text-white cursor-pointer"
+          className="pointer-events-auto min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 sm:py-1.5 font-mono text-[11px] font-medium text-[#D1D5DB] hover:border-white/35 hover:text-white active:scale-95 cursor-pointer"
           style={{ backgroundColor: "rgba(8, 10, 14, 0.92)" }}
         >
           <Layers className="size-3.5" style={{ color: modeAccentCss }} />
@@ -1194,7 +1196,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
 
         {!controlsCollapsed && (
           <div
-            className="pointer-events-auto w-full max-w-4xl rounded-xl border border-white/15 p-3 text-white"
+            className="pointer-events-auto w-full max-w-4xl max-h-[45dvh] overflow-y-auto overscroll-contain rounded-xl border border-white/15 p-3 text-white"
             style={{ backgroundColor: "rgba(8, 10, 14, 0.92)" }}
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1206,7 +1208,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                 <button
                   type="button"
                   onClick={() => setLayers((l) => ({ ...l, trafficFlow: !l.trafficFlow }))}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 sm:py-1 font-mono text-[11px] active:scale-95 transition cursor-pointer ${
                     layers.trafficFlow
                       ? "border-white/40 bg-white/10 text-white"
                       : "border-white/10 text-[#6B7280]"
@@ -1218,7 +1220,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                 <button
                   type="button"
                   onClick={() => setLayers((l) => ({ ...l, powerGrid: !l.powerGrid }))}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 sm:py-1 font-mono text-[11px] active:scale-95 transition cursor-pointer ${
                     layers.powerGrid
                       ? "border-white/40 bg-white/10 text-white"
                       : "border-white/10 text-[#6B7280]"
@@ -1230,7 +1232,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                 <button
                   type="button"
                   onClick={() => setLayers((l) => ({ ...l, kineticRings: !l.kineticRings }))}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 sm:py-1 font-mono text-[11px] active:scale-95 transition cursor-pointer ${
                     layers.kineticRings
                       ? "border-white/40 bg-white/10 text-white"
                       : "border-white/10 text-[#6B7280]"
@@ -1254,7 +1256,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                       key={modeKey}
                       type="button"
                       onClick={() => setCityState(modeKey)}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                      className={`min-h-[36px] sm:min-h-0 rounded-md border px-2.5 py-1.5 sm:py-1 font-mono text-[11px] font-semibold active:scale-95 transition cursor-pointer ${
                         active
                           ? "border-white bg-white text-black"
                           : "border-white/10 text-[#9CA3AF] hover:text-white"
@@ -1288,7 +1290,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
                       key={d.id}
                       type="button"
                       onClick={() => handleSelectDistrict(d.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
+                      className={`min-h-[36px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 sm:py-1 font-mono text-[11px] active:scale-95 transition cursor-pointer ${
                         active
                           ? "border-[#38bdf8] bg-[#38bdf8]/15 text-white"
                           : "border-white/10 text-[#9CA3AF] hover:text-white"
@@ -1304,7 +1306,7 @@ export function GyroSmartCity({ className = "" }: GyroSmartCityProps) {
               <button
                 type="button"
                 onClick={() => handleSelectDistrict(null)}
-                className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1 font-mono text-[11px] text-[#9CA3AF] hover:border-white/30 hover:text-white cursor-pointer"
+                className="min-h-[36px] sm:min-h-0 inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 sm:py-1 font-mono text-[11px] text-[#9CA3AF] hover:border-white/30 hover:text-white active:scale-95 cursor-pointer"
               >
                 <RotateCcw className="size-3" />
                 <span>Reset View</span>

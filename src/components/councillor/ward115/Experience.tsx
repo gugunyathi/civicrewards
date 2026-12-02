@@ -44,6 +44,9 @@ import {
   getPartyEditorialStyle,
   type PartyTheme,
 } from "@/components/councillor/partyTheme";
+import { MunicipalBannerPortrait } from "@/components/councillor/MunicipalBannerPortrait";
+import { preloadChartsPanel, preloadWardMapChunk } from "@/lib/councillorPrefetch";
+import { useDragToScroll, useHorizontalSwipe } from "@/lib/useTouchGestures";
 import "./ward115.css";
 
 const Scene = lazy(() => import("./Scene"));
@@ -200,6 +203,8 @@ function PagedNavigation({
   totalPages: typeof ALL_PAGES;
 }) {
   const [open, setOpen] = useState(false);
+  const navTabsRef = useRef<HTMLElement>(null);
+  useDragToScroll(navTabsRef);
   const currentIdx = totalPages.findIndex((p) => p.id === activeView);
   const prevPage = currentIdx > 0 ? totalPages[currentIdx - 1] : null;
   const nextPage = currentIdx < totalPages.length - 1 ? totalPages[currentIdx + 1] : null;
@@ -231,15 +236,28 @@ function PagedNavigation({
           <span>{shortMunicipality}</span>
         </button>
 
-        <nav aria-label={`Ward ${wardNumber} Sections`} className="desktop-page-nav">
+        <nav
+          ref={navTabsRef}
+          aria-label={`Ward ${wardNumber} Sections`}
+          className="desktop-page-nav touch-scroll-x"
+        >
           {topTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeView === tab.id;
+            const preload =
+              tab.id === "charts"
+                ? () => preloadChartsPanel()
+                : tab.id === "ward"
+                  ? () => preloadWardMapChunk()
+                  : undefined;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectView(tab.id)}
+                onMouseEnter={preload}
+                onTouchStart={preload}
+                onFocus={preload}
                 aria-current={active ? "page" : undefined}
                 className={`page-nav-tab ${active ? "is-active" : ""}`}
               >
@@ -391,7 +409,7 @@ function OverviewPage({
   return (
     <div className="ward-page-stage">
       <section className="cinematic-hero dark-section ward115-editorial">
-        <div className="hero-scene">
+        <div className="hero-scene" data-no-swipe="true">
           <SceneView geometry={geometry} wardNumber={wardNumber} themeKey={themeKey} />
         </div>
         <div className="hero-shade" />
@@ -457,12 +475,21 @@ function OverviewPage({
         <div className="overview-directory-grid">
           {quickDirectoryCards.map((card) => {
             const Icon = card.icon;
+            const preload =
+              card.id === "charts"
+                ? () => preloadChartsPanel()
+                : card.id === "ward"
+                  ? () => preloadWardMapChunk()
+                  : undefined;
             return (
               <button
                 key={card.id}
                 type="button"
                 className="overview-card"
                 onClick={() => onSelectView(card.id)}
+                onMouseEnter={preload}
+                onTouchStart={preload}
+                onFocus={preload}
               >
                 <div>
                   <div className="overview-card-top">
@@ -585,7 +612,7 @@ function ServicesAndSystemsPage({
           </div>
 
           <div className="infrastructure-layout">
-            <div className="infrastructure-visual">
+            <div className="infrastructure-visual" data-no-swipe="true">
               <SceneView
                 mode="infrastructure"
                 layer={layer}
@@ -894,6 +921,7 @@ function CouncillorHeroBanner({
   portraitUrl,
   onSelectView,
   wardNumber,
+  municipalityId,
   municipalityName,
   personDisplayName,
   roleKind,
@@ -908,6 +936,7 @@ function CouncillorHeroBanner({
   portraitUrl?: string | undefined;
   onSelectView: (view: Ward115ViewId) => void;
   wardNumber: string;
+  municipalityId?: string | undefined;
   municipalityName: string;
   personDisplayName: string;
   roleKind: "councillor" | "candidate";
@@ -953,51 +982,19 @@ function CouncillorHeroBanner({
                 loading="lazy"
               />
             ) : (
-              <div
-                className="w-full aspect-[4/5] flex flex-col justify-between p-6 border border-[var(--ward-dark-line)]"
-                style={{
-                  background: `radial-gradient(circle at 25% 20%, var(--ward-hero-mid) 0%, var(--ward-charcoal) 100%)`,
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  {partyTheme.logoImg ? (
-                    <img
-                      src={partyTheme.logoImg}
-                      alt={`${partyTheme.abbrev} Logo`}
-                      className="h-7 w-auto object-contain !aspect-auto !border-0"
-                    />
-                  ) : (
-                    <PartyEmblem theme={partyTheme} />
-                  )}
-                  <span className="mono text-[var(--ward-sky)]">WARD {wardNumber}</span>
-                </div>
-
-                <div className="my-auto text-center py-6">
-                  <div
-                    className="mx-auto size-28 rounded-full border-2 flex items-center justify-center shadow-lg"
-                    style={{
-                      borderColor: "var(--ward-sky)",
-                      background: partyTheme.bannerBg,
-                    }}
-                  >
-                    <span className="ward115-font-serif text-4xl text-white tracking-wide">
-                      {initials}
-                    </span>
-                  </div>
-                  <p className="mt-4 ward115-font-serif text-2xl text-[var(--ward-ivory)] leading-tight">
-                    {personDisplayName}
-                  </p>
-                  <p className="mono mt-1.5 text-[var(--ward-mist)]">
-                    {partyName ?? partyTheme.abbrev}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-[var(--ward-dark-line)] flex items-center justify-between text-[var(--ward-mist)]">
-                  <span className="mono">
-                    {roleKind === "candidate" ? "LGE 2026" : "WARD OFFICE"}
-                  </span>
-                  <span className="mono">{claimed ? "CLAIMED PROFILE" : partyTheme.abbrev}</span>
-                </div>
+              <div className="w-full aspect-[4/5] overflow-hidden border border-[var(--ward-dark-line)]">
+                <MunicipalBannerPortrait
+                  municipalityId={municipalityId}
+                  municipalityName={municipalityName}
+                  wardNumber={wardNumber}
+                  initials={initials}
+                  personDisplayName={personDisplayName}
+                  partyName={partyName}
+                  theme={partyTheme}
+                  variant="hero"
+                  roleKind={roleKind}
+                  claimed={claimed}
+                />
               </div>
             )}
             <span className="mono">
@@ -1073,6 +1070,7 @@ function CommunityDirectorySection({
   onSelectView: (view: Ward115ViewId) => void;
 }) {
   const gallery = useRef<HTMLDivElement>(null);
+  useDragToScroll(gallery);
   const { firstName } = splitEditorialName(personDisplayName);
   const displaySuburbs = suburbs.slice(0, 6);
   const waJoinHref = whatsappNumber
@@ -1117,7 +1115,7 @@ function CommunityDirectorySection({
         </div>
       </div>
 
-      <div className="neighbourhood-gallery" ref={gallery}>
+      <div className="neighbourhood-gallery touch-scroll-x" ref={gallery}>
         {displaySuburbs.map((name, i) => (
           <article className={`neighbourhood-tile neighbourhood-${i % 5}`} key={name}>
             <BoundaryArt path={geometry.boundaryPath} />
@@ -1274,6 +1272,25 @@ export default function Ward115PersonalPage({
   const root = useRef<HTMLDivElement>(null);
   const [internalView, setInternalView] = useState<Ward115ViewId>("overview");
   const currentView = activeView ?? internalView;
+  const wardScopeKey = `${municipalityId}-${wardNumber}`;
+  const prevScopeRef = useRef(wardScopeKey);
+  const [visitedViews, setVisitedViews] = useState<Set<Ward115ViewId>>(
+    () => new Set([currentView]),
+  );
+
+  useEffect(() => {
+    if (prevScopeRef.current !== wardScopeKey) {
+      prevScopeRef.current = wardScopeKey;
+      setVisitedViews(new Set([currentView]));
+      return;
+    }
+    setVisitedViews((prev) => {
+      if (prev.has(currentView)) return prev;
+      const next = new Set(prev);
+      next.add(currentView);
+      return next;
+    });
+  }, [currentView, wardScopeKey]);
 
   const isOfficial115 = isOfficialCojWard115(municipalityId, wardNumber);
   const shortMunicipality = useMemo(
@@ -1310,15 +1327,36 @@ export default function Ward115PersonalPage({
   const themeKey = `${partyTheme.abbrev}-${municipalityId}-${wardNumber}`;
 
   function handleSelectView(view: Ward115ViewId) {
+    if (view === "charts") preloadChartsPanel();
+    if (view === "ward") preloadWardMapChunk();
+
+    setVisitedViews((prev) => {
+      if (prev.has(view)) return prev;
+      const next = new Set(prev);
+      next.add(view);
+      return next;
+    });
+
     if (onSelectView) {
       onSelectView(view);
     } else {
       setInternalView(view);
     }
     if (typeof window !== "undefined") {
-      root.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const rect = root.current?.getBoundingClientRect();
+      if (rect && rect.top < -12) {
+        root.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+      if (view === "ward") {
+        window.requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+      }
     }
   }
+
+  const stageSwipeHandlers = useHorizontalSwipe({
+    onSwipeLeft: () => nextPage && handleSelectView(nextPage.id),
+    onSwipeRight: () => prevPage && handleSelectView(prevPage.id),
+  });
 
   const canvasSurface = isDark
     ? "bg-[var(--ward-charcoal)] text-[var(--ward-ivory)]"
@@ -1350,7 +1388,7 @@ export default function Ward115PersonalPage({
         totalPages={pagesForRole}
       />
 
-      <div key={currentView}>
+      <div {...stageSwipeHandlers}>
         {currentView === "overview" && (
           <OverviewPage
             onSelectView={handleSelectView}
@@ -1365,12 +1403,16 @@ export default function Ward115PersonalPage({
           />
         )}
 
-        {currentView === "councillor" && (
-          <div className="ward-page-stage">
+        {(visitedViews.has("councillor") || currentView === "councillor") && (
+          <div
+            className={currentView === "councillor" ? "ward-page-stage block" : "hidden"}
+            aria-hidden={currentView !== "councillor"}
+          >
             <CouncillorHeroBanner
               portraitUrl={portraitUrl}
               onSelectView={handleSelectView}
               wardNumber={wardNumber}
+              municipalityId={municipalityId}
               municipalityName={municipalityName}
               personDisplayName={personName}
               roleKind={roleKind}
@@ -1428,8 +1470,11 @@ export default function Ward115PersonalPage({
           </div>
         )}
 
-        {currentView === "ward" && (
-          <div className="ward-page-stage">
+        {(visitedViews.has("ward") || currentView === "ward") && (
+          <div
+            className={currentView === "ward" ? "ward-page-stage block" : "hidden"}
+            aria-hidden={currentView !== "ward"}
+          >
             <GeographicExperience
               wardNumber={wardNumber}
               municipalityId={municipalityId}
@@ -1482,8 +1527,11 @@ export default function Ward115PersonalPage({
           </div>
         )}
 
-        {currentView === "poa" && (
-          <div className="ward-page-stage">
+        {(visitedViews.has("poa") || currentView === "poa") && (
+          <div
+            className={currentView === "poa" ? "ward-page-stage block" : "hidden"}
+            aria-hidden={currentView !== "poa"}
+          >
             <section className="ward115-tab-hero ward115-editorial">
               <div className="section-shell">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-[var(--ward-dark-line)] text-[var(--ward-mist)]">

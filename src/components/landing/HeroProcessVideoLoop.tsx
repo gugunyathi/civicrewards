@@ -70,18 +70,19 @@ export function HeroProcessVideoLoop() {
         muted={isMuted}
         playsInline
         preload="auto"
+        onClick={togglePlay}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
-        className="block aspect-video w-full object-cover bg-[#0B0F17]"
+        className="block aspect-video w-full object-cover bg-[#0B0F17] cursor-pointer"
       />
 
       {/* Minimal Floating Audio & Playback Controls */}
-      <div className="absolute right-3 bottom-3 z-20 flex items-center gap-1.5">
+      <div className="absolute right-2.5 bottom-2.5 sm:right-3 sm:bottom-3 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={toggleMute}
           aria-label={isMuted ? "Unmute video audio" : "Mute video audio"}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/20 bg-[#0B0F17]/65 px-2.5 text-[11px] font-semibold text-white backdrop-blur-md transition hover:bg-[#0B0F17]/85 cursor-pointer"
+          className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-[#0B0F17]/70 px-3 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-[#0B0F17]/85 active:scale-95 cursor-pointer"
         >
           {isMuted ? (
             <>
@@ -100,7 +101,7 @@ export function HeroProcessVideoLoop() {
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? "Pause video" : "Play video"}
-          className="grid size-8 place-items-center rounded-lg border border-white/20 bg-[#0B0F17]/65 text-white backdrop-blur-md transition hover:bg-[#0B0F17]/85 cursor-pointer"
+          className="grid size-10 sm:size-9 place-items-center rounded-lg border border-white/20 bg-[#0B0F17]/70 text-white backdrop-blur-md transition hover:bg-[#0B0F17]/85 active:scale-95 cursor-pointer"
         >
           {isPlaying ? (
             <Pause className="size-3.5" />

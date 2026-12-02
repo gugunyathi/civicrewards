@@ -163,7 +163,7 @@ function WardCandidatesPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
+      className={`min-h-screen font-body transition-colors duration-200 ${
         isDark
           ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
           : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
@@ -171,7 +171,7 @@ function WardCandidatesPage() {
     >
       {/* Sticky Header */}
       <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors pt-[env(safe-area-inset-top)] ${
           isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
@@ -182,7 +182,7 @@ function WardCandidatesPage() {
               search={{ m: municipalitySlug }}
               aria-label="Back to Directory"
               title="Back to Directory"
-              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 border ${
+              className={`grid size-10 sm:size-9 place-items-center rounded-xl transition active:scale-95 shrink-0 border ${
                 isDark
                   ? "bg-white/5 text-emerald-400 hover:bg-white/10 border-white/10"
                   : "bg-[#F5F2EB] text-[#062820] hover:bg-[#062820] hover:text-white border-[#DFD9CC]"
@@ -193,7 +193,7 @@ function WardCandidatesPage() {
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
               <div
-                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
+                className={`grid size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
                   isDark ? "bg-emerald-500 text-[#041B15]" : "bg-[#062820] text-white"
                 }`}
               >
@@ -223,7 +223,7 @@ function WardCandidatesPage() {
                 onClick={() => setTheme("light")}
                 aria-pressed={theme === "light"}
                 title="Light mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                   !isDark ? "bg-white text-[#062820] shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -235,7 +235,7 @@ function WardCandidatesPage() {
                 onClick={() => setTheme("dark")}
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                   isDark
                     ? "bg-[#131C2E] text-emerald-400 shadow-xs"
                     : "text-[#4B5563] hover:text-[#141920]"
@@ -248,20 +248,19 @@ function WardCandidatesPage() {
 
             <Link
               to="/"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold border transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold border transition active:scale-[0.98] ${
                 isDark
                   ? "bg-white/5 text-slate-300 hover:text-white border-white/10"
                   : "bg-white text-[#4B5563] hover:text-[#141920] border-[#DFD9CC]"
               }`}
             >
               <Home className="size-3.5" />
-              <span className="hidden sm:inline">Home</span>
-              <span className="sm:hidden">Home</span>
+              <span>Home</span>
             </Link>
 
             <Link
               to="/ReportApp"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-bold transition active:scale-[0.98] shrink-0 ${
                 isDark
                   ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
                   : "bg-[#062820] hover:bg-[#065F46] text-white"
@@ -319,7 +318,7 @@ function WardCandidatesPage() {
             </p>
             <Link
               to="/candidates"
-              className={`inline-block mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center min-h-[44px] mt-4 rounded-xl px-4 py-2 font-display text-xs font-bold transition active:scale-[0.98] ${
                 isDark
                   ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                   : "bg-[#062820] text-white hover:bg-[#065F46]"
@@ -370,14 +369,14 @@ function WardCandidatesPage() {
                 <div
                   role="group"
                   aria-label="Card display mode"
-                  className={`inline-flex items-center gap-1 rounded-xl p-1 border self-start sm:self-center shrink-0 ${
+                  className={`grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-xl p-1 border self-start sm:self-center shrink-0 ${
                     isDark ? "border-white/10 bg-[#0B0F17]" : "border-[#DFD9CC] bg-[#F5F2EB]"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setCardFormat("short")}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
                       cardFormat === "short"
                         ? isDark
                           ? "bg-[#10B981] text-[#041B15]"
@@ -393,7 +392,7 @@ function WardCandidatesPage() {
                   <button
                     type="button"
                     onClick={() => setCardFormat("long")}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
                       cardFormat === "long"
                         ? isDark
                           ? "bg-[#10B981] text-[#041B15]"

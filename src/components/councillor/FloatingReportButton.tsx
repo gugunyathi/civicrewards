@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useRouterState } from "@tanstack/react-router";
 
 export function FloatingReportButton() {
@@ -6,8 +7,15 @@ export function FloatingReportButton() {
     select: (state) => state.location.pathname,
   });
 
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      setPortalHost(document.body);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -44,14 +52,15 @@ export function FloatingReportButton() {
   const isDashboard = pathname.startsWith("/councillor/dashboard");
   const showArrows = canScrollUp || canScrollDown;
 
-  return (
+  const widget = (
     <div
-      className={`fixed right-3.5 sm:right-6 z-[45] flex flex-col items-end gap-2 ${
+      style={{ position: "fixed" }}
+      className={`fixed right-3.5 sm:right-6 z-[55] flex flex-col items-end gap-2 ${
         isHome
-          ? "hidden md:flex bottom-7"
+          ? "hidden md:flex bottom-8"
           : isDashboard
-            ? "bottom-20 md:bottom-6"
-            : "bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:bottom-7"
+            ? "bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] md:bottom-6"
+            : "bottom-[max(3.5rem,calc(env(safe-area-inset-bottom)+2.75rem))] sm:bottom-8"
       }`}
     >
       {showArrows && (
@@ -65,7 +74,7 @@ export function FloatingReportButton() {
             disabled={!canScrollUp}
             aria-label="Scroll up"
             title="Scroll up"
-            className="grid size-8 sm:size-9 place-items-center transition hover:bg-mint/70 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            className="grid size-11 sm:size-10 place-items-center transition hover:bg-mint/70 active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -88,7 +97,7 @@ export function FloatingReportButton() {
             disabled={!canScrollDown}
             aria-label="Scroll down"
             title="Scroll down"
-            className="grid size-8 sm:size-9 place-items-center transition hover:bg-mint/70 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+            className="grid size-11 sm:size-10 place-items-center transition hover:bg-mint/70 active:scale-95 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -149,4 +158,6 @@ export function FloatingReportButton() {
       )}
     </div>
   );
+
+  return portalHost ? createPortal(widget, portalHost) : widget;
 }

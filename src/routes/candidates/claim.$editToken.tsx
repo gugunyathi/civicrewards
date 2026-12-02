@@ -89,7 +89,7 @@ function EditClaimPage() {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/candidates"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-xs font-bold transition active:scale-[0.98] shrink-0 ${
                 isDark
                   ? "bg-slate-800 text-emerald-400 hover:bg-slate-700 border border-slate-700"
                   : "bg-mint text-brand-deep hover:bg-brand hover:text-white border border-brand/20"
@@ -100,7 +100,7 @@ function EditClaimPage() {
             </Link>
             <Link to="/" className="flex items-center gap-2 min-w-0">
               <div
-                className={`grid size-8 place-items-center rounded-xl font-display text-base font-extrabold text-white shrink-0 ${
+                className={`grid size-9 sm:size-8 place-items-center rounded-xl font-display text-base font-extrabold text-white shrink-0 ${
                   isDark ? "bg-emerald-500 text-slate-950" : "bg-brand"
                 }`}
               >
@@ -128,7 +128,7 @@ function EditClaimPage() {
                 type="button"
                 onClick={() => setTheme("light")}
                 aria-pressed={theme === "light"}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                   !isDark ? "bg-white text-brand-deep shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -139,7 +139,7 @@ function EditClaimPage() {
                 type="button"
                 onClick={() => setTheme("dark")}
                 aria-pressed={theme === "dark"}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
                   isDark ? "bg-slate-800 text-emerald-400 shadow-xs" : "text-ink/60 hover:text-ink"
                 }`}
               >
@@ -150,7 +150,7 @@ function EditClaimPage() {
 
             <Link
               to="/"
-              className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold border transition ${
+              className={`inline-flex items-center gap-1 rounded-xl min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-xs font-bold border transition active:scale-[0.98] ${
                 isDark
                   ? "bg-slate-800/80 text-slate-300 hover:text-white border-slate-700"
                   : "bg-white text-ink/80 hover:text-brand-deep border-ink/15"
@@ -222,7 +222,7 @@ function EditClaimPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                  className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                 />
               </div>
               <div>
@@ -236,7 +236,7 @@ function EditClaimPage() {
                   value={whatsappNumber}
                   onChange={(e) => setWhatsappNumber(e.target.value)}
                   placeholder="082 123 4567"
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                  className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                 />
               </div>
               <div>
@@ -250,7 +250,7 @@ function EditClaimPage() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="What will you do for this ward?"
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                 />
               </div>
               <div>
@@ -264,7 +264,7 @@ function EditClaimPage() {
                   value={photoUrl}
                   onChange={(e) => setPhotoUrl(e.target.value)}
                   placeholder="https://..."
-                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 ${inputClass}`}
+                  className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 ${inputClass}`}
                 />
               </div>
             </div>
@@ -275,7 +275,7 @@ function EditClaimPage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className={`w-full mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 font-display text-sm font-bold transition disabled:opacity-60 cursor-pointer ${
+              className={`w-full mt-5 min-h-[46px] inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 font-display text-sm font-bold transition active:scale-[0.98] disabled:opacity-60 cursor-pointer ${
                 isDark
                   ? "bg-[#C6FF3D] text-[#0a0a0a] hover:brightness-95"
                   : "bg-brand text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep"

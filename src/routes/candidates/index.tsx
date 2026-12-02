@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -30,6 +30,7 @@ import {
   useDirectoryTheme,
   usePersistedPreference,
 } from "@/components/councillor/useDirectoryTheme";
+import { useDragToScroll } from "@/lib/useTouchGestures";
 import {
   CandidateListRow,
   CandidateLongCardModal,
@@ -97,6 +98,8 @@ function CandidateDirectoryPage() {
   const [municipalities, setMunicipalities] = useState<CandidateMunicipality[]>([]);
   const [muniSearch, setMuniSearch] = useState("");
   const [mobileShowAllMunis, setMobileShowAllMunis] = useState(false);
+  const mobileMuniNavRef = useRef<HTMLElement | null>(null);
+  useDragToScroll(mobileMuniNavRef);
 
   const [candidates, setCandidates] = useState<MunicipalityCandidateItem[] | "loading">("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -450,7 +453,7 @@ function CandidateDirectoryPage() {
 
   return (
     <div
-      className={`min-h-screen font-body transition-colors duration-200 overflow-x-clip ${
+      className={`min-h-screen font-body transition-colors duration-200 ${
         isDark
           ? "bg-[#0B0F17] text-white selection:bg-emerald-500 selection:text-slate-950"
           : "bg-[#F5F2EB] text-[#141920] selection:bg-[#062820] selection:text-white"
@@ -458,7 +461,7 @@ function CandidateDirectoryPage() {
     >
       {/* Sticky CivicRewards Header */}
       <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors pt-[env(safe-area-inset-top)] ${
           isDark ? "border-white/10 bg-[#0D1422]/90" : "border-[#DFD9CC] bg-white/92"
         }`}
       >
@@ -468,7 +471,7 @@ function CandidateDirectoryPage() {
               to="/"
               aria-label="Back to Home"
               title="Back to Home"
-              className={`grid size-8 sm:size-9 place-items-center rounded-xl transition shrink-0 border ${
+              className={`grid size-10 sm:size-9 place-items-center rounded-xl transition shrink-0 border active:scale-95 ${
                 isDark
                   ? "bg-white/5 text-emerald-400 hover:bg-white/10 border-white/10"
                   : "bg-[#F5F2EB] text-[#062820] hover:bg-[#062820] hover:text-white border-[#DFD9CC]"
@@ -479,7 +482,7 @@ function CandidateDirectoryPage() {
 
             <Link to="/" className="flex items-center gap-2 min-w-0 group">
               <div
-                className={`grid size-8 sm:size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
+                className={`grid size-9 place-items-center rounded-xl font-display text-base sm:text-lg font-extrabold shrink-0 transition group-hover:scale-105 ${
                   isDark ? "bg-emerald-500 text-[#041B15]" : "bg-[#062820] text-white"
                 }`}
               >
@@ -509,7 +512,7 @@ function CandidateDirectoryPage() {
                 onClick={() => setTheme("light")}
                 aria-pressed={theme === "light"}
                 title="Light mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition cursor-pointer active:scale-95 ${
                   !isDark ? "bg-white text-[#062820] shadow-xs" : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -521,7 +524,7 @@ function CandidateDirectoryPage() {
                 onClick={() => setTheme("dark")}
                 aria-pressed={theme === "dark"}
                 title="Dark mode"
-                className={`inline-flex items-center gap-1 rounded-lg px-1.5 sm:px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1 rounded-lg min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition cursor-pointer active:scale-95 ${
                   isDark
                     ? "bg-[#131C2E] text-emerald-400 shadow-xs"
                     : "text-[#4B5563] hover:text-[#141920]"
@@ -534,7 +537,7 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/councillor"
-              className={`inline-flex items-center gap-1.5 text-xs font-bold px-2 sm:px-3 py-1.5 rounded-xl border transition ${
+              className={`inline-flex items-center gap-1.5 text-xs font-bold min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border transition active:scale-[0.98] ${
                 isDark
                   ? "bg-white/5 text-slate-200 hover:text-white border-white/10"
                   : "bg-white text-[#141920] hover:border-[#065F46] hover:text-[#065F46] border-[#DFD9CC]"
@@ -547,7 +550,7 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/"
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border transition ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border transition active:scale-[0.98] ${
                 isDark
                   ? "bg-white/5 text-slate-300 hover:text-white border-white/10"
                   : "bg-white text-[#4B5563] hover:text-[#141920] border-[#DFD9CC]"
@@ -559,7 +562,7 @@ function CandidateDirectoryPage() {
 
             <Link
               to="/ReportApp"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-bold transition shrink-0 active:scale-[0.98] ${
                 isDark
                   ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
                   : "bg-[#062820] hover:bg-[#065F46] text-white"
@@ -656,7 +659,7 @@ function CandidateDirectoryPage() {
               </div>
               <Link
                 to="/ReportApp"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-3 font-display text-xs sm:text-sm font-bold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl min-h-[44px] px-4 py-3 font-display text-xs sm:text-sm font-bold transition active:scale-[0.98] ${
                   isDark
                     ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                     : "bg-[#062820] text-white hover:bg-[#065F46]"
@@ -683,7 +686,7 @@ function CandidateDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setMobileShowAllMunis((v) => !v)}
-                className={`text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                className={`text-xs font-bold inline-flex items-center gap-1 min-h-[36px] px-2 -mr-2 rounded-lg cursor-pointer active:scale-95 transition ${
                   isDark ? "text-emerald-400" : "text-[#065F46]"
                 }`}
               >
@@ -696,7 +699,10 @@ function CandidateDirectoryPage() {
               </button>
             </div>
 
-            <nav className="flex gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory">
+            <nav
+              ref={mobileMuniNavRef}
+              className="flex gap-2 overflow-x-auto pb-1.5 touch-scroll-x touch-snap-x drag-scroll"
+            >
               {featuredMunicipalities.map((m) => {
                 const active = m.slug === activeSlug;
                 return (
@@ -704,7 +710,7 @@ function CandidateDirectoryPage() {
                     key={m.slug}
                     type="button"
                     onClick={() => handleSelectMunicipality(m.slug)}
-                    className={`snap-start shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition border flex items-center gap-2 cursor-pointer ${
+                    className={`touch-snap-item shrink-0 rounded-xl min-h-[42px] px-3.5 py-2 text-xs font-bold transition active:scale-[0.97] border flex items-center gap-2 cursor-pointer ${
                       active
                         ? isDark
                           ? "bg-[#10B981] border-[#10B981] text-[#041B15]"
@@ -757,7 +763,7 @@ function CandidateDirectoryPage() {
                     }}
                   />
                 </div>
-                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto pr-1">
+                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto overscroll-contain pr-1">
                   {filteredMunicipalities.map((m) => {
                     const active = m.slug === activeSlug;
                     return (
@@ -765,7 +771,7 @@ function CandidateDirectoryPage() {
                         key={m.slug}
                         type="button"
                         onClick={() => handleSelectMunicipality(m.slug)}
-                        className={`text-left rounded-xl px-3 py-2 text-xs font-bold border transition cursor-pointer ${
+                        className={`text-left rounded-xl min-h-[44px] px-3 py-2 text-xs font-bold border transition active:scale-[0.98] cursor-pointer ${
                           active
                             ? isDark
                               ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
@@ -899,9 +905,9 @@ function CandidateDirectoryPage() {
 
           {/* Right Panel — Candidate Cards & Wards Explorer */}
           <section className="flex-1 min-w-0 w-full">
-            {/* Sticky Predictive Search + Ward Selector + View Tabs */}
+            {/* Predictive Search + Ward Selector + View Tabs (sticky on desktop md+) */}
             <div
-              className={`sticky top-[53px] sm:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2 ${
+              className={`md:sticky md:top-[61px] z-30 -mx-1 px-1 py-2.5 backdrop-blur-md flex flex-col gap-2 ${
                 isDark ? "bg-[#0B0F17]/95" : "bg-[#F5F2EB]/95"
               }`}
             >
@@ -929,7 +935,7 @@ function CandidateDirectoryPage() {
                         setWardFilter(e.target.value);
                         setVisibleLimit(CANDIDATES_PAGE_SIZE);
                       }}
-                      className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 cursor-pointer ${
+                      className={`min-w-0 max-w-full min-h-[42px] sm:min-h-0 rounded-xl border px-3 py-2 text-base sm:text-xs font-bold focus:outline-none focus:ring-2 cursor-pointer ${
                         isDark
                           ? "border-white/15 bg-[#0D1422] text-white focus:ring-emerald-400"
                           : "border-[#D6CFC0] bg-white text-[#141920] focus:ring-[#065F46]"
@@ -952,7 +958,7 @@ function CandidateDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => setTab("cards")}
-                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg min-h-[40px] sm:min-h-0 px-2 sm:px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
                         tab === "cards"
                           ? isDark
                             ? "bg-[#10B981] text-[#041B15]"
@@ -968,7 +974,7 @@ function CandidateDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => setTab("list")}
-                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg min-h-[40px] sm:min-h-0 px-2 sm:px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
                         tab === "list"
                           ? isDark
                             ? "bg-[#10B981] text-[#041B15]"
@@ -984,7 +990,7 @@ function CandidateDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => setTab("wards")}
-                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-lg min-h-[40px] sm:min-h-0 px-2 sm:px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] cursor-pointer ${
                         tab === "wards"
                           ? isDark
                             ? "bg-[#10B981] text-[#041B15]"
@@ -1010,7 +1016,7 @@ function CandidateDirectoryPage() {
                       setPartyFilter("all");
                       setVisibleLimit(CANDIDATES_PAGE_SIZE);
                     }}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                    className={`rounded-lg min-h-[38px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-semibold border transition active:scale-[0.97] cursor-pointer ${
                       partyFilter === "all"
                         ? isDark
                           ? "bg-white/15 border-white/30 text-white"
@@ -1029,7 +1035,7 @@ function CandidateDirectoryPage() {
                         setPartyFilter((prev) => (prev === "claimed" ? "all" : "claimed"));
                         setVisibleLimit(CANDIDATES_PAGE_SIZE);
                       }}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                      className={`rounded-lg min-h-[38px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-semibold border transition active:scale-[0.97] cursor-pointer ${
                         partyFilter === "claimed"
                           ? isDark
                             ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
@@ -1052,7 +1058,7 @@ function CandidateDirectoryPage() {
                           setPartyFilter((prev) => (prev === p.name ? "all" : p.name));
                           setVisibleLimit(CANDIDATES_PAGE_SIZE);
                         }}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                        className={`rounded-lg min-h-[38px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-semibold border transition active:scale-[0.97] cursor-pointer ${
                           active
                             ? isDark
                               ? "bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]"
@@ -1142,7 +1148,7 @@ function CandidateDirectoryPage() {
                       setWardFilter("all");
                       setPartyFilter("all");
                     }}
-                    className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                    className={`mt-3 min-h-[44px] rounded-xl px-4 py-2 text-xs font-bold transition active:scale-[0.98] cursor-pointer ${
                       isDark
                         ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                         : "bg-[#062820] text-white hover:bg-[#065F46]"
@@ -1158,7 +1164,7 @@ function CandidateDirectoryPage() {
                       key={w.wardNumber}
                       to="/candidates/$municipalitySlug/$wardNumber"
                       params={{ municipalitySlug: activeSlug, wardNumber: w.wardNumber }}
-                      className={`group flex flex-col justify-between rounded-2xl p-4 border transition duration-200 hover:-translate-y-0.5 ${
+                      className={`group flex flex-col justify-between rounded-2xl p-4 border transition duration-200 hover:-translate-y-0.5 active:scale-[0.99] ${
                         isDark
                           ? "bg-[#0D1422] border-white/10 text-white hover:border-emerald-400/50"
                           : "bg-white border-[#DFD9CC] text-[#141920] hover:border-[#065F46]"
@@ -1249,7 +1255,7 @@ function CandidateDirectoryPage() {
                     loadMunicipalities();
                     loadMunicipalityCandidates(activeSlug);
                   }}
-                  className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                  className={`mt-3 min-h-[44px] rounded-xl px-4 py-2 text-xs font-bold transition active:scale-[0.98] cursor-pointer ${
                     isDark
                       ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                       : "bg-[#062820] text-white hover:bg-[#065F46]"
@@ -1278,7 +1284,7 @@ function CandidateDirectoryPage() {
                     setWardFilter("all");
                     setPartyFilter("all");
                   }}
-                  className={`mt-3 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                  className={`mt-3 min-h-[44px] rounded-xl px-4 py-2 text-xs font-bold transition active:scale-[0.98] cursor-pointer ${
                     isDark
                       ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                       : "bg-[#062820] text-white hover:bg-[#065F46]"
@@ -1322,7 +1328,7 @@ function CandidateDirectoryPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleLimit((v) => v + CANDIDATES_PAGE_SIZE)}
-                      className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-display text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                      className={`inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl px-5 py-2.5 font-display text-xs sm:text-sm font-bold border transition active:scale-[0.98] cursor-pointer ${
                         isDark
                           ? "bg-[#0D1422] text-emerald-300 border-white/15 hover:border-emerald-400/50"
                           : "bg-white text-[#062820] border-[#DFD9CC] hover:border-[#062820]"

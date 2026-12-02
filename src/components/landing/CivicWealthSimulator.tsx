@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Building2, Store, Sun, Zap } from "lucide-react";
+import { useHorizontalSwipe } from "@/lib/useTouchGestures";
 
 import wealthMerchantsPhoto from "@/assets/images/wealth_local_merchants_1795780571822.jpg";
 import wealthUtilityBondsPhoto from "@/assets/images/wealth_utility_bonds_1795780573240.jpg";
@@ -90,8 +91,22 @@ interface CivicWealthSimulatorProps {
 export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulatorProps) {
   const [selectedId, setSelectedId] = useState<WealthInstrument["id"]>("merchants");
 
-  const selected = INSTRUMENTS.find((i) => i.id === selectedId) ?? INSTRUMENTS[0]!;
+  const selectedIdx = INSTRUMENTS.findIndex((i) => i.id === selectedId);
+  const selected = INSTRUMENTS[selectedIdx >= 0 ? selectedIdx : 0]!;
   const SelectedIcon = selected.icon;
+
+  const mobileSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      const next = (selectedIdx + 1) % INSTRUMENTS.length;
+      const item = INSTRUMENTS[next];
+      if (item) setSelectedId(item.id);
+    },
+    onSwipeRight: () => {
+      const prev = (selectedIdx - 1 + INSTRUMENTS.length) % INSTRUMENTS.length;
+      const item = INSTRUMENTS[prev];
+      if (item) setSelectedId(item.id);
+    },
+  });
 
   return (
     <section id="civic-wealth" className="bg-[#000000] text-white py-14 sm:py-20 lg:py-24">
@@ -188,9 +203,12 @@ export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulat
             })}
           </div>
 
-          {/* Mobile: Clean Active Image + 4-Tile Thumbnail Selector */}
+          {/* Mobile: Clean Active Image (Swipeable) + 4-Tile Thumbnail Selector */}
           <div className="md:hidden space-y-2">
-            <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
+            <div
+              {...mobileSwipe}
+              className="relative aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17] touch-pan-y select-none"
+            >
               <img
                 src={selected.image}
                 alt={selected.imageAlt}
@@ -213,7 +231,7 @@ export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulat
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedId(item.id)}
-                    className={`relative h-14 overflow-hidden border transition cursor-pointer ${
+                    className={`relative min-h-[56px] h-14 overflow-hidden border active:scale-[0.97] transition cursor-pointer ${
                       isSelected ? "border-[#3B82F6]" : "border-white/15 opacity-75"
                     }`}
                   >
@@ -275,7 +293,7 @@ export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulat
                   <button
                     type="button"
                     onClick={onOpenMerchantModal}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#047857] transition cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#047857] active:scale-[0.98] transition cursor-pointer whitespace-nowrap"
                   >
                     <span>Browse Local Merchant Vouchers</span>
                     <ArrowRight className="size-4 shrink-0" />
@@ -286,9 +304,9 @@ export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulat
           </div>
 
           {/* Bottom-Left Square Indicator Strip (■ □ □ □) */}
-          <div className="mt-3 flex items-center justify-between gap-4 px-0.5">
+          <div className="mt-2 flex items-center justify-between gap-4 px-0.5">
             <div
-              className="flex items-center gap-1.5"
+              className="flex items-center"
               role="tablist"
               aria-label="Civic Wealth Engine instruments"
             >
@@ -302,12 +320,16 @@ export function CivicWealthSimulator({ onOpenMerchantModal }: CivicWealthSimulat
                     aria-selected={isSelected}
                     aria-label={`Select ${item.title}`}
                     onClick={() => setSelectedId(item.id)}
-                    className={`size-2.5 transition cursor-pointer ${
-                      isSelected
-                        ? "bg-white border border-white"
-                        : "bg-transparent border border-white/45 hover:border-white"
-                    }`}
-                  />
+                    className="grid size-9 sm:size-7 place-items-center cursor-pointer active:scale-90 transition"
+                  >
+                    <span
+                      className={`size-2.5 transition ${
+                        isSelected
+                          ? "bg-white border border-white"
+                          : "bg-transparent border border-white/45 hover:border-white"
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>

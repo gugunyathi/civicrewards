@@ -27,6 +27,7 @@ import {
   type PartyEditorialPalette,
   type PartyTheme,
 } from "@/components/councillor/partyTheme";
+import { usePanZoom } from "@/lib/useTouchGestures";
 
 type MapMode = "interactive" | "street";
 type TimelineFilter = "all" | ReportBucket;
@@ -167,7 +168,17 @@ export function WardTabPanel({
   const palette = partyTheme.editorial;
   const gridPatternId = `wardGrid-${variant}-${wardNumber.replace(/[^a-zA-Z0-9]/g, "")}`;
   const [mapMode, setMapMode] = useState<MapMode>("interactive");
-  const [zoom, setZoom] = useState(1);
+  const [streetZoom, setStreetZoom] = useState(1);
+  const {
+    scale: svgScale,
+    offset: svgOffset,
+    isInteracting: isSvgPanning,
+    didPanRef: didSvgPanRef,
+    zoomIn: svgZoomIn,
+    zoomOut: svgZoomOut,
+    reset: svgReset,
+    handlers: svgPanZoomHandlers,
+  } = usePanZoom({ minScale: 0.9, maxScale: 3.2, step: 0.35 });
   const [statusFilter, setStatusFilter] = useState<TimelineFilter>("all");
   const [selectedSuburb, setSelectedSuburb] = useState<string | null>(null);
   const [suburbQuery, setSuburbQuery] = useState("");
@@ -261,12 +272,12 @@ export function WardTabPanel({
   );
 
   const osmEmbedUrl = useMemo(() => {
-    const deltaLng = 0.025 / zoom;
-    const deltaLat = 0.018 / zoom;
+    const deltaLng = 0.025 / streetZoom;
+    const deltaLat = 0.018 / streetZoom;
     const { lat, lng } = activity.mapCenter;
     const bbox = `${(lng - deltaLng).toFixed(4)},${(lat - deltaLat).toFixed(4)},${(lng + deltaLng).toFixed(4)},${(lat + deltaLat).toFixed(4)}`;
     return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
-  }, [activity.mapCenter, zoom]);
+  }, [activity.mapCenter, streetZoom]);
 
   const osmDirectUrl = `https://www.openstreetmap.org/?mlat=${activity.mapCenter.lat}&mlon=${activity.mapCenter.lng}#map=14/${activity.mapCenter.lat}/${activity.mapCenter.lng}`;
 
@@ -394,7 +405,7 @@ export function WardTabPanel({
           <button
             type="button"
             onClick={onToggleSamplePreview}
-            className={`shrink-0 px-3.5 py-2 text-xs border transition cursor-pointer whitespace-nowrap ${
+            className={`shrink-0 px-3.5 py-2.5 min-h-[44px] sm:min-h-[38px] text-xs border transition cursor-pointer whitespace-nowrap active:scale-[0.98] ${
               showSamplePreview ? secondaryBtnClass : primaryBtnClass
             }`}
           >
@@ -459,7 +470,7 @@ export function WardTabPanel({
               <button
                 type="button"
                 onClick={() => setMapMode("interactive")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-semibold transition cursor-pointer ${
                   isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
                 } ${
                   mapMode === "interactive"
@@ -485,7 +496,7 @@ export function WardTabPanel({
               <button
                 type="button"
                 onClick={() => setMapMode("street")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] sm:min-h-0 text-[11px] font-semibold transition cursor-pointer ${
                   isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
                 } ${
                   mapMode === "street"
@@ -514,7 +525,7 @@ export function WardTabPanel({
               href={osmDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] border transition ${
+              className={`inline-flex items-center gap-1 px-2.5 py-2 min-h-[38px] sm:min-h-0 text-[11px] border transition ${
                 isW115
                   ? isDark
                     ? "rounded-[2px] border-[var(--ward-sapphire)]/40 bg-[var(--ward-navy)] text-[var(--ward-sky)] hover:bg-[var(--ward-sapphire)]/25 font-semibold"
@@ -531,7 +542,10 @@ export function WardTabPanel({
         </div>
 
         {mapMode === "street" ? (
-          <div className="relative h-[280px] sm:h-[340px] w-full bg-slate-900/10">
+          <div
+            className="relative h-[280px] sm:h-[340px] w-full bg-slate-900/10"
+            data-no-swipe="true"
+          >
             <iframe
               title={`Ward ${wardNumber} Street Map`}
               src={osmEmbedUrl}
@@ -541,9 +555,9 @@ export function WardTabPanel({
             <div className="absolute top-3 right-3 flex flex-col gap-1.5">
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.35).toFixed(2))))}
+                onClick={() => setStreetZoom((z) => Math.min(2.4, Number((z + 0.35).toFixed(2))))}
                 aria-label="Zoom in map"
-                className={`grid size-8 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer ${
+                className={`grid size-9 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer active:scale-95 ${
                   isW115 ? "rounded-[2px]" : "rounded-lg"
                 }`}
               >
@@ -551,9 +565,9 @@ export function WardTabPanel({
               </button>
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.35).toFixed(2))))}
+                onClick={() => setStreetZoom((z) => Math.max(0.6, Number((z - 0.35).toFixed(2))))}
                 aria-label="Zoom out map"
-                className={`grid size-8 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer ${
+                className={`grid size-9 place-items-center bg-white text-[var(--ward-navy)] shadow-md border border-[var(--ward-border)] hover:bg-[var(--ward-ivory)] cursor-pointer active:scale-95 ${
                   isW115 ? "rounded-[2px]" : "rounded-lg"
                 }`}
               >
@@ -574,13 +588,31 @@ export function WardTabPanel({
                     : "rounded-xl border-ink/10 bg-[#eef5f2]"
               }`}
             >
-              {/* Zoom controls */}
-              <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
+              {/* Zoom & Reset Pan/Zoom controls */}
+              <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+                {(svgScale !== 1 || svgOffset.x !== 0 || svgOffset.y !== 0) && (
+                  <button
+                    type="button"
+                    onClick={svgReset}
+                    aria-label="Reset map pan and zoom"
+                    className={`px-2.5 h-9 sm:h-7 border text-[10px] font-bold cursor-pointer active:scale-95 ${
+                      isW115
+                        ? isDark
+                          ? "rounded-[2px] bg-[var(--ward-navy)]/90 border-[var(--ward-sapphire)]/40 text-[var(--ward-sky)] hover:bg-[var(--ward-pager-bg)]"
+                          : "rounded-[2px] bg-white/95 border-[var(--ward-border)] text-[var(--ward-royal)] hover:bg-[var(--ward-ivory)]"
+                        : isDark
+                          ? "rounded-lg bg-slate-900/90 border-slate-700 text-emerald-300 hover:bg-slate-800"
+                          : "rounded-lg bg-white/95 border-ink/15 text-brand-deep hover:bg-cream"
+                    }`}
+                  >
+                    Reset
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.min(1.8, Number((z + 0.2).toFixed(2))))}
+                  onClick={svgZoomIn}
                   aria-label="Zoom in"
-                  className={`grid size-7 place-items-center border text-xs font-bold cursor-pointer ${
+                  className={`grid size-9 sm:size-7 place-items-center border text-xs font-bold cursor-pointer active:scale-95 ${
                     isW115
                       ? isDark
                         ? "rounded-[2px] bg-[var(--ward-navy)]/90 border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-pager-bg)]"
@@ -594,9 +626,9 @@ export function WardTabPanel({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(2))))}
+                  onClick={svgZoomOut}
                   aria-label="Zoom out"
-                  className={`grid size-7 place-items-center border text-xs font-bold cursor-pointer ${
+                  className={`grid size-9 sm:size-7 place-items-center border text-xs font-bold cursor-pointer active:scale-95 ${
                     isW115
                       ? isDark
                         ? "rounded-[2px] bg-[var(--ward-navy)]/90 border-[var(--ward-sapphire)]/40 text-[var(--ward-ivory)] hover:bg-[var(--ward-pager-bg)]"
@@ -610,10 +642,19 @@ export function WardTabPanel({
                 </button>
               </div>
 
+              {/* Touch Pan/Pinch Gesture Hint */}
+              <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded px-2 py-0.5 text-[10px] font-medium bg-black/45 text-white/90">
+                Drag · Pinch or double-tap to zoom
+              </div>
+
               {/* Cartographic Interactive Ward SVG Map */}
               <svg
                 viewBox="0 0 560 300"
-                className="w-full h-[230px] sm:h-[290px] block select-none"
+                data-no-swipe="true"
+                {...svgPanZoomHandlers}
+                className={`w-full h-[240px] sm:h-[290px] block select-none touch-none ${
+                  isSvgPanning ? "cursor-grabbing" : "cursor-grab"
+                }`}
                 role="img"
                 aria-label={`Interactive Ward ${wardNumber} Sector Map`}
               >
@@ -639,8 +680,8 @@ export function WardTabPanel({
                 <rect width="560" height="300" fill={`url(#${gridPatternId})`} />
 
                 <g
-                  transform={`translate(280,150) scale(${zoom}) translate(-280,-150)`}
-                  className="transition-transform duration-200"
+                  transform={`translate(${280 + svgOffset.x},${150 + svgOffset.y}) scale(${svgScale}) translate(-280,-150)`}
+                  className={isSvgPanning ? "" : "transition-transform duration-200"}
                 >
                   <path
                     d="M 20 220 Q 170 165 280 150 T 540 85"
@@ -729,7 +770,10 @@ export function WardTabPanel({
                       <g
                         key={pin.id}
                         transform={`translate(${pin.x}, ${pin.y})`}
-                        onClick={() => setSelectedPinId(pin.id)}
+                        onClick={() => {
+                          if (didSvgPanRef.current) return;
+                          setSelectedPinId(pin.id);
+                        }}
                         className="cursor-pointer"
                       >
                         {isSelected && <circle r="15" fill={pin.color} fillOpacity="0.24" />}
@@ -961,7 +1005,7 @@ export function WardTabPanel({
               value={suburbQuery}
               onChange={(e) => setSuburbQuery(e.target.value)}
               placeholder="Filter suburbs…"
-              className={`w-full pl-8 pr-3 py-1.5 text-xs border outline-none transition ${
+              className={`w-full pl-8 pr-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs border outline-none transition ${
                 isW115
                   ? isDark
                     ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] placeholder:text-[var(--ward-mist)]/50 focus:border-[var(--ward-sky)]"
@@ -1028,7 +1072,7 @@ export function WardTabPanel({
                     <button
                       type="button"
                       onClick={() => setSelectedSuburb(isSelected ? null : sub.name)}
-                      className="min-w-0 flex-1 text-left cursor-pointer"
+                      className="min-w-0 flex-1 text-left py-1 cursor-pointer"
                     >
                       <p
                         className={`truncate ${
@@ -1058,7 +1102,7 @@ export function WardTabPanel({
 
                     <Link
                       to="/ReportApp"
-                      className={`px-2.5 py-1 text-[11px] font-semibold border shrink-0 transition ${
+                      className={`px-3 py-2 min-h-[38px] sm:min-h-0 inline-flex items-center text-[11px] font-semibold border shrink-0 transition active:scale-95 ${
                         isW115
                           ? isDark
                             ? "rounded-[2px] bg-[var(--ward-pager-bg)] border-[var(--ward-sapphire)]/45 text-[var(--ward-sky)] hover:bg-[var(--ward-sapphire)]/35"
@@ -1148,7 +1192,7 @@ export function WardTabPanel({
                   key={bucket}
                   type="button"
                   onClick={() => setStatusFilter(bucket)}
-                  className={`px-2.5 py-1 text-[11px] font-semibold border transition cursor-pointer ${
+                  className={`px-3 py-1.5 min-h-[38px] sm:min-h-0 text-[11px] font-semibold border transition cursor-pointer active:scale-[0.97] ${
                     isW115 ? "rounded-[2px]" : "rounded-lg font-bold"
                   } ${
                     active

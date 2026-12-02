@@ -1,14 +1,6 @@
 import { useEffect, useState, Suspense, lazy } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  Home,
-  LogOut,
-  ShieldCheck,
-  Smartphone,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Home, LogOut, ShieldCheck } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import {
   syncCouncillorProfile,
@@ -119,43 +111,41 @@ function CouncillorPage() {
               to="/councillor"
               aria-label="Back to Councillor Directory"
               title="Back to Councillor Directory"
-              className="grid size-8 sm:size-9 place-items-center rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition shadow-sm shrink-0"
+              className="grid size-10 sm:size-9 place-items-center rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 hover:text-emerald-300 border border-slate-700 transition active:scale-95 shadow-sm shrink-0"
             >
               <ArrowLeft className="size-4" />
             </Link>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="font-extrabold text-sm sm:text-base text-white truncate">
-                  CivicRewards
-                </p>
-                <span className="hidden min-[380px]:inline-block rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
-                  Councillor Desk
-                </span>
-              </div>
-            </div>
+            <Link to="/" className="inline-flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center justify-center rounded-md bg-white p-0.5 shrink-0">
+                <img
+                  src="/assets/aistudio/Civic_Rewards_Official_Icon_48065d19.png"
+                  alt="CivicRewards Official Icon"
+                  className="h-6 sm:h-7 w-auto object-contain shrink-0"
+                />
+              </span>
+              <span className="font-display font-extrabold text-sm sm:text-base text-white tracking-[-0.02em] truncate">
+                CivicRewards
+              </span>
+            </Link>
+            <span className="hidden min-[440px]:inline-block rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+              Councillor Desk
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800/80 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800/80 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition active:scale-[0.98]"
             >
               <Home className="size-3.5 shrink-0" />
               <span className="hidden sm:inline">Website Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
-            <Link
-              to="/ReportApp"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-[0_3px_0_rgb(153,27,27)] transition active:translate-y-0.5 active:shadow-none shrink-0"
-            >
-              <Smartphone className="size-3.5 shrink-0" />
-              <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
-              <span className="md:hidden">Report</span>
-            </Link>
             {view.kind === "dashboard" || view.kind === "pending" ? (
               <button
+                type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition active:scale-[0.98]"
               >
                 <LogOut className="size-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -320,7 +310,7 @@ function AuthForms({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
               />
             </div>
             <div>
@@ -328,7 +318,7 @@ function AuthForms({
               <select
                 value={municipalityId}
                 onChange={(e) => setMunicipalityId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
               >
                 {TOP_MUNICIPALITIES.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -345,7 +335,7 @@ function AuthForms({
                 value={wardNumber}
                 onChange={(e) => setWardNumber(e.target.value)}
                 placeholder="e.g. 115"
-                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
               />
               <p className="mt-1 text-[11px] text-slate-500">
                 Ward numbers repeat across municipalities, so pick your municipality above too —
@@ -362,7 +352,7 @@ function AuthForms({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
           />
         </div>
         <div>
@@ -373,7 +363,7 @@ function AuthForms({
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
           />
         </div>
 
@@ -382,7 +372,7 @@ function AuthForms({
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition disabled:opacity-50"
+          className="w-full min-h-[46px] rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 active:scale-[0.98] transition disabled:opacity-50"
         >
           {busy ? "Please wait…" : mode === "login" ? "Sign In" : "Create Account"}
         </button>
@@ -393,7 +383,7 @@ function AuthForms({
             setError(null);
             setMode(mode === "login" ? "signup" : "login");
           }}
-          className="w-full text-center text-xs text-slate-400 hover:text-emerald-400 transition"
+          className="w-full min-h-[40px] text-center text-xs text-slate-400 hover:text-emerald-400 transition"
         >
           {mode === "login"
             ? "New councillor? Create an account"

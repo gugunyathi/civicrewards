@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Pause, Play, RotateCcw, Star } from "lucide-react";
+import { useHorizontalSwipe } from "@/lib/useTouchGestures";
 
 import suburbCitizenReportPhoto from "@/assets/images/suburb_citizen_report_1795767716305.jpg";
 import municipalRepairPhoto from "@/assets/images/story_municipal_repair_1795685832831.jpg";
@@ -54,6 +55,16 @@ export function MotionReelsShowcase() {
   const [autoAdvance, setAutoAdvance] = useState(true);
 
   const chapter = STORY_CHAPTERS[activeIdx]!;
+  const showcaseSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      setAutoAdvance(false);
+      setActiveIdx((prev) => (prev + 1) % STORY_CHAPTERS.length);
+    },
+    onSwipeRight: () => {
+      setAutoAdvance(false);
+      setActiveIdx((prev) => (prev - 1 + STORY_CHAPTERS.length) % STORY_CHAPTERS.length);
+    },
+  });
 
   useEffect(() => {
     if (!autoAdvance) return;
@@ -83,7 +94,7 @@ export function MotionReelsShowcase() {
                 onClick={() => {
                   setActiveIdx(idx);
                 }}
-                className={`rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap shrink-0 ${
+                className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-2 sm:py-1.5 text-left text-xs font-semibold active:scale-[0.98] transition cursor-pointer sm:whitespace-nowrap shrink-0 ${
                   activeIdx === idx ? "bg-[#059669] text-white" : "text-[#9CA3AF] hover:text-white"
                 }`}
               >
@@ -96,7 +107,7 @@ export function MotionReelsShowcase() {
             <button
               type="button"
               onClick={() => setAutoAdvance((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#E5E7EB] transition cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#E5E7EB] active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               {autoAdvance ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
               <span>{autoAdvance ? "Auto-Playing · Pause" : "Resume Auto-Play"}</span>
@@ -108,7 +119,7 @@ export function MotionReelsShowcase() {
                 setAutoAdvance(true);
               }}
               aria-label="Restart walkthrough"
-              className="grid size-8 place-items-center rounded-lg border border-white/15 text-[#9CA3AF] hover:text-white transition cursor-pointer shrink-0"
+              className="grid size-10 sm:size-8 place-items-center rounded-lg border border-white/15 text-[#9CA3AF] hover:text-white active:scale-95 transition cursor-pointer shrink-0"
             >
               <RotateCcw className="size-3.5" />
             </button>
@@ -116,7 +127,10 @@ export function MotionReelsShowcase() {
         </div>
 
         {/* Clean Documentary Photography + Brief Description Below */}
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111827]">
+        <div
+          {...showcaseSwipe}
+          className="overflow-hidden rounded-2xl border border-white/10 bg-[#111827] touch-pan-y select-none"
+        >
           <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[480px] w-full overflow-hidden bg-[#0B0F17]">
             <img
               key={chapter.image}

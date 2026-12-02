@@ -33,6 +33,7 @@ import saTraditionalUnityPhoto from "@/assets/images/sa_traditional_unity_eleven
 import thandiMokoenaPortrait from "@/assets/images/thandi_mokoena_portrait_1796054851894.jpg";
 import siphoKhumaloPortrait from "@/assets/images/sipho_khumalo_portrait_clean_1796054871248.jpg";
 import { submitPartnerInquiry } from "@/lib/partnerInquiry";
+import { useBottomSheetDismiss, useDragToScroll } from "@/lib/useTouchGestures";
 
 const CULTURAL_CONCEPTS = [
   {
@@ -398,6 +399,16 @@ function Index() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [merchantNotice, setMerchantNotice] = useState<string | null>(null);
 
+  const trackTabsRef = React.useRef<HTMLDivElement>(null);
+  const tierTabsRef = React.useRef<HTMLDivElement>(null);
+  const merchantTabsRef = React.useRef<HTMLDivElement>(null);
+  useDragToScroll(trackTabsRef);
+  useDragToScroll(tierTabsRef);
+  useDragToScroll(merchantTabsRef);
+
+  const partnerSheet = useBottomSheetDismiss({ onClose: () => setPartnerModalOpen(false) });
+  const merchantSheet = useBottomSheetDismiss({ onClose: () => setMerchantModalOpen(false) });
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const prevScrollRestoration = window.history.scrollRestoration;
@@ -565,7 +576,7 @@ function Index() {
               onClick={() => setIsMobileMenuOpen((v) => !v)}
               aria-expanded={isMobileMenuOpen}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              className="grid size-9 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] transition hover:border-[#111827]/30 xl:hidden shrink-0 cursor-pointer"
+              className="grid size-11 sm:size-10 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] transition hover:border-[#111827]/30 active:scale-95 xl:hidden shrink-0 cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
@@ -587,28 +598,28 @@ function Index() {
                     <a
                       href="#how-it-works"
                       onClick={(e) => scrollToSection(e, "how-it-works")}
-                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                      className="min-h-[44px] flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] active:scale-[0.98]"
                     >
                       How It Works
                     </a>
                     <a
                       href="#civic-loop"
                       onClick={(e) => scrollToSection(e, "civic-loop")}
-                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                      className="min-h-[44px] flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] active:scale-[0.98]"
                     >
                       Civic Economy Loop
                     </a>
                     <a
                       href="#civic-wealth"
                       onClick={(e) => scrollToSection(e, "civic-wealth")}
-                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                      className="min-h-[44px] flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] active:scale-[0.98]"
                     >
                       Civic Wealth
                     </a>
                     <a
                       href="#partners"
                       onClick={(e) => scrollToSection(e, "partners")}
-                      className="rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669]"
+                      className="min-h-[44px] flex items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] active:scale-[0.98]"
                     >
                       Partners &amp; Tiers
                     </a>
@@ -618,7 +629,7 @@ function Index() {
                     <Link
                       to="/councillor"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#047857]"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] active:scale-[0.98]"
                     >
                       <Building2 className="size-3.5 shrink-0" />
                       <span>Councillors</span>
@@ -626,7 +637,7 @@ function Index() {
                     <Link
                       to="/ReportApp"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] active:scale-[0.98]"
                     >
                       <Smartphone className="size-3.5 shrink-0" />
                       <span>Resident App</span>
@@ -634,7 +645,7 @@ function Index() {
                     <Link
                       to="/candidates"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#D97706]"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#D97706] active:scale-[0.98]"
                     >
                       <Vote className="size-3.5 text-[#D97706] shrink-0" />
                       <span>Candidates</span>
@@ -645,7 +656,7 @@ function Index() {
                         setIsMobileMenuOpen(false);
                         setMerchantModalOpen(true);
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#059669] active:scale-[0.98] cursor-pointer"
                     >
                       <Store className="size-3.5 text-[#059669] shrink-0" />
                       <span>Ward Rewards</span>
@@ -659,7 +670,7 @@ function Index() {
                         setIsMobileMenuOpen(false);
                         handleOpenModal("Become a CivicRewards Partner", "Regional Supplier");
                       }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] cursor-pointer sm:hidden"
+                      className="min-h-[44px] inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#374151] active:scale-[0.98] cursor-pointer sm:hidden"
                     >
                       <span>Become a Partner</span>
                       <ArrowRight className="size-3.5 shrink-0" />
@@ -688,11 +699,10 @@ function Index() {
                 </h1>
 
                 <p className="max-w-xl text-sm sm:text-base text-[#6B7280] leading-relaxed">
-                  CivicRewards is an institutional-grade public service delivery loyalty platform
-                  and Smart City Intelligence platform that transforms verified public service
-                  outage reporting and civic action into a catalyst for resilient infrastructure,
-                  efficient public service delivery, and thriving local economies and
-                  municipalities.
+                  CivicRewards is a public service delivery loyalty platform and Smart City
+                  Intelligence platform that transforms verified public service outage reporting and
+                  civic action into a catalyst for resilient infrastructure, efficient public
+                  service delivery, and thriving local economies and municipalities.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -812,9 +822,10 @@ function Index() {
               </div>
 
               <div
+                ref={trackTabsRef}
                 role="tablist"
                 aria-label="Filter partnership tracks"
-                className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
+                className="touch-scroll-x drag-scroll max-w-full inline-flex flex-nowrap sm:flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
               >
                 {(
                   [
@@ -829,7 +840,7 @@ function Index() {
                     role="tab"
                     aria-selected={activeTrackTab === tab.id}
                     onClick={() => setActiveTrackTab(tab.id)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-2 sm:py-1 text-xs font-semibold active:scale-[0.98] transition cursor-pointer whitespace-nowrap shrink-0 ${
                       activeTrackTab === tab.id
                         ? "bg-[#062820] text-white shadow-sm"
                         : "text-[#4B5563] hover:text-[#141920]"
@@ -929,9 +940,10 @@ function Index() {
                 </div>
 
                 <div
+                  ref={tierTabsRef}
                   role="tablist"
                   aria-label="Filter loyalty partner tiers"
-                  className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
+                  className="touch-scroll-x drag-scroll max-w-full inline-flex flex-nowrap sm:flex-wrap items-center gap-1 rounded-xl border border-[#DFD9CC] bg-[#EBE6DA] p-1 self-start lg:self-auto"
                 >
                   {PARTNER_TIERS.map((tier) => (
                     <button
@@ -940,7 +952,7 @@ function Index() {
                       role="tab"
                       aria-selected={activeTierTab === tier.name}
                       onClick={() => setActiveTierTab(tier.name)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer sm:whitespace-nowrap ${
+                      className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-2 sm:py-1 text-xs font-semibold active:scale-[0.98] transition cursor-pointer whitespace-nowrap shrink-0 ${
                         activeTierTab === tier.name
                           ? "bg-[#062820] text-white shadow-sm"
                           : "text-[#4B5563] hover:text-[#141920]"
@@ -993,14 +1005,16 @@ function Index() {
                       href={`mailto:partner@civicrewards.co.za?subject=${encodeURIComponent(
                         `CivicRewards Loyalty Partner Tier — ${tier.name}`,
                       )}`}
-                      className={`inline-flex w-full md:w-auto items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition shrink-0 whitespace-nowrap ${
+                      className={`min-h-[44px] inline-flex w-full md:w-auto items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold active:scale-[0.98] transition shrink-0 text-center sm:whitespace-nowrap ${
                         tier.popular
                           ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
                           : "bg-[#062820] text-white hover:bg-[#065F46]"
                       }`}
                     >
                       <Mail className="size-3.5 shrink-0" />
-                      <span>Reach out · partner@civicrewards.co.za</span>
+                      <span className="break-all sm:break-normal">
+                        Reach out · partner@civicrewards.co.za
+                      </span>
                       <ArrowUpRight className="size-3.5 shrink-0" />
                     </a>
                   </div>
@@ -1173,7 +1187,7 @@ function Index() {
       {/* MOBILE FROSTED-GLASS BOTTOM NAVIGATION BAR (PWA Mobile-First) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-[#FAFAFA]/90 backdrop-blur-lg md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-[#FAFAFA]/92 backdrop-blur-lg md:hidden pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid h-14 grid-cols-4 items-center px-2">
           <a
@@ -1182,14 +1196,14 @@ function Index() {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827]"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] active:scale-95 transition"
           >
             <Home className="size-4 text-[#059669]" />
             <span>Home</span>
           </a>
           <Link
             to="/ReportApp"
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827]"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] active:scale-95 transition"
           >
             <MapPin className="size-4 text-[#D97706]" />
             <span>Report</span>
@@ -1197,7 +1211,7 @@ function Index() {
           <a
             href="#civic-wealth"
             onClick={(e) => scrollToSection(e, "civic-wealth")}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827]"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] active:scale-95 transition"
           >
             <Wallet className="size-4 text-[#059669]" />
             <span>Rewards</span>
@@ -1205,7 +1219,7 @@ function Index() {
           <button
             type="button"
             onClick={() => handleOpenModal("Become a CivicRewards Partner", "Regional Supplier")}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] cursor-pointer"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] active:scale-95 transition cursor-pointer"
           >
             <LayoutGrid className="size-4 text-[#111827]" />
             <span>Partner</span>
@@ -1216,17 +1230,31 @@ function Index() {
       {/* PARTNER INQUIRY MODAL */}
       {partnerModalOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="partner-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPartnerModalOpen(false);
+          }}
         >
-          <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-2xl">
+          <div
+            style={partnerSheet.sheetStyle}
+            className="mobile-sheet-enter relative w-full max-w-lg max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-8 safe-bottom-pb shadow-2xl"
+          >
+            <div
+              {...partnerSheet.handleProps}
+              className="sm:hidden mx-auto mb-3 flex w-full justify-center py-1 touch-none cursor-grab"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-11 rounded-full bg-[#111827]/20" />
+            </div>
+
             <button
               type="button"
               onClick={() => setPartnerModalOpen(false)}
               aria-label="Close partner modal"
-              className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              className="absolute right-4 top-4 grid size-10 sm:size-8 place-items-center rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:text-[#111827] active:scale-95 cursor-pointer"
             >
               <X className="size-4" />
             </button>
@@ -1247,14 +1275,14 @@ function Index() {
                 <button
                   type="button"
                   onClick={() => setPartnerModalOpen(false)}
-                  className="inline-flex items-center justify-center rounded-lg bg-[#111827] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#059669] cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-lg bg-[#111827] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#059669] active:scale-[0.98] cursor-pointer"
                 >
                   Done
                 </button>
               </div>
             ) : (
               <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div>
+                <div {...partnerSheet.handleProps} className="pr-10">
                   <p className="font-mono text-[11px] font-medium text-[#059669]">{modalTrack}</p>
                   <h3
                     id="partner-modal-title"
@@ -1281,7 +1309,7 @@ function Index() {
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       placeholder="Thabo Mokoena"
-                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2.5 text-base sm:text-sm focus:border-[#059669] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1294,7 +1322,7 @@ function Index() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="thabo@company.co.za"
-                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2.5 text-base sm:text-sm focus:border-[#059669] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1309,7 +1337,7 @@ function Index() {
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                       placeholder="e.g. Sandton Civil Works"
-                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2.5 text-base sm:text-sm focus:border-[#059669] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1319,7 +1347,7 @@ function Index() {
                     <select
                       value={formData.metro}
                       onChange={(e) => setFormData({ ...formData, metro: e.target.value })}
-                      className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 text-base sm:text-sm focus:border-[#059669] focus:outline-none"
                     >
                       {SA_METROS.map((metro) => (
                         <option key={metro} value={metro}>
@@ -1339,7 +1367,7 @@ function Index() {
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     placeholder="Share ward numbers, B-BBEE SED objectives, or merchant locations..."
-                    className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#059669] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2.5 text-base sm:text-sm focus:border-[#059669] focus:outline-none"
                   />
                 </div>
 
@@ -1359,7 +1387,7 @@ function Index() {
                 <button
                   type="submit"
                   disabled={modalSubmitting}
-                  className="w-full rounded-lg bg-[#111827] py-2.5 text-sm font-semibold text-white transition hover:bg-[#059669] disabled:opacity-60 cursor-pointer"
+                  className="w-full min-h-[44px] rounded-lg bg-[#111827] py-2.5 text-sm font-semibold text-white transition hover:bg-[#059669] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                 >
                   {modalSubmitting ? "Submitting..." : "Submit Partnership Request"}
                 </button>
@@ -1372,20 +1400,37 @@ function Index() {
       {/* LOCAL MERCHANT REDEMPTION MODAL */}
       {merchantModalOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/65 p-0 sm:p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="merchant-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMerchantModalOpen(false);
+          }}
         >
-          <div className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl">
-            <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-5 py-4">
-              <div>
+          <div
+            style={merchantSheet.sheetStyle}
+            className="mobile-sheet-enter relative flex max-h-[92dvh] sm:max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl"
+          >
+            <div
+              {...merchantSheet.handleProps}
+              className="sm:hidden flex w-full justify-center pt-2.5 pb-1 bg-[#FAFAFA] touch-none cursor-grab"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-11 rounded-full bg-[#111827]/20" />
+            </div>
+
+            <div
+              {...merchantSheet.handleProps}
+              className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] bg-[#FAFAFA] px-4 sm:px-5 py-3 sm:py-4"
+            >
+              <div className="min-w-0">
                 <p className="font-mono text-[11px] font-medium text-[#059669]">
                   Balance · {simulatedPoints.toLocaleString("en-ZA")} CivicPoints
                 </p>
                 <h3
                   id="merchant-modal-title"
-                  className="font-display text-lg font-bold text-[#111827]"
+                  className="font-display text-base sm:text-lg font-bold text-[#111827] truncate"
                 >
                   Local Merchant Offers &amp; Ward Vouchers
                 </h3>
@@ -1394,13 +1439,16 @@ function Index() {
                 type="button"
                 onClick={() => setMerchantModalOpen(false)}
                 aria-label="Close merchant offers"
-                className="grid size-8 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                className="grid size-10 sm:size-8 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:text-[#111827] active:scale-95 cursor-pointer shrink-0"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="border-b border-[#E5E7EB] px-5 py-3 flex flex-wrap gap-2">
+            <div
+              ref={merchantTabsRef}
+              className="touch-scroll-x drag-scroll border-b border-[#E5E7EB] px-4 sm:px-5 py-3 flex flex-nowrap sm:flex-wrap gap-2"
+            >
               {(
                 [
                   { id: "all", label: "All Offers", icon: Store },
@@ -1415,7 +1463,7 @@ function Index() {
                     key={tab.id}
                     type="button"
                     onClick={() => setMerchantCategory(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] sm:min-h-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0 ${
                       merchantCategory === tab.id
                         ? "border-[#111827] bg-[#111827] text-white"
                         : "border-[#E5E7EB] bg-white text-[#6B7280] hover:text-[#111827]"
@@ -1428,7 +1476,7 @@ function Index() {
               })}
             </div>
 
-            <div className="overflow-y-auto p-5 space-y-4">
+            <div className="overflow-y-auto overscroll-contain p-4 sm:p-5 safe-bottom-pb space-y-4">
               {merchantNotice && (
                 <p className="rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs font-medium text-[#92400E]">
                   {merchantNotice}
@@ -1466,7 +1514,7 @@ function Index() {
                             <button
                               type="button"
                               onClick={() => handleCopyCode(claimedCode)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] cursor-pointer"
+                              className="min-h-[36px] sm:min-h-0 px-2 inline-flex items-center gap-1 text-xs font-semibold text-[#111827] active:scale-95 cursor-pointer"
                             >
                               {copiedCode === claimedCode ? (
                                 <>
@@ -1485,7 +1533,7 @@ function Index() {
                           <button
                             type="button"
                             onClick={() => handleClaimMerchantDeal(deal)}
-                            className="w-full rounded-lg bg-[#111827] py-2 text-xs font-semibold text-white transition hover:bg-[#059669] cursor-pointer"
+                            className="w-full min-h-[44px] rounded-lg bg-[#111827] py-2 text-xs font-semibold text-white transition hover:bg-[#059669] active:scale-[0.98] cursor-pointer"
                           >
                             Redeem ({deal.pointsCost} Pts)
                           </button>

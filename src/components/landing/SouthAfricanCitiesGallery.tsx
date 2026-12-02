@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import { useDragToScroll } from "@/lib/useTouchGestures";
 
 import sandtonPhoto from "@/assets/images/sandton_central_skyline_1795683228885.jpg";
 import waterfallPhoto from "@/assets/images/waterfall_city_midrand_1795683229035.jpg";
@@ -119,6 +120,8 @@ const PROVINCE_FILTERS = [
 
 export function SouthAfricanCitiesGallery() {
   const [province, setProvince] = useState<(typeof PROVINCE_FILTERS)[number]>("All");
+  const filterBarRef = useRef<HTMLDivElement>(null);
+  useDragToScroll(filterBarRef);
 
   const visibleCities =
     province === "All" ? SA_CITIES : SA_CITIES.filter((c) => c.province === province);
@@ -139,13 +142,16 @@ export function SouthAfricanCitiesGallery() {
         </div>
 
         {/* Province Filter Control */}
-        <div className="flex flex-wrap gap-1 rounded-xl border border-[#E5E7EB] bg-white p-1 self-start lg:self-auto">
+        <div
+          ref={filterBarRef}
+          className="touch-scroll-x drag-scroll max-w-full flex flex-nowrap sm:flex-wrap gap-1 rounded-xl border border-[#E5E7EB] bg-white p-1 self-start lg:self-auto"
+        >
           {PROVINCE_FILTERS.map((prov) => (
             <button
               key={prov}
               type="button"
               onClick={() => setProvince(prov)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] sm:min-h-0 rounded-lg px-3 py-2 sm:py-1.5 text-xs font-semibold active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0 ${
                 province === prov
                   ? "bg-[#111827] text-white"
                   : "text-[#6B7280] hover:text-[#111827]"
@@ -194,11 +200,11 @@ export function SouthAfricanCitiesGallery() {
               </div>
             </div>
 
-            <div className="px-4 sm:px-5 py-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2 bg-[#FAFAFA]">
+            <div className="px-4 sm:px-5 py-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2 bg-[#FAFAFA]">
               <span className="text-xs text-[#6B7280] truncate">{city.region}</span>
               <Link
                 to="/councillor"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] hover:text-[#047857] transition whitespace-nowrap shrink-0"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 text-xs font-semibold text-[#059669] hover:text-[#047857] active:scale-95 transition whitespace-nowrap shrink-0"
               >
                 <span>Explore Wards</span>
                 <ArrowUpRight className="size-3.5" />

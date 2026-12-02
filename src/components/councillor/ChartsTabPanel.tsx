@@ -193,7 +193,7 @@ export function ChartsTabPanel({
           <button
             type="button"
             onClick={onToggleSamplePreview}
-            className={`shrink-0 px-3.5 py-2 text-xs border transition cursor-pointer whitespace-nowrap ${
+            className={`shrink-0 px-3.5 py-2.5 min-h-[44px] sm:min-h-[38px] text-xs border transition cursor-pointer whitespace-nowrap active:scale-[0.98] ${
               showSamplePreview ? secondaryBtnClass : primaryBtnClass
             }`}
           >
@@ -203,7 +203,7 @@ export function ChartsTabPanel({
       )}
 
       {/* KPI Metric Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-3">
         <div className={`p-4 ${cardSurface}`}>
           <div className="flex items-center justify-between gap-1">
             <span className={kpiLabelClass}>Total Logged</span>
@@ -306,7 +306,7 @@ export function ChartsTabPanel({
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Link
               to="/ReportApp"
-              className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs transition ${primaryBtnClass}`}
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs transition active:scale-[0.98] ${primaryBtnClass}`}
             >
               <PlusCircle className="size-3.5" />
               Open Reporting App
@@ -314,7 +314,7 @@ export function ChartsTabPanel({
             <button
               type="button"
               onClick={onToggleSamplePreview}
-              className={`px-3.5 py-2 text-xs border transition cursor-pointer ${secondaryBtnClass}`}
+              className={`px-3.5 py-2.5 min-h-[44px] text-xs border transition cursor-pointer active:scale-[0.98] ${secondaryBtnClass}`}
             >
               Preview Sample Charts
             </button>
@@ -348,7 +348,7 @@ export function ChartsTabPanel({
                 </span>
               </div>
             </div>
-            <div className="h-[220px] w-full">
+            <div className="h-[220px] w-full" data-no-swipe="true">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={activity.dailyTrend}
@@ -376,6 +376,7 @@ export function ChartsTabPanel({
                     strokeWidth={2}
                     fillOpacity={1}
                     fill={`url(#gradOpened-${uid})`}
+                    isAnimationActive={false}
                   />
                   <Area
                     type="monotone"
@@ -385,6 +386,7 @@ export function ChartsTabPanel({
                     strokeWidth={2}
                     fillOpacity={1}
                     fill={`url(#gradResolved-${uid})`}
+                    isAnimationActive={false}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -397,7 +399,7 @@ export function ChartsTabPanel({
             <p className={`text-[11px] mt-0.5 mb-3 ${subTextClass}`}>
               Distribution across municipal utility &amp; street desks
             </p>
-            <div className="h-[190px] w-full">
+            <div className="h-[190px] w-full" data-no-swipe="true">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -409,6 +411,7 @@ export function ChartsTabPanel({
                     innerRadius={44}
                     outerRadius={74}
                     paddingAngle={2}
+                    isAnimationActive={false}
                   >
                     {activity.byCategory.map((entry, idx) => (
                       <Cell
@@ -421,7 +424,7 @@ export function ChartsTabPanel({
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 mt-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-1.5 mt-2">
               {activity.byCategory.map((c, idx) => (
                 <div key={c.category} className="flex items-center justify-between text-xs gap-1">
                   <span className="flex items-center gap-1.5 min-w-0 truncate">
@@ -445,7 +448,7 @@ export function ChartsTabPanel({
             <p className={`text-[11px] mt-0.5 mb-3 ${subTextClass}`}>
               Active queue vs escalated and closed reports
             </p>
-            <div className="h-[220px] w-full">
+            <div className="h-[220px] w-full" data-no-swipe="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={activity.byStatus}
@@ -455,7 +458,12 @@ export function ChartsTabPanel({
                   <XAxis dataKey="label" tick={{ fill: axisColor, fontSize: 10 }} />
                   <YAxis allowDecimals={false} tick={{ fill: axisColor, fontSize: 11 }} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" name="Reports" radius={isW115 ? [2, 2, 0, 0] : [8, 8, 0, 0]}>
+                  <Bar
+                    dataKey="count"
+                    name="Reports"
+                    radius={isW115 ? [2, 2, 0, 0] : [8, 8, 0, 0]}
+                    isAnimationActive={false}
+                  >
                     {activity.byStatus.map((entry, idx) => (
                       <Cell
                         key={entry.bucket}
@@ -475,7 +483,7 @@ export function ChartsTabPanel({
               <p className={`text-[11px] mt-0.5 mb-3 ${subTextClass}`}>
                 Total logged vs open issues per area inside Ward {wardNumber}
               </p>
-              <div className="h-[220px] w-full">
+              <div className="h-[220px] w-full" data-no-swipe="true">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={topSuburbsForChart}
@@ -501,12 +509,14 @@ export function ChartsTabPanel({
                       name="Total Reports"
                       fill={isW115 ? resolvedColor : "#1B8A6B"}
                       radius={isW115 ? [0, 2, 2, 0] : [0, 6, 6, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="openCount"
                       name="Open Queue"
                       fill={openedColor}
                       radius={isW115 ? [0, 2, 2, 0] : [0, 6, 6, 0]}
+                      isAnimationActive={false}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -538,7 +548,7 @@ export function ChartsTabPanel({
           <p className={`text-[11px] mb-3 ${subTextClass}`}>
             Live candidate count by party standing in Ward {wardNumber} (IEC 16 Sep 2026 list)
           </p>
-          <div className="h-[210px] w-full">
+          <div className="h-[210px] w-full" data-no-swipe="true">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={activity.partyBreakdown}
@@ -563,6 +573,7 @@ export function ChartsTabPanel({
                   dataKey="count"
                   name="Candidates"
                   radius={isW115 ? [0, 2, 2, 0] : [0, 6, 6, 0]}
+                  isAnimationActive={false}
                 >
                   {activity.partyBreakdown.map((p) => (
                     <Cell key={p.party} fill={p.color} />

@@ -92,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "CivicRewards is an institutional-grade public service delivery loyalty platform and Smart City Intelligence platform that transforms verified public service outage reporting and civic action into a catalyst for resilient infrastructure, efficient public service delivery, and thriving local economies and municipalities.",
+          "CivicRewards is a public service delivery loyalty platform and Smart City Intelligence platform that transforms verified public service outage reporting and civic action into a catalyst for resilient infrastructure, efficient public service delivery, and thriving local economies and municipalities.",
       },
       { name: "author", content: "CivicRewards South Africa" },
       {
@@ -142,7 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(location.pathname==="/"){if("scrollRestoration"in history){history.scrollRestoration="manual";}if(location.hash){history.replaceState(null,"",location.pathname+location.search);}window.scrollTo(0,0);}}catch(e){}',
+              'try{if(location.pathname==="/"||location.pathname.indexOf("/councillor")===0){if("scrollRestoration"in history){history.scrollRestoration="manual";}if(location.hash){history.replaceState(null,"",location.pathname+location.search);}window.scrollTo(0,0);}}catch(e){}',
           }}
         />
         {import.meta.env.DEV && (

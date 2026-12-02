@@ -168,12 +168,12 @@ export function ProofOfAddressTabPanel({
       : "rounded-2xl border bg-white border-ink/10 text-[#0f172a] shadow-[0_10px_28px_-12px_rgba(42,50,56,0.18)]";
 
   const inputClass = isW115
-    ? `w-full rounded-[2px] px-3 py-2.5 text-xs sm:text-sm border outline-none transition ${
+    ? `w-full rounded-[2px] px-3 py-2.5 min-h-[44px] text-base sm:text-sm border outline-none transition ${
         isDark
           ? "bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] placeholder:text-[var(--ward-mist)]/45 focus:border-[var(--ward-sky)]"
           : "bg-[var(--ward-ivory)]/60 border-[var(--ward-border)] text-[var(--ward-navy)] placeholder:text-[var(--ward-secondary)]/55 focus:border-[var(--ward-royal)] focus:bg-white"
       }`
-    : `w-full rounded-xl px-3 py-2 text-xs sm:text-sm border outline-none transition ${
+    : `w-full rounded-xl px-3 py-2.5 min-h-[44px] text-base sm:text-sm border outline-none transition ${
         isDark
           ? "bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus:border-emerald-500"
           : "bg-white border-ink/15 text-ink placeholder:text-ink/40 focus:border-brand"
@@ -647,7 +647,7 @@ export function ProofOfAddressTabPanel({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white transition text-center ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition text-center active:scale-[0.98] ${
                     isW115
                       ? "rounded-[2px] bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)]"
                       : "rounded-xl bg-[#16a34a] hover:bg-[#15803d] font-display font-extrabold"
@@ -661,7 +661,7 @@ export function ProofOfAddressTabPanel({
               {mailtoHref && (
                 <a
                   href={mailtoHref}
-                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white transition text-center ${
+                  className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-white transition text-center active:scale-[0.98] ${
                     isW115
                       ? "rounded-[2px] bg-[var(--ward-navy)] hover:bg-[var(--ward-sapphire)]"
                       : "rounded-xl bg-[#0284c7] hover:bg-[#0369a1] font-display font-extrabold"
@@ -675,7 +675,7 @@ export function ProofOfAddressTabPanel({
               <button
                 type="button"
                 onClick={handleCopy}
-                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold border transition cursor-pointer active:scale-[0.98] ${
                   isW115
                     ? isDark
                       ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"
@@ -698,7 +698,7 @@ export function ProofOfAddressTabPanel({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold border transition cursor-pointer active:scale-[0.98] ${
                   isW115
                     ? isDark
                       ? "rounded-[2px] bg-[var(--ward-navy)] border-[var(--ward-sapphire)]/45 text-[var(--ward-ivory)] hover:bg-[var(--ward-sapphire)]/25"

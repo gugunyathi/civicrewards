@@ -915,6 +915,34 @@ function validateWardLookup(data: unknown): { municipalityId: string; wardNumber
   return { municipalityId: d.municipalityId.trim(), wardNumber: d.wardNumber.trim() };
 }
 
+export function getStaticWardSummary(
+  municipalityId: string,
+  wardNumber: string,
+): PublicWardSummary | null {
+  const ward = findWard(municipalityId, wardNumber);
+  if (!ward) return null;
+
+  return {
+    wardNumber: ward.wardNumber,
+    municipalityId: ward.municipalityId,
+    regionName: ward.regionName,
+    municipalityName: municipalityName(ward.municipalityId),
+    party: ward.party,
+    councillorName: ward.councillorName,
+    approved: ward.approved,
+    residentEstimate: ward.residentEstimate,
+    openReportCount: null,
+    photoUrl: null,
+    email: null,
+    whatsappNumber: null,
+    telegramUsername: null,
+    twitterHandle: null,
+    facebookUrl: null,
+    instagramHandle: null,
+    linkedinUrl: null,
+  };
+}
+
 // Public, no auth required — this is the directory/profile page's data
 // source. Aggregate-only: never returns a raw ward_reports row or any
 // reporter personal information, only a count, so it's safe to expose to
@@ -925,8 +953,8 @@ function validateWardLookup(data: unknown): { municipalityId: string; wardNumber
 export const getPublicWardSummary = createServerFn({ method: "POST" })
   .validator(validateWardLookup)
   .handler(async ({ data }): Promise<PublicWardSummary | null> => {
-    const ward = findWard(data.municipalityId, data.wardNumber);
-    if (!ward) return null;
+    const base = getStaticWardSummary(data.municipalityId, data.wardNumber);
+    if (!base) return null;
 
     let openReportCount: number | null = null;
     let claimed: {
@@ -940,43 +968,38 @@ export const getPublicWardSummary = createServerFn({ method: "POST" })
       linkedin_url: string | null;
     } | null = null;
 
-    if (ward.approved) {
+    if (base.approved) {
       try {
         const admin = getSupabaseAdmin();
-        const { data: rows, error } = await admin
-          .from("ward_reports")
-          .select("status, dismissed_at")
-          .eq("ward_number", ward.wardNumber);
-        if (!error && rows) {
-          openReportCount = rows.filter(
+        const [reportsResult, claimedResult] = await Promise.all([
+          admin
+            .from("ward_reports")
+            .select("status, dismissed_at")
+            .eq("ward_number", base.wardNumber),
+          admin
+            .from("civicrewards_councillors")
+            .select(
+              "photo_url, email, whatsapp_number, telegram_username, twitter_handle, facebook_url, instagram_handle, linkedin_url",
+            )
+            .eq("ward_number", base.wardNumber)
+            .eq("municipality", base.municipalityId)
+            .eq("approved", true)
+            .maybeSingle(),
+        ]);
+
+        if (!reportsResult.error && reportsResult.data) {
+          openReportCount = reportsResult.data.filter(
             (r) => !["resolved", "closed", "ignored"].includes(r.status) && r.dismissed_at == null,
           ).length;
         }
-
-        const { data: row } = await admin
-          .from("civicrewards_councillors")
-          .select(
-            "photo_url, email, whatsapp_number, telegram_username, twitter_handle, facebook_url, instagram_handle, linkedin_url",
-          )
-          .eq("ward_number", ward.wardNumber)
-          .eq("municipality", ward.municipalityId)
-          .eq("approved", true)
-          .maybeSingle();
-        claimed = row ?? null;
+        claimed = claimedResult.data ?? null;
       } catch {
         // Supabase is optional for public ward directory viewing; fall back to static ward data.
       }
     }
 
     return {
-      wardNumber: ward.wardNumber,
-      municipalityId: ward.municipalityId,
-      regionName: ward.regionName,
-      municipalityName: municipalityName(ward.municipalityId),
-      party: ward.party,
-      councillorName: ward.councillorName,
-      approved: ward.approved,
-      residentEstimate: ward.residentEstimate,
+      ...base,
       openReportCount,
       photoUrl: claimed?.photo_url ?? null,
       email: claimed?.email ?? null,

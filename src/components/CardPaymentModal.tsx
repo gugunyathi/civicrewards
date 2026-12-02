@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { generatePaystackReference, openPaystackCheckout } from "@/lib/paystackClient";
 import { verifyPaystackTransaction } from "@/lib/paystackVerify";
+import { useBottomSheetDismiss } from "@/lib/useTouchGestures";
 
 export interface TierInfo {
   name: string;
@@ -78,6 +79,8 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
     setPaymentError(null);
     onClose();
   };
+
+  const { sheetStyle, handleProps } = useBottomSheetDismiss({ onClose: handleCloseModal });
 
   if (!isOpen || !selectedTier) return null;
 
@@ -266,10 +269,30 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl sm:rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[90dvh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleCloseModal();
+      }}
+    >
+      <div
+        style={sheetStyle}
+        className="mobile-sheet-enter relative w-full max-w-2xl overflow-hidden rounded-t-3xl sm:rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col"
+      >
+        {/* Mobile drag-to-dismiss handle */}
+        <div
+          {...handleProps}
+          className="sm:hidden flex w-full justify-center pt-2.5 pb-1 bg-gradient-to-r from-cream to-mint/30 touch-none cursor-grab"
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-11 rounded-full bg-ink/20" />
+        </div>
+
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-4 sm:px-6 py-3.5 sm:py-4">
+        <div
+          {...handleProps}
+          className="flex items-center justify-between gap-2 border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-4 sm:px-6 py-3 sm:py-4"
+        >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="grid size-9 sm:size-10 place-items-center rounded-xl bg-brand text-white shadow-sm font-display font-extrabold text-base sm:text-lg shrink-0">
               C
@@ -292,8 +315,9 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={handleCloseModal}
-            className="rounded-full p-2 text-ink/60 hover:bg-black/5 hover:text-ink transition shrink-0"
+            className="grid size-10 place-items-center rounded-full text-ink/60 hover:bg-black/5 hover:text-ink active:scale-95 transition shrink-0"
             aria-label="Close modal"
           >
             <X className="size-5" />
@@ -301,7 +325,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="overflow-y-auto p-4 sm:p-8 flex-1">
+        <div className="overflow-y-auto overscroll-contain p-4 sm:p-8 safe-bottom-pb flex-1">
           {/* STEP 1: CHECKOUT FORM */}
           {step === "checkout" && (
             <form onSubmit={handleSubmitPayment} className="space-y-5 sm:space-y-6">
@@ -313,7 +337,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setBillingCycle("monthly")}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      className={`min-h-[40px] sm:min-h-0 rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-bold active:scale-[0.98] transition ${
                         billingCycle === "monthly"
                           ? "bg-brand text-white shadow-sm"
                           : "text-ink/60 hover:bg-white"
@@ -324,7 +348,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setBillingCycle("annual")}
-                      className={`flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      className={`min-h-[40px] sm:min-h-0 flex items-center gap-1 rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-bold active:scale-[0.98] transition ${
                         billingCycle === "annual"
                           ? "bg-brand text-white shadow-sm"
                           : "text-ink/60 hover:bg-white"
@@ -385,7 +409,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       placeholder="e.g. Sipho Ndlovu"
                       value={cardName}
                       onChange={(e) => setCardName(e.target.value)}
-                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-sm font-semibold focus:border-brand focus:outline-none"
+                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:border-brand focus:outline-none"
                     />
                   </div>
                   <div>
@@ -398,7 +422,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       placeholder="sipho@company.co.za"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-sm font-semibold focus:border-brand focus:outline-none"
+                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
@@ -413,7 +437,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       placeholder="e.g. Randburg Hardware (Pty) Ltd"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-sm font-semibold focus:border-brand focus:outline-none"
+                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:border-brand focus:outline-none"
                     />
                   </div>
                   <div>
@@ -425,7 +449,7 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
                       placeholder="e.g. 4980291482"
                       value={vatNumber}
                       onChange={(e) => setVatNumber(e.target.value)}
-                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-sm font-semibold focus:border-brand focus:outline-none"
+                      className="w-full rounded-xl border border-ink/20 px-3.5 py-2.5 text-base sm:text-sm font-semibold focus:border-brand focus:outline-none"
                     />
                   </div>
                 </div>
@@ -628,22 +652,25 @@ export const CardPaymentModal: React.FC<CardPaymentModalProps> = ({
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
+                  type="button"
                   onClick={handleDownloadInvoice}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 font-display text-xs font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep"
+                  className="flex-1 min-h-[44px] flex items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 font-display text-xs font-bold text-white shadow-[0_4px_0_oklch(0.475_0.094_162.9)] transition hover:bg-brand-deep active:scale-[0.98]"
                 >
                   <Download className="size-4" />
                   Download Tax Invoice (HTML)
                 </button>
                 <button
+                  type="button"
                   onClick={handlePrintReceipt}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-cream px-4 py-3 font-display text-xs font-bold text-ink border border-ink/15 hover:bg-white transition"
+                  className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl bg-cream px-4 py-3 font-display text-xs font-bold text-ink border border-ink/15 hover:bg-white active:scale-[0.98] transition"
                 >
                   <Printer className="size-4" />
                   Print Receipt
                 </button>
                 <button
+                  type="button"
                   onClick={handleCloseModal}
-                  className="flex items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-3 font-display text-xs font-bold text-ink shadow-[0_4px_0_oklch(0.72_0.12_80)] hover:bg-gold-deep transition"
+                  className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl bg-gold px-4 py-3 font-display text-xs font-bold text-ink shadow-[0_4px_0_oklch(0.72_0.12_80)] hover:bg-gold-deep active:scale-[0.98] transition"
                 >
                   Done
                 </button>

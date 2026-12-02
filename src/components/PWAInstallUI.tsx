@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Download, Monitor, Share, Smartphone, WifiOff, X } from "lucide-react";
 import { useOnlineStatus, usePWAInstall } from "@/hooks/usePWAInstall";
+import { useBottomSheetDismiss } from "@/lib/useTouchGestures";
 
 interface PWAInstallButtonProps {
   variant?: "header" | "compact" | "drawer";
@@ -13,6 +14,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 }) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
+  const { sheetStyle, handleProps } = useBottomSheetDismiss({
+    onClose: () => setShowGuide(false),
+  });
 
   if (isInstalled) {
     return null;
@@ -47,17 +51,30 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-ink/60 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pwa-install-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowGuide(false);
+          }}
         >
-          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-[2rem] bg-white p-5 sm:p-7 shadow-2xl border border-ink/10 text-ink">
+          <div
+            style={sheetStyle}
+            className="mobile-sheet-enter relative w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-[2rem] bg-white p-5 sm:p-7 safe-bottom-pb shadow-2xl border border-ink/10 text-ink"
+          >
+            <div
+              {...handleProps}
+              className="sm:hidden mx-auto mb-3 flex w-full justify-center py-1 touch-none cursor-grab"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-11 rounded-full bg-ink/20" />
+            </div>
             <button
               type="button"
               onClick={() => setShowGuide(false)}
               aria-label="Close install guide"
-              className="absolute right-4 top-4 grid size-8 place-items-center rounded-full bg-cream text-ink hover:bg-mint transition"
+              className="absolute right-4 top-4 grid size-10 sm:size-9 place-items-center rounded-full bg-cream text-ink hover:bg-mint active:scale-95 transition"
             >
               <X className="size-4" />
             </button>
@@ -143,7 +160,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-xl bg-brand py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep transition"
+              className="mt-5 w-full min-h-[44px] rounded-xl bg-brand py-2.5 font-display text-sm font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:scale-[0.98] transition"
             >
               Got it
             </button>
@@ -164,7 +181,7 @@ export const OfflineIndicator: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto z-[90] flex items-center justify-between gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 sm:right-auto z-[90] flex items-center justify-between gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg"
     >
       <div className="flex items-center gap-2 min-w-0">
         <WifiOff className="size-3.5 shrink-0" />
@@ -174,7 +191,7 @@ export const OfflineIndicator: React.FC = () => {
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Dismiss offline notice"
-        className="shrink-0 rounded-md p-0.5 hover:bg-black/15 transition"
+        className="shrink-0 grid size-9 sm:size-7 place-items-center rounded-md hover:bg-black/15 active:scale-95 transition"
       >
         <X className="size-3.5" />
       </button>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, ClipboardCheck, Gift, MapPin, Star, Wrench } from "lucide-react";
+import { useHorizontalSwipe } from "@/lib/useTouchGestures";
 
 import suburbCitizenReportPhoto from "@/assets/images/suburb_citizen_report_1795767716305.jpg";
 import wardCouncillorVerifyPhoto from "@/assets/images/ward_councillor_verify_1795767715358.jpg";
@@ -195,6 +196,11 @@ function StepPhotoOverlays({
 export function CivicLoopSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const activeStep = CIVIC_LOOP_STEPS[activeIdx] ?? CIVIC_LOOP_STEPS[0]!;
+  const mobileSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => setActiveIdx((prev) => (prev + 1) % CIVIC_LOOP_STEPS.length),
+    onSwipeRight: () =>
+      setActiveIdx((prev) => (prev - 1 + CIVIC_LOOP_STEPS.length) % CIVIC_LOOP_STEPS.length),
+  });
 
   return (
     <section id="civic-loop" className="border-b border-[#E5E7EB] bg-[#FAFAFA] py-16 sm:py-24">
@@ -310,9 +316,12 @@ export function CivicLoopSection() {
             })}
           </div>
 
-          {/* Mobile: Active Expanded Card + Compact Slice Selector */}
+          {/* Mobile: Active Expanded Card (Swipeable) + Compact Slice Selector */}
           <div className="md:hidden space-y-2.5">
-            <div className="relative min-h-[280px] aspect-[5/4] sm:aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17]">
+            <div
+              {...mobileSwipe}
+              className="relative min-h-[280px] aspect-[5/4] sm:aspect-[16/10] w-full overflow-hidden border border-[#3B82F6] bg-[#0B0F17] touch-pan-y select-none"
+            >
               <img
                 src={activeStep.image}
                 alt={activeStep.imageAlt}
@@ -349,7 +358,7 @@ export function CivicLoopSection() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setActiveIdx(idx)}
-                    className={`relative h-20 overflow-hidden border transition cursor-pointer ${
+                    className={`relative h-20 overflow-hidden border active:scale-[0.97] transition cursor-pointer ${
                       isActive ? "border-[#3B82F6]" : "border-white/15 opacity-70"
                     }`}
                   >
@@ -372,13 +381,9 @@ export function CivicLoopSection() {
             </div>
           </div>
 
-          {/* Bottom-Left Square Indicator Strip (■ □ □ □) */}
-          <div className="mt-3 flex items-center justify-between gap-4 px-0.5">
-            <div
-              className="flex items-center gap-1.5"
-              role="tablist"
-              aria-label="How It Works steps"
-            >
+          {/* Bottom-Left Square Indicator Strip (■ □ □ □) with generous touch targets */}
+          <div className="mt-2 flex items-center justify-between gap-4 px-0.5">
+            <div className="flex items-center" role="tablist" aria-label="How It Works steps">
               {CIVIC_LOOP_STEPS.map((step, idx) => {
                 const isActive = activeIdx === idx;
                 return (
@@ -389,12 +394,16 @@ export function CivicLoopSection() {
                     aria-selected={isActive}
                     aria-label={`Select step ${step.num}: ${step.title}`}
                     onClick={() => setActiveIdx(idx)}
-                    className={`size-2.5 transition cursor-pointer ${
-                      isActive
-                        ? "bg-white border border-white"
-                        : "bg-transparent border border-white/45 hover:border-white"
-                    }`}
-                  />
+                    className="grid size-9 sm:size-7 place-items-center cursor-pointer active:scale-90 transition"
+                  >
+                    <span
+                      className={`size-2.5 transition ${
+                        isActive
+                          ? "bg-white border border-white"
+                          : "bg-transparent border border-white/45 hover:border-white"
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>

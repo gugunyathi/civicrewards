@@ -327,6 +327,46 @@ interface PublicWardReportRow {
   lng: number | null;
 }
 
+export function buildOptimisticWardActivity(
+  municipalityId: string,
+  wardNumber: string,
+  regionName?: string,
+): PublicWardActivityPayload {
+  const mapCenter = computeWardMapCenter(municipalityId, wardNumber);
+  const suburbs = parseSuburbsList([regionName], municipalityId, wardNumber);
+  const dailyMap = build14DaySkeleton(new Date());
+
+  return {
+    municipalityId,
+    wardNumber,
+    hasLiveFeed: false,
+    totalReports: 0,
+    openCount: 0,
+    pendingCount: 0,
+    escalatedCount: 0,
+    resolvedCount: 0,
+    avgResolutionHours: null,
+    suburbs,
+    suburbStats: suburbs.map((name) => ({ name, reportCount: 0, openCount: 0 })),
+    byCategory: [],
+    byStatus: (["pending", "escalated", "resolved", "generic"] as const).map((bucket) => ({
+      bucket,
+      label: STATUS_LABELS[bucket],
+      count: 0,
+      color: STATUS_COLORS[bucket],
+    })),
+    dailyTrend: Array.from(dailyMap.entries()).map(([date, val]) => ({
+      date,
+      dayLabel: val.dayLabel,
+      opened: val.opened,
+      resolved: val.resolved,
+    })),
+    partyBreakdown: [],
+    timeline: [],
+    mapCenter,
+  };
+}
+
 export const getPublicWardActivity = createServerFn({ method: "POST" })
   .validator(validateActivityInput)
   .handler(async ({ data }): Promise<PublicWardActivityPayload> => {
@@ -335,22 +375,43 @@ export const getPublicWardActivity = createServerFn({ method: "POST" })
     const reader = getSupabasePublicReader();
     const candidateSlug = municipalitySlug ?? MUNICIPALITY_TO_CANDIDATE_SLUG[municipalityId];
 
-    // 1. Fetch real 2026 ward areas + ballot party breakdown (public table)
+    const hasServiceRole =
+      Boolean(process.env["VITE_SUPABASE_URL"]) &&
+      Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"]);
+
+    const candidatePromise = candidateSlug
+      ? reader
+          .from("election_2026_candidates")
+          .select("party, areas")
+          .eq("municipality_slug", candidateSlug)
+          .eq("ward_number", wardNumber)
+      : Promise.resolve({ data: null, error: null });
+
+    const reportsPromise =
+      hasServiceRole && municipalityId === "coj"
+        ? reader
+            .from("ward_reports")
+            .select(
+              "id, reference_number, category, description, status, severity, reporter_suburb, created_at, resolved_at, lat, lng",
+            )
+            .eq("ward_number", wardNumber)
+            .order("created_at", { ascending: false })
+            .limit(300)
+        : Promise.resolve({ data: null, error: null });
+
+    const [candidatesResult, reportsResult] = await Promise.all([candidatePromise, reportsPromise]);
+
+    // 1. Real 2026 ward areas + ballot party breakdown (public table)
     const candidateAreaStrings: string[] = [];
     const partyCounts = new Map<string, number>();
 
-    if (candidateSlug) {
-      const { data: candidatesData } = await reader
-        .from("election_2026_candidates")
-        .select("party, areas")
-        .eq("municipality_slug", candidateSlug)
-        .eq("ward_number", wardNumber);
-
-      for (const row of (candidatesData ?? []) as Array<{ party: string; areas: string | null }>) {
-        if (row.areas) candidateAreaStrings.push(row.areas);
-        const party = row.party?.trim() || "Independent";
-        partyCounts.set(party, (partyCounts.get(party) ?? 0) + 1);
-      }
+    for (const row of (candidatesResult.data ?? []) as Array<{
+      party: string;
+      areas: string | null;
+    }>) {
+      if (row.areas) candidateAreaStrings.push(row.areas);
+      const party = row.party?.trim() || "Independent";
+      partyCounts.set(party, (partyCounts.get(party) ?? 0) + 1);
     }
 
     const partyBreakdown: PartyBallotStat[] = Array.from(partyCounts.entries())
@@ -358,28 +419,13 @@ export const getPublicWardActivity = createServerFn({ method: "POST" })
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
-    // 2. Query ward_reports if service role key is configured (only CoJ has live ward_reports)
-    const hasServiceRole =
-      Boolean(process.env["VITE_SUPABASE_URL"]) &&
-      Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"]);
-
+    // 2. Live municipal ward_reports if service role key is configured (CoJ)
     let rawReports: PublicWardReportRow[] = [];
     let hasLiveFeed = false;
 
-    if (hasServiceRole && municipalityId === "coj") {
-      const { data: rows, error } = await reader
-        .from("ward_reports")
-        .select(
-          "id, reference_number, category, description, status, severity, reporter_suburb, created_at, resolved_at, lat, lng",
-        )
-        .eq("ward_number", wardNumber)
-        .order("created_at", { ascending: false })
-        .limit(1000);
-
-      if (!error && rows) {
-        hasLiveFeed = true;
-        rawReports = rows as PublicWardReportRow[];
-      }
+    if (hasServiceRole && municipalityId === "coj" && !reportsResult.error && reportsResult.data) {
+      hasLiveFeed = true;
+      rawReports = reportsResult.data as PublicWardReportRow[];
     }
 
     const now = new Date();

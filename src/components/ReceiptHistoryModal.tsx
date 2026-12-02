@@ -1,6 +1,7 @@
 import React from "react";
-import { X, Receipt, Download, ShieldCheck, CheckCircle2, FileText, Calendar } from "lucide-react";
+import { X, Receipt, FileText, Calendar } from "lucide-react";
 import { ReceiptData } from "./CardPaymentModal";
+import { useBottomSheetDismiss } from "@/lib/useTouchGestures";
 
 interface ReceiptHistoryModalProps {
   isOpen: boolean;
@@ -15,36 +16,60 @@ export const ReceiptHistoryModal: React.FC<ReceiptHistoryModalProps> = ({
   receipts,
   onSelectReceipt,
 }) => {
+  const { sheetStyle, handleProps } = useBottomSheetDismiss({ onClose });
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-3xl sm:rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[88dvh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        style={sheetStyle}
+        className="mobile-sheet-enter relative w-full max-w-xl overflow-hidden rounded-t-3xl sm:rounded-[2.2rem] bg-white shadow-2xl border border-ink/10 max-h-[90dvh] sm:max-h-[88dvh] flex flex-col"
+      >
+        {/* Drag handle */}
+        <div
+          {...handleProps}
+          className="sm:hidden flex w-full justify-center pt-2.5 pb-1 bg-gradient-to-r from-cream to-mint/30 touch-none cursor-grab"
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-11 rounded-full bg-ink/20" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-4 sm:px-6 py-3.5 sm:py-4">
+        <div
+          {...handleProps}
+          className="flex items-center justify-between gap-2 border-b border-ink/10 bg-gradient-to-r from-cream to-mint/30 px-4 sm:px-6 py-3 sm:py-4"
+        >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="grid size-9 sm:size-10 place-items-center rounded-xl bg-brand text-white shadow-sm font-display font-extrabold text-lg shrink-0">
               <Receipt className="size-5" />
             </div>
             <div className="min-w-0">
               <h3 className="font-display text-base sm:text-lg font-extrabold text-ink leading-tight truncate">
-                Billing & Tax Invoices
+                Billing &amp; Tax Invoices
               </h3>
               <p className="text-[11px] sm:text-xs text-ink/60 font-semibold truncate">
-                View paid partner tier receipts & tax compliance docs
+                View paid partner tier receipts &amp; tax compliance docs
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-ink/60 hover:bg-black/5 hover:text-ink transition shrink-0"
+            aria-label="Close modal"
+            className="grid size-10 place-items-center rounded-full text-ink/60 hover:bg-black/5 hover:text-ink active:scale-95 transition shrink-0"
           >
             <X className="size-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="overflow-y-auto p-4 sm:p-6 space-y-4 flex-1">
+        <div className="overflow-y-auto overscroll-contain p-4 sm:p-6 safe-bottom-pb space-y-4 flex-1">
           {receipts.length === 0 ? (
             <div className="py-12 text-center text-ink/60">
               <FileText className="mx-auto size-12 text-ink/20 mb-3" />
@@ -57,10 +82,11 @@ export const ReceiptHistoryModal: React.FC<ReceiptHistoryModalProps> = ({
           ) : (
             <div className="space-y-3">
               {receipts.map((r) => (
-                <div
+                <button
+                  type="button"
                   key={r.transactionId}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-cream p-4 border border-ink/10 hover:border-brand/40 transition cursor-pointer"
                   onClick={() => onSelectReceipt(r)}
+                  className="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-cream p-4 border border-ink/10 hover:border-brand/40 active:scale-[0.98] transition cursor-pointer min-h-[44px]"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -87,7 +113,7 @@ export const ReceiptHistoryModal: React.FC<ReceiptHistoryModalProps> = ({
                       View Invoice →
                     </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}

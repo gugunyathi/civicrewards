@@ -58,14 +58,16 @@
   letter-spacing: 0;
 }
 
+.ward115-font-serif,
 .ward115-page-scope .ward115-font-serif {
-  font-family: var(--ward-font-display);
+  font-family: "Instrument Serif", Georgia, serif;
   font-weight: 400;
   letter-spacing: 0;
 }
 
+.ward115-font-mono,
 .ward115-page-scope .ward115-font-mono {
-  font-family: var(--ward-font-mono);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .ward115-page-scope .ward115-tab-hero {
@@ -144,7 +146,7 @@
 }
 
 .ward115-page-scope .ward115-editorial h2 {
-  font-size: 54px;
+  font-size: clamp(32px, 7.5vw, 54px);
   line-height: 1.02;
   margin: 14px 0 0;
 }
@@ -283,6 +285,8 @@
   gap: 4px;
   flex: 1;
   min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .ward115-page-scope .page-nav-tab {
@@ -290,6 +294,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 13px;
+  min-height: 40px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid color-mix(in srgb, var(--ward-mist) 22%, transparent);
   border-radius: 4px;
@@ -297,6 +302,7 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition:
     color 0.2s,
@@ -380,6 +386,8 @@
 
 .ward115-page-scope .mobile-menu {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--ward-ivory);
 }
 
@@ -395,6 +403,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 48px;
   padding: 12px 0;
   border: 0;
   border-bottom: 1px solid var(--ward-dark-line);
@@ -412,7 +421,7 @@
 
 /* Active Page Transition Container */
 .ward115-page-scope .ward-page-stage {
-  animation: ward115-soft-enter 0.35s ease both;
+  animation: ward115-soft-enter 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Page 1: Hero + Quick Page Directory */
@@ -517,11 +526,11 @@
 
 .ward115-page-scope .masked-line {
   display: block;
-  animation: ward115-type-reveal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ward115-type-reveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .ward115-page-scope .masked-line:nth-child(2) {
-  animation-delay: 0.12s;
+  animation-delay: 0s;
 }
 
 .ward115-page-scope .hero-content p {
@@ -704,7 +713,7 @@
   left: 48%;
   transform: translate(-50%, -50%);
   font-family: var(--ward-font-display);
-  font-size: 82px;
+  font-size: clamp(46px, 13vw, 82px);
   line-height: 0.9;
   color: var(--ward-navy);
   pointer-events: none;
@@ -779,7 +788,7 @@
 }
 
 .ward115-page-scope .address-panel h3 {
-  font-size: 42px;
+  font-size: clamp(28px, 7vw, 42px);
   line-height: 1;
   margin: 12px 0 22px;
 }
@@ -1145,7 +1154,7 @@
 }
 
 .ward115-page-scope .journey-heading h2 {
-  font-size: 56px;
+  font-size: clamp(32px, 8vw, 56px);
 }
 
 .ward115-page-scope .journey-track {
@@ -1391,8 +1400,8 @@
 
 .ward115-page-scope .gallery-controls button {
   border-radius: 50%;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-color: var(--ward-light-line);
   background: transparent;
   color: var(--ward-navy);
@@ -1413,10 +1422,13 @@
   scrollbar-width: thin;
   scrollbar-color: var(--ward-sapphire) transparent;
   scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
 }
 
 .ward115-page-scope .neighbourhood-tile {
-  flex: 0 0 270px;
+  flex: 0 0 min(270px, 78vw);
   height: 290px;
   background: var(--ward-navy);
   color: var(--ward-ivory);
@@ -1628,7 +1640,7 @@
 }
 
 .ward115-page-scope .councillor-copy h2 {
-  font-size: 62px;
+  font-size: clamp(34px, 9vw, 62px);
   line-height: 0.98;
   margin: 16px 0;
 }
@@ -1683,6 +1695,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 10px 16px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--ward-dark-line);
@@ -1891,6 +1904,11 @@
     justify-content: flex-start;
     overflow-x: auto;
     padding-top: 4px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .ward115-page-scope .desktop-page-nav::-webkit-scrollbar {
+    display: none;
   }
   .ward115-page-scope .page-counter-controls {
     display: none;
@@ -1928,7 +1946,7 @@
     top: auto;
   }
   .ward115-page-scope .hero-content h1 {
-    font-size: 48px;
+    font-size: clamp(38px, 11.5vw, 52px);
   }
   .ward115-page-scope .hero-geographic-note {
     display: none;

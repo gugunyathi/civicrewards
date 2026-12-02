@@ -36,6 +36,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { useDragToScroll, useHorizontalSwipe } from "@/lib/useTouchGestures";
 import { submitWardReport, type WardReportCategory } from "@/lib/submitWardReport";
 import { saveLocalWardReport } from "@/lib/publicWardActivity";
 import { createOtpSession, getOtpSessionStatus, verifyOtpCode } from "@/lib/reportOtp";
@@ -170,7 +171,7 @@ function TelegramOtpStep({
             type="button"
             onClick={startVerification}
             disabled={busy}
-            className="rounded-lg bg-[#c4f224] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50"
+            className="min-h-[42px] rounded-lg bg-[#c4f224] px-3.5 py-2 text-xs font-bold text-black active:scale-95 transition disabled:opacity-50"
           >
             {busy ? "Starting…" : "Verify via Telegram"}
           </button>
@@ -186,7 +187,7 @@ function TelegramOtpStep({
             href={`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${state.sessionToken}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block rounded-lg bg-[#c4f224] px-3 py-1.5 text-xs font-bold text-black"
+            className="inline-flex items-center justify-center min-h-[42px] rounded-lg bg-[#c4f224] px-3.5 py-2 text-xs font-bold text-black active:scale-95 transition"
           >
             Open Telegram
           </a>
@@ -205,7 +206,7 @@ function TelegramOtpStep({
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               placeholder="123456"
-              className={`w-28 rounded-lg border px-2.5 py-1.5 text-sm font-mono tracking-widest ${
+              className={`w-32 min-h-[44px] rounded-lg border px-2.5 py-2 text-base sm:text-sm font-mono tracking-widest ${
                 isDark
                   ? "border-zinc-700 bg-zinc-900 text-zinc-100"
                   : "border-zinc-300 bg-white text-zinc-900"
@@ -215,7 +216,7 @@ function TelegramOtpStep({
               type="button"
               onClick={submitCode}
               disabled={busy || code.length !== 6}
-              className="rounded-lg bg-[#c4f224] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50"
+              className="min-h-[44px] rounded-lg bg-[#c4f224] px-4 py-2 text-xs font-bold text-black active:scale-95 transition disabled:opacity-50"
             >
               {busy ? "Checking…" : "Verify"}
             </button>
@@ -224,7 +225,11 @@ function TelegramOtpStep({
       )}
 
       {(state.kind === "waitingForStart" || state.kind === "codeEntry") && (
-        <button type="button" onClick={startOver} className="mt-2 text-[11px] underline opacity-70">
+        <button
+          type="button"
+          onClick={startOver}
+          className="mt-2 min-h-[36px] text-xs underline opacity-70 hover:opacity-100"
+        >
           Start over
         </button>
       )}
@@ -318,13 +323,13 @@ function ResidentSignIn({
     }
   };
 
-  const inputClass = `w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none ${
+  const inputClass = `w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold outline-none ${
     isDark
       ? "bg-zinc-950 text-zinc-100 border border-zinc-700 placeholder:text-zinc-500"
       : "bg-zinc-50 text-zinc-900 border border-zinc-300 placeholder:text-zinc-400"
   }`;
   const buttonClass =
-    "w-full rounded-xl bg-[#c4f224] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95 disabled:opacity-50";
+    "w-full min-h-[46px] rounded-xl bg-[#c4f224] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95 disabled:opacity-50";
 
   return (
     <div
@@ -340,33 +345,41 @@ function ResidentSignIn({
       </div>
 
       {state.kind === "choose" && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           <button
+            type="button"
             onClick={() => setState({ kind: "whatsappPhone" })}
-            className="w-full rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95"
+            className="w-full min-h-[46px] rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-extrabold text-black transition active:scale-95"
           >
             Continue with WhatsApp
           </button>
-          <button onClick={startTelegram} disabled={busy} className={buttonClass}>
+          <button type="button" onClick={startTelegram} disabled={busy} className={buttonClass}>
             {busy ? "Starting…" : "Continue with Telegram"}
           </button>
         </div>
       )}
 
       {state.kind === "whatsappPhone" && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           <input
+            type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g. 082 123 4567"
             className={inputClass}
           />
-          <button onClick={submitWhatsAppPhone} disabled={busy} className={buttonClass}>
+          <button
+            type="button"
+            onClick={submitWhatsAppPhone}
+            disabled={busy}
+            className={buttonClass}
+          >
             {busy ? "Sending…" : "Send WhatsApp code"}
           </button>
           <button
+            type="button"
             onClick={() => setState({ kind: "choose" })}
-            className="text-[11px] underline opacity-70 self-start"
+            className="min-h-[38px] px-1 text-xs underline opacity-70 hover:opacity-100 self-start"
           >
             Back
           </button>
@@ -386,7 +399,7 @@ function ResidentSignIn({
             }
             target="_blank"
             rel="noreferrer"
-            className={buttonClass + " text-center inline-block no-underline"}
+            className={buttonClass + " flex items-center justify-center no-underline"}
           >
             Open Telegram
           </a>
@@ -395,14 +408,21 @@ function ResidentSignIn({
       )}
 
       {state.kind === "codeEntry" && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2.5">
           <input
+            type="text"
+            inputMode="numeric"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="6-digit code"
             className={inputClass}
           />
-          <button onClick={submitCode} disabled={busy || code.length !== 6} className={buttonClass}>
+          <button
+            type="button"
+            onClick={submitCode}
+            disabled={busy || code.length !== 6}
+            className={buttonClass}
+          >
             {busy ? "Verifying…" : "Verify & Sign In"}
           </button>
         </div>
@@ -727,11 +747,18 @@ async function detectWardFromLocation(): Promise<{
   }
 }
 
+const REPORT_TABS = ["report", "resolved", "rewards", "specials", "profile"] as const;
+type ReportTabId = (typeof REPORT_TABS)[number];
+
+interface ToastNotice {
+  id: number;
+  tone: "success" | "info" | "error";
+  message: string;
+}
+
 function ReportAppPage() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
-  const [activeTab, setActiveTab] = useState<
-    "report" | "resolved" | "rewards" | "specials" | "profile"
-  >("report");
+  const [activeTab, setActiveTab] = useState<ReportTabId>("report");
   const [selectedWard, setSelectedWard] = useState<WardOption>(DEFAULT_WARD);
   const [showWardSelect, setShowWardSelect] = useState(false);
   const [wardSearch, setWardSearch] = useState("");
@@ -740,6 +767,20 @@ function ReportAppPage() {
   >("idle");
   const [locationAutoDetected, setLocationAutoDetected] = useState(false);
   const [adIndex, setAdIndex] = useState(0);
+  const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
+  const [verifiedIssues, setVerifiedIssues] = useState<string[]>([]);
+  const tabNavRef = useRef<HTMLElement | null>(null);
+  useDragToScroll(tabNavRef);
+
+  const showNotice = (message: string, tone: ToastNotice["tone"] = "info") => {
+    setToastNotice({ id: Date.now(), tone, message });
+  };
+
+  useEffect(() => {
+    if (!toastNotice) return;
+    const timer = window.setTimeout(() => setToastNotice(null), 4600);
+    return () => window.clearTimeout(timer);
+  }, [toastNotice]);
 
   // Resident sign-in (WhatsApp or Telegram OTP) — replaces the old
   // client-only mock credits balance with a real, persisted one.
@@ -889,7 +930,10 @@ function ReportAppPage() {
         setActiveTab("profile");
       })
       .catch((err) => {
-        alert(err instanceof Error ? err.message : "Could not sign you in from that link");
+        showNotice(
+          err instanceof Error ? err.message : "Could not sign you in from that link",
+          "error",
+        );
         setActiveTab("profile");
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -939,6 +983,23 @@ function ReportAppPage() {
 
   const currentAd = activeAdverts[adIndex % activeAdverts.length] ?? activeAdverts[0]!;
 
+  const adSwipeHandlers = useHorizontalSwipe({
+    disabled: activeAdverts.length <= 1,
+    onSwipeLeft: () => setAdIndex((i) => (i + 1) % activeAdverts.length),
+    onSwipeRight: () => setAdIndex((i) => (i - 1 + activeAdverts.length) % activeAdverts.length),
+  });
+
+  const tabSwipeHandlers = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      const idx = REPORT_TABS.indexOf(activeTab);
+      if (idx < REPORT_TABS.length - 1) setActiveTab(REPORT_TABS[idx + 1]!);
+    },
+    onSwipeRight: () => {
+      const idx = REPORT_TABS.indexOf(activeTab);
+      if (idx > 0) setActiveTab(REPORT_TABS[idx - 1]!);
+    },
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
@@ -958,7 +1019,9 @@ function ReportAppPage() {
     }
     const dept = DEPARTMENTS.find((d) => d.name === department);
     if (!dept) {
-      alert("Please select a municipal department.");
+      const msg = "Please select a municipal department.";
+      setSubmitError(msg);
+      showNotice(msg, "error");
       return;
     }
     if (
@@ -967,15 +1030,21 @@ function ReportAppPage() {
       !locationText.trim() ||
       !description.trim()
     ) {
-      alert("Please fill in your name, suburb, address, and description.");
+      const msg = "Please fill in your name, suburb, address, and description.";
+      setSubmitError(msg);
+      showNotice(msg, "error");
       return;
     }
     if (!consentGiven) {
-      alert("Please confirm you agree to share your details before submitting.");
+      const msg = "Please confirm you agree to share your details before submitting.";
+      setSubmitError(msg);
+      showNotice(msg, "error");
       return;
     }
     if (TELEGRAM_BOT_USERNAME && !otpVerified) {
-      alert("Please verify via Telegram before submitting.");
+      const msg = "Please verify via Telegram before submitting.";
+      setSubmitError(msg);
+      showNotice(msg, "error");
       return;
     }
 
@@ -1038,7 +1107,7 @@ function ReportAppPage() {
           <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/"
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-lg min-h-[38px] px-3 py-1.5 text-xs font-bold transition active:scale-95 whitespace-nowrap ${
                 isDark
                   ? "bg-lime-400 text-black hover:bg-lime-300"
                   : "bg-emerald-600 text-white hover:bg-emerald-700"
@@ -1058,7 +1127,7 @@ function ReportAppPage() {
             </span>
             <Link
               to="/councillor"
-              className={`transition text-xs font-semibold whitespace-nowrap ${
+              className={`inline-flex items-center min-h-[38px] px-1 transition text-xs font-semibold whitespace-nowrap ${
                 isDark ? "text-zinc-400 hover:text-white" : "text-zinc-700 hover:text-zinc-950"
               }`}
             >
@@ -1069,15 +1138,16 @@ function ReportAppPage() {
       </header>
 
       {/* Main Container Mobile App Frame */}
-      <main className="mx-auto max-w-xl px-3 sm:px-4 py-5 sm:py-8">
+      <main className="mx-auto max-w-xl px-3 sm:px-4 py-5 sm:py-8 safe-bottom-pb">
         {/* App Top Bar */}
         <div className="flex flex-wrap items-start justify-between gap-2.5 pb-3">
           <div className="min-w-0 flex-1">
             {/* Ward Selector */}
             <div className="relative inline-block max-w-full">
               <button
+                type="button"
                 onClick={() => setShowWardSelect(!showWardSelect)}
-                className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition max-w-full ${
+                className={`min-h-[36px] py-1 text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition max-w-full cursor-pointer ${
                   isDark ? "text-zinc-400 hover:text-zinc-200" : "text-zinc-600 hover:text-zinc-900"
                 }`}
               >
@@ -1097,7 +1167,7 @@ function ReportAppPage() {
 
               {showWardSelect && (
                 <div
-                  className={`absolute left-0 top-6 z-30 w-[min(20rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] rounded-xl border p-2 shadow-2xl ${
+                  className={`absolute left-0 top-9 z-30 w-[min(20rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] rounded-xl border p-2.5 shadow-2xl ${
                     isDark
                       ? "border-zinc-800 bg-zinc-900 text-zinc-200"
                       : "border-zinc-200 bg-white text-zinc-800"
@@ -1107,17 +1177,16 @@ function ReportAppPage() {
                     Switch Municipal Ward ({ALL_WARDS.length} available nationwide)
                   </p>
                   <input
-                    autoFocus
                     value={wardSearch}
                     onChange={(e) => setWardSearch(e.target.value)}
                     placeholder="Search ward number, suburb, or metro…"
-                    className={`mb-1.5 w-full rounded-lg border px-2.5 py-1.5 text-xs outline-none ${
+                    className={`mb-2 w-full min-h-[40px] rounded-lg border px-3 py-2 text-base sm:text-xs outline-none ${
                       isDark
                         ? "border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
                         : "border-zinc-300 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400"
                     }`}
                   />
-                  <div className="max-h-72 overflow-y-auto">
+                  <div className="max-h-72 overflow-y-auto overscroll-contain space-y-0.5">
                     {(() => {
                       const q = wardSearch.trim().toLowerCase();
                       const filtered = q
@@ -1135,12 +1204,13 @@ function ReportAppPage() {
                           {live.map((w) => (
                             <button
                               key={`${w.municipalityId}-${w.wardNumber}`}
+                              type="button"
                               onClick={() => {
                                 setSelectedWard(w);
                                 setLocationAutoDetected(false);
                                 setShowWardSelect(false);
                               }}
-                              className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                              className={`w-full min-h-[42px] rounded-lg px-2.5 py-2 text-left text-xs font-medium transition cursor-pointer ${
                                 selectedWard.wardNumber === w.wardNumber &&
                                 selectedWard.municipalityId === w.municipalityId
                                   ? isDark
@@ -1162,13 +1232,14 @@ function ReportAppPage() {
                           {rest.map((w) => (
                             <button
                               key={`${w.municipalityId}-${w.wardNumber}`}
+                              type="button"
                               onClick={() => {
                                 setSelectedWard(w);
                                 setLocationAutoDetected(false);
                                 setShowWardSelect(false);
                               }}
                               title="You can select this ward, but real-time report submission only reaches a councillor for Ward 115 right now"
-                              className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${
+                              className={`w-full min-h-[42px] rounded-lg px-2.5 py-2 text-left text-xs font-medium transition cursor-pointer ${
                                 selectedWard.wardNumber === w.wardNumber &&
                                 selectedWard.municipalityId === w.municipalityId
                                   ? isDark
@@ -1197,7 +1268,8 @@ function ReportAppPage() {
               <Link
                 to="/"
                 title="Back to CivicRewards Home"
-                className={`p-1.5 rounded-lg border transition ${
+                aria-label="Back to CivicRewards Home"
+                className={`grid size-10 sm:size-9 place-items-center rounded-xl border transition active:scale-95 shrink-0 ${
                   isDark
                     ? "border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800"
                     : "border-zinc-300 bg-white text-zinc-700 hover:text-black hover:bg-zinc-100"
@@ -1213,8 +1285,9 @@ function ReportAppPage() {
 
           {/* Light / Dark Mode Switcher matching screenshot */}
           <button
+            type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
+            className={`shrink-0 flex items-center gap-1.5 min-h-[40px] rounded-full px-3.5 py-2 text-xs font-semibold border transition active:scale-95 cursor-pointer ${
               isDark
                 ? "border-zinc-700 bg-zinc-900/80 text-zinc-200 hover:bg-zinc-800 hover:border-zinc-600"
                 : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
@@ -1236,7 +1309,8 @@ function ReportAppPage() {
 
         {/* Navigation Tabs Bar matching screenshot */}
         <nav
-          className={`flex items-center overflow-x-auto border-b text-sm font-semibold mt-2 ${
+          ref={tabNavRef}
+          className={`flex items-center overflow-x-auto touch-scroll-x drag-scroll border-b text-sm font-semibold mt-2 ${
             isDark ? "border-zinc-800/80" : "border-zinc-200"
           }`}
         >
@@ -1253,8 +1327,9 @@ function ReportAppPage() {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative shrink-0 whitespace-nowrap pb-3 pt-2.5 px-2.5 sm:px-4 text-xs sm:text-sm font-bold transition ${
+                className={`relative shrink-0 whitespace-nowrap min-h-[44px] pb-3 pt-2.5 px-3 sm:px-4 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer ${
                   isActive
                     ? isDark
                       ? "text-lime-400 font-extrabold"
@@ -1277,784 +1352,880 @@ function ReportAppPage() {
           })}
         </nav>
 
-        {/* Tab 1: REPORT (Screenshot Form) */}
-        {activeTab === "report" && (
-          <div className="mt-5 space-y-4">
-            {/* Advert carousel — global (every ward) + hyperlocal (this ward only), looping */}
-            <div>
-              <div className="flex items-center justify-between">
-                <p
-                  className={`text-[10px] font-extrabold uppercase tracking-widest ${
-                    isDark ? "text-zinc-400" : "text-zinc-500"
-                  }`}
-                >
-                  {currentAd.scope === "hyperlocal" ? "SPONSORED BY" : "CIVICREWARDS"}
-                </p>
-                {activeAdverts.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    {activeAdverts.map((ad, i) => (
-                      <button
-                        key={ad.id}
-                        onClick={() => setAdIndex(i)}
-                        aria-label={`Show ad ${i + 1} of ${activeAdverts.length}`}
-                        className={`h-1.5 rounded-full transition-all ${
-                          i === adIndex % activeAdverts.length
-                            ? "w-4 bg-lime-400"
-                            : `w-1.5 ${isDark ? "bg-zinc-700" : "bg-zinc-300"}`
-                        }`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div
-                key={currentAd.id}
-                className={`mt-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5 shadow-sm transition ${
-                  isDark ? "border-zinc-800/90 bg-zinc-900/60" : "border-zinc-200 bg-white"
-                }`}
-              >
-                <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold tracking-tight">
-                    {currentAd.title}
-                  </h3>
+        <div {...tabSwipeHandlers}>
+          {/* Tab 1: REPORT (Screenshot Form) */}
+          {activeTab === "report" && (
+            <div className="mt-5 space-y-4">
+              {/* Advert carousel — swipeable on touch, global + hyperlocal */}
+              <div data-no-swipe="true" {...adSwipeHandlers}>
+                <div className="flex items-center justify-between">
                   <p
-                    className={`mt-0.5 text-xs font-semibold ${
+                    className={`text-[10px] font-extrabold uppercase tracking-widest ${
                       isDark ? "text-zinc-400" : "text-zinc-500"
                     }`}
                   >
-                    {currentAd.subtitle}
+                    {currentAd.scope === "hyperlocal" ? "SPONSORED BY" : "CIVICREWARDS"}
                   </p>
+                  {activeAdverts.length > 1 && (
+                    <div className="flex items-center">
+                      {activeAdverts.map((ad, i) => (
+                        <button
+                          key={ad.id}
+                          type="button"
+                          onClick={() => setAdIndex(i)}
+                          aria-label={`Show ad ${i + 1} of ${activeAdverts.length}`}
+                          className="inline-flex items-center justify-center min-h-[32px] px-1.5 cursor-pointer"
+                        >
+                          <span
+                            className={`h-1.5 rounded-full transition-all block ${
+                              i === adIndex % activeAdverts.length
+                                ? "w-5 bg-lime-400"
+                                : `w-2 ${isDark ? "bg-zinc-700" : "bg-zinc-300"}`
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {currentAd.onClaimId ? (
-                  <button
-                    onClick={async () => {
-                      const claimId = currentAd.onClaimId!;
-                      if (!residentToken) {
-                        alert(
-                          "Sign in with WhatsApp or Telegram on the Profile tab to claim real rewards.",
-                        );
-                        return;
-                      }
-                      if (claimedSpecials.includes(claimId)) {
-                        alert("You have already claimed this coupon! Check Rewards tab.");
-                        return;
-                      }
-                      if (credits < 120) {
-                        alert(
-                          "You need 120 CivicCredits. Report an outage below to earn +120 points!",
-                        );
-                        return;
-                      }
-                      try {
-                        const { pointsBalance } = await recordResidentActivity({
-                          data: {
-                            bearerToken: residentToken,
-                            activityType: "advert_claim",
-                            pointsDelta: -120,
-                            metadata: { claimId },
-                          },
-                        });
-                        setCredits(pointsBalance);
-                        setClaimedSpecials((prev) => [...prev, claimId]);
-                        alert(
-                          "🎉 Offer Claimed! 15% discount code CR-TUES-15 saved to your Rewards.",
-                        );
-                      } catch (err) {
-                        alert(err instanceof Error ? err.message : "Could not claim this offer");
-                      }
-                    }}
-                    className={`w-full sm:w-auto text-center rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap ${
-                      claimedSpecials.includes(currentAd.onClaimId)
-                        ? "bg-zinc-700 text-zinc-300"
-                        : "bg-[#c4f224] text-black hover:bg-lime-400"
-                    }`}
-                  >
-                    {claimedSpecials.includes(currentAd.onClaimId)
-                      ? "Claimed ✓"
-                      : currentAd.ctaLabel}
-                  </button>
-                ) : (
-                  <Link
-                    to={currentAd.href ?? "/"}
-                    className="w-full sm:w-auto text-center rounded-full bg-[#c4f224] px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap shrink-0"
-                  >
-                    {currentAd.ctaLabel}
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Emergency Alert Box matching screenshot */}
-            <div
-              onClick={() => setIsEmergency(!isEmergency)}
-              className={`cursor-pointer rounded-2xl border p-4 transition ${
-                isEmergency
-                  ? "border-red-500 bg-red-950/40 text-red-200 shadow-md ring-1 ring-red-500"
-                  : isDark
-                    ? "border-red-900/50 bg-[#1e1012] text-red-400 hover:border-red-800/80"
-                    : "border-red-200 bg-red-50 text-red-700 hover:border-red-300"
-              }`}
-            >
-              <div className="flex items-start gap-2.5">
-                <span className="text-lg">🚨</span>
-                <div>
-                  <p className="text-xs sm:text-sm font-bold leading-snug">
-                    Report an emergency (fallen tree, immediate danger) — no reference number
-                    required
-                  </p>
-                  {isEmergency && (
-                    <p className="mt-1 text-[11px] text-red-300">
-                      ⚡ Emergency mode activated: Immediate high-priority dispatch to Ward 115
-                      emergency services.
+                <div
+                  key={currentAd.id}
+                  className={`mt-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5 shadow-sm transition ${
+                    isDark ? "border-zinc-800/90 bg-zinc-900/60" : "border-zinc-200 bg-white"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <h3 className="text-base sm:text-lg font-bold tracking-tight">
+                      {currentAd.title}
+                    </h3>
+                    <p
+                      className={`mt-0.5 text-xs font-semibold ${
+                        isDark ? "text-zinc-400" : "text-zinc-500"
+                      }`}
+                    >
+                      {currentAd.subtitle}
                     </p>
+                  </div>
+                  {currentAd.onClaimId ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const claimId = currentAd.onClaimId!;
+                        if (!residentToken) {
+                          showNotice(
+                            "Sign in with WhatsApp or Telegram on the Profile tab to claim real rewards.",
+                            "info",
+                          );
+                          setActiveTab("profile");
+                          return;
+                        }
+                        if (claimedSpecials.includes(claimId)) {
+                          showNotice(
+                            "You already claimed this coupon. Check your Rewards tab.",
+                            "info",
+                          );
+                          return;
+                        }
+                        if (credits < 120) {
+                          showNotice(
+                            "You need 120 CivicCredits. Report an outage below to earn +120 points.",
+                            "info",
+                          );
+                          return;
+                        }
+                        try {
+                          const { pointsBalance } = await recordResidentActivity({
+                            data: {
+                              bearerToken: residentToken,
+                              activityType: "advert_claim",
+                              pointsDelta: -120,
+                              metadata: { claimId },
+                            },
+                          });
+                          setCredits(pointsBalance);
+                          setClaimedSpecials((prev) => [...prev, claimId]);
+                          showNotice(
+                            "Offer claimed! 15% discount code CR-TUES-15 saved to your Rewards.",
+                            "success",
+                          );
+                        } catch (err) {
+                          showNotice(
+                            err instanceof Error ? err.message : "Could not claim this offer",
+                            "error",
+                          );
+                        }
+                      }}
+                      className={`w-full sm:w-auto min-h-[44px] text-center rounded-full px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap cursor-pointer ${
+                        claimedSpecials.includes(currentAd.onClaimId)
+                          ? "bg-zinc-700 text-zinc-300"
+                          : "bg-[#c4f224] text-black hover:bg-lime-400"
+                      }`}
+                    >
+                      {claimedSpecials.includes(currentAd.onClaimId)
+                        ? "Claimed ✓"
+                        : currentAd.ctaLabel}
+                    </button>
+                  ) : (
+                    <Link
+                      to={currentAd.href ?? "/"}
+                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center text-center rounded-full bg-[#c4f224] px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-extrabold text-black transition active:scale-95 shadow-sm hover:bg-lime-400 whitespace-nowrap shrink-0"
+                    >
+                      {currentAd.ctaLabel}
+                    </Link>
                   )}
                 </div>
               </div>
-            </div>
 
-            {/* Submission Success Notice */}
-            {submittedReport && (
+              {/* Emergency Alert Box matching screenshot */}
               <div
-                className={`rounded-2xl border p-4 sm:p-5 animate-in fade-in zoom-in-95 duration-200 ${
-                  isDark
-                    ? "border-lime-500/50 bg-lime-950/30 text-lime-200"
-                    : "border-emerald-300 bg-emerald-50 text-emerald-900"
+                onClick={() => setIsEmergency(!isEmergency)}
+                className={`cursor-pointer rounded-2xl border p-4 transition ${
+                  isEmergency
+                    ? "border-red-500 bg-red-950/40 text-red-200 shadow-md ring-1 ring-red-500"
+                    : isDark
+                      ? "border-red-900/50 bg-[#1e1012] text-red-400 hover:border-red-800/80"
+                      : "border-red-200 bg-red-50 text-red-700 hover:border-red-300"
                 }`}
               >
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="size-6 text-lime-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-extrabold text-lime-400">Report Logged</h4>
-                      <button
-                        onClick={() => setSubmittedReport(null)}
-                        className="text-xs opacity-60 hover:opacity-100"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed">
-                      {submittedReport.reference ? (
-                        <>
-                          Reference{" "}
-                          <strong className="font-mono text-white">
-                            {submittedReport.reference}
-                          </strong>{" "}
-                          has been logged with the Ward 115 councillor.
-                        </>
-                      ) : submittedReport.noReferenceExpected ? (
-                        "Logged and sent directly to the Ward 115 councillor — this category doesn't get a municipal reference number."
-                      ) : (
-                        "Logged, but not yet escalated — this department issues its own reference number once you've reported it with them directly. Add that reference here to escalate to the councillor."
-                      )}
+                <div className="flex items-start gap-2.5">
+                  <span className="text-lg">🚨</span>
+                  <div>
+                    <p className="text-xs sm:text-sm font-bold leading-snug">
+                      Report an emergency (fallen tree, immediate danger) — no reference number
+                      required
                     </p>
+                    {isEmergency && (
+                      <p className="mt-1 text-[11px] text-red-300">
+                        ⚡ Emergency mode activated: Immediate high-priority dispatch to Ward 115
+                        emergency services.
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
-            )}
 
-            {submitError && (
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/30 p-4 text-xs font-semibold text-red-300">
-                {submitError}
-              </div>
-            )}
-
-            {/* Report Form */}
-            <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-              {/* Department Selector */}
-              <div>
-                <label
-                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? "text-zinc-300" : "text-zinc-800"
+              {/* Submission Success Notice */}
+              {submittedReport && (
+                <div
+                  className={`rounded-2xl border p-4 sm:p-5 animate-in fade-in zoom-in-95 duration-200 ${
+                    isDark
+                      ? "border-lime-500/50 bg-lime-950/30 text-lime-200"
+                      : "border-emerald-300 bg-emerald-50 text-emerald-900"
                   }`}
                 >
-                  Department{" "}
-                  <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    required={!isEmergency}
-                    className={`w-full appearance-none rounded-xl border px-4 py-3 text-sm font-medium transition focus:outline-none focus:ring-2 ${
-                      isDark
-                        ? "border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-lime-400 focus:border-lime-400"
-                        : "border-zinc-300 bg-white text-zinc-900 focus:ring-emerald-500 focus:border-emerald-500"
-                    }`}
-                  >
-                    <option value="">Select a department</option>
-                    {DEPARTMENTS.map((dept) => (
-                      <option key={dept.id} value={dept.name}>
-                        {dept.icon} {dept.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-4 top-3.5 size-4 text-zinc-400" />
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="size-6 text-lime-400 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-extrabold text-lime-400">Report Logged</h4>
+                        <button
+                          onClick={() => setSubmittedReport(null)}
+                          className="text-xs opacity-60 hover:opacity-100"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed">
+                        {submittedReport.reference ? (
+                          <>
+                            Reference{" "}
+                            <strong className="font-mono text-white">
+                              {submittedReport.reference}
+                            </strong>{" "}
+                            has been logged with the Ward 115 councillor.
+                          </>
+                        ) : submittedReport.noReferenceExpected ? (
+                          "Logged and sent directly to the Ward 115 councillor — this category doesn't get a municipal reference number."
+                        ) : (
+                          "Logged, but not yet escalated — this department issues its own reference number once you've reported it with them directly. Add that reference here to escalate to the councillor."
+                        )}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Reporter Name + Suburb */}
-              <div className="grid gap-3 sm:grid-cols-2">
+              {submitError && (
+                <div className="rounded-2xl border border-red-500/40 bg-red-950/30 p-4 text-xs font-semibold text-red-300">
+                  {submitError}
+                </div>
+              )}
+
+              {/* Report Form */}
+              <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+                {/* Department Selector */}
                 <div>
                   <label
                     className={`block text-xs sm:text-sm font-bold mb-1.5 ${
                       isDark ? "text-zinc-300" : "text-zinc-800"
                     }`}
                   >
-                    Your Name{" "}
+                    Department{" "}
                     <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
                   </label>
-                  <input
-                    type="text"
-                    required={!isEmergency}
-                    value={reporterName}
-                    onChange={(e) => setReporterName(e.target.value)}
-                    placeholder="e.g. Sipho Ndlovu"
-                    className={`w-full rounded-xl border px-4 py-3 text-sm transition focus:outline-none focus:ring-2 ${
-                      isDark
-                        ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
-                        : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
-                    }`}
-                  />
+                  <div className="relative">
+                    <select
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      required={!isEmergency}
+                      className={`w-full min-h-[46px] appearance-none rounded-xl border px-4 pr-10 py-3 text-base sm:text-sm font-medium transition focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? "border-zinc-800 bg-zinc-900 text-zinc-100 focus:ring-lime-400 focus:border-lime-400"
+                          : "border-zinc-300 bg-white text-zinc-900 focus:ring-emerald-500 focus:border-emerald-500"
+                      }`}
+                    >
+                      <option value="">Select a department</option>
+                      {DEPARTMENTS.map((dept) => (
+                        <option key={dept.id} value={dept.name}>
+                          {dept.icon} {dept.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
+                  </div>
                 </div>
+
+                {/* Reporter Name + Suburb */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                        isDark ? "text-zinc-300" : "text-zinc-800"
+                      }`}
+                    >
+                      Your Name{" "}
+                      <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required={!isEmergency}
+                      value={reporterName}
+                      onChange={(e) => setReporterName(e.target.value)}
+                      placeholder="e.g. Sipho Ndlovu"
+                      className={`w-full min-h-[46px] rounded-xl border px-4 py-3 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
+                          : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                        isDark ? "text-zinc-300" : "text-zinc-800"
+                      }`}
+                    >
+                      Suburb{" "}
+                      <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required={!isEmergency}
+                      value={reporterSuburb}
+                      onChange={(e) => setReporterSuburb(e.target.value)}
+                      placeholder="e.g. Douglasdale"
+                      className={`w-full min-h-[46px] rounded-xl border px-4 py-3 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
+                          : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                {/* Municipal Reference Number */}
                 <div>
                   <label
                     className={`block text-xs sm:text-sm font-bold mb-1.5 ${
                       isDark ? "text-zinc-300" : "text-zinc-800"
                     }`}
                   >
-                    Suburb <span className={isDark ? "text-lime-400" : "text-emerald-600"}>*</span>
+                    Municipal Reference Number
                   </label>
                   <input
                     type="text"
-                    required={!isEmergency}
-                    value={reporterSuburb}
-                    onChange={(e) => setReporterSuburb(e.target.value)}
-                    placeholder="e.g. Douglasdale"
-                    className={`w-full rounded-xl border px-4 py-3 text-sm transition focus:outline-none focus:ring-2 ${
+                    value={refNumber}
+                    onChange={(e) => setRefNumber(e.target.value)}
+                    placeholder="Enter your ref number"
+                    className={`w-full min-h-[46px] rounded-xl border px-4 py-3 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
                       isDark
                         ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
                         : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
                     }`}
                   />
+                  <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-zinc-500">
+                    Only if you already logged this with the department yourself — leave blank
+                    otherwise. Looks like CPWEB5012172 or JWAPP-40128554.
+                  </p>
                 </div>
-              </div>
 
-              {/* Municipal Reference Number */}
-              <div>
-                <label
-                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? "text-zinc-300" : "text-zinc-800"
-                  }`}
-                >
-                  Municipal Reference Number
-                </label>
-                <input
-                  type="text"
-                  value={refNumber}
-                  onChange={(e) => setRefNumber(e.target.value)}
-                  placeholder="Enter your ref number"
-                  className={`w-full rounded-xl border px-4 py-3 text-sm transition focus:outline-none focus:ring-2 ${
-                    isDark
-                      ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
-                      : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
-                  }`}
-                />
-                <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-zinc-500">
-                  Only if you already logged this with the department yourself — leave blank
-                  otherwise. Looks like CPWEB5012172 or JWAPP-40128554.
-                </p>
-              </div>
-
-              {/* Location */}
-              <div>
-                <label
-                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? "text-zinc-300" : "text-zinc-800"
-                  }`}
-                >
-                  Street Address / Intersection / Landmark
-                </label>
-                <div className="flex flex-col min-[380px]:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={locationText}
-                    onChange={(e) => setLocationText(e.target.value)}
-                    placeholder="e.g. Corner of Witkoppen Rd & Leslie Ave"
-                    className={`min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-sm transition focus:outline-none focus:ring-2 ${
-                      isDark
-                        ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
-                        : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocationText(
-                        "Corner of William Nicol Dr & Witkoppen Rd, Fourways (GPS: -26.0192, 28.0054)",
-                      );
-                    }}
-                    className={`rounded-xl border px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1 shrink-0 transition ${
-                      isDark
-                        ? "border-zinc-700 bg-zinc-800 text-lime-400 hover:bg-zinc-700"
-                        : "border-zinc-300 bg-zinc-100 text-emerald-700 hover:bg-zinc-200"
+                {/* Location */}
+                <div>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
                     }`}
                   >
-                    <MapPin className="size-3.5" />
-                    <span>Use GPS</span>
-                  </button>
+                    Street Address / Intersection / Landmark
+                  </label>
+                  <div className="flex flex-col min-[380px]:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={locationText}
+                      onChange={(e) => setLocationText(e.target.value)}
+                      placeholder="e.g. Corner of Witkoppen Rd & Leslie Ave"
+                      className={`min-w-0 flex-1 min-h-[46px] rounded-xl border px-4 py-2.5 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
+                        isDark
+                          ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
+                          : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLocationText(
+                          "Corner of William Nicol Dr & Witkoppen Rd, Fourways (GPS: -26.0192, 28.0054)",
+                        );
+                      }}
+                      className={`min-h-[46px] rounded-xl border px-3.5 py-2.5 text-xs font-bold flex items-center justify-center gap-1 shrink-0 transition active:scale-95 cursor-pointer ${
+                        isDark
+                          ? "border-zinc-700 bg-zinc-800 text-lime-400 hover:bg-zinc-700"
+                          : "border-zinc-300 bg-zinc-100 text-emerald-700 hover:bg-zinc-200"
+                      }`}
+                    >
+                      <MapPin className="size-3.5" />
+                      <span>Use GPS</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* Description */}
-              <div>
-                <label
-                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? "text-zinc-300" : "text-zinc-800"
-                  }`}
-                >
-                  Problem Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe the issue (e.g. Water gushing across left lane, active for 6 hours, hazard to vehicles)"
-                  className={`w-full rounded-xl border px-4 py-2.5 text-sm transition focus:outline-none focus:ring-2 ${
-                    isDark
-                      ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
-                      : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
-                  }`}
-                />
-              </div>
-
-              {/* Photo Upload simulation */}
-              <div>
-                <label
-                  className={`block text-xs sm:text-sm font-bold mb-1.5 ${
-                    isDark ? "text-zinc-300" : "text-zinc-800"
-                  }`}
-                >
-                  Photo Evidence (Earns +50 Bonus Credits)
-                </label>
-                <div
-                  onClick={() => setHasPhoto(!hasPhoto)}
-                  className={`cursor-pointer rounded-2xl border-2 border-dashed p-4 text-center transition ${
-                    hasPhoto
-                      ? isDark
-                        ? "border-lime-500 bg-lime-950/20 text-lime-300"
-                        : "border-emerald-500 bg-emerald-50 text-emerald-800"
-                      : isDark
-                        ? "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 text-zinc-400"
-                        : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 text-zinc-600"
-                  }`}
-                >
-                  {hasPhoto ? (
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
-                      <CheckCircle2 className="size-4 text-lime-400 shrink-0" />
-                      <span className="break-all sm:break-normal">
-                        Photo Attached (IMG_2026_OUTAGE.JPG) · Click to remove
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center gap-1.5">
-                      <Camera className="size-5 text-zinc-400" />
-                      <p className="text-xs font-semibold">
-                        Tap to attach photo or capture live fault
-                      </p>
-                      <p className="text-[10px] text-zinc-500">JPG, PNG up to 15MB</p>
-                    </div>
-                  )}
+                {/* Description */}
+                <div>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
+                    }`}
+                  >
+                    Problem Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe the issue (e.g. Water gushing across left lane, active for 6 hours, hazard to vehicles)"
+                    className={`w-full rounded-xl border px-4 py-2.5 text-base sm:text-sm transition focus:outline-none focus:ring-2 ${
+                      isDark
+                        ? "border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600 focus:ring-lime-400"
+                        : "border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:ring-emerald-500"
+                    }`}
+                  />
                 </div>
-              </div>
 
-              {/* POPIA consent — required before this personal information
+                {/* Photo Upload simulation */}
+                <div>
+                  <label
+                    className={`block text-xs sm:text-sm font-bold mb-1.5 ${
+                      isDark ? "text-zinc-300" : "text-zinc-800"
+                    }`}
+                  >
+                    Photo Evidence (Earns +50 Bonus Credits)
+                  </label>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setHasPhoto(!hasPhoto)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setHasPhoto(!hasPhoto);
+                      }
+                    }}
+                    className={`cursor-pointer min-h-[76px] flex items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center transition active:scale-[0.99] ${
+                      hasPhoto
+                        ? isDark
+                          ? "border-lime-500 bg-lime-950/20 text-lime-300"
+                          : "border-emerald-500 bg-emerald-50 text-emerald-800"
+                        : isDark
+                          ? "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 text-zinc-400"
+                          : "border-zinc-300 bg-zinc-50 hover:border-zinc-400 text-zinc-600"
+                    }`}
+                  >
+                    {hasPhoto ? (
+                      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+                        <CheckCircle2 className="size-4 text-lime-400 shrink-0" />
+                        <span className="break-all sm:break-normal">
+                          Photo Attached (IMG_2026_OUTAGE.JPG) · Tap to remove
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-1.5">
+                        <Camera className="size-5 text-zinc-400" />
+                        <p className="text-xs font-semibold">
+                          Tap to attach photo or capture live fault
+                        </p>
+                        <p className="text-[10px] text-zinc-500">JPG, PNG up to 15MB</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* POPIA consent — required before this personal information
                   (name, address, suburb, description) can be sent on to the
                   ward councillor and municipal department via the real
                   submit-report endpoint. */}
-              <label
-                className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs cursor-pointer ${
-                  isDark
-                    ? "border-zinc-800 bg-zinc-900/40 text-zinc-300"
-                    : "border-zinc-300 bg-zinc-50 text-zinc-700"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={consentGiven}
-                  onChange={(e) => setConsentGiven(e.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 accent-lime-400"
-                />
-                <span>
-                  I agree that my name, address, suburb and this report's details will be shared
-                  with my ward councillor and the relevant municipal department, so the issue can be
-                  followed up. CivicRewards does not sell or use this information for anything else.
-                </span>
-              </label>
+                <label
+                  className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs cursor-pointer min-h-[48px] ${
+                    isDark
+                      ? "border-zinc-800 bg-zinc-900/40 text-zinc-300"
+                      : "border-zinc-300 bg-zinc-50 text-zinc-700"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={consentGiven}
+                    onChange={(e) => setConsentGiven(e.target.checked)}
+                    className="mt-0.5 size-5 sm:size-4 shrink-0 accent-lime-400"
+                  />
+                  <span>
+                    I agree that my name, address, suburb and this report's details will be shared
+                    with my ward councillor and the relevant municipal department, so the issue can
+                    be followed up. CivicRewards does not sell or use this information for anything
+                    else.
+                  </span>
+                </label>
 
-              {/* Telegram OTP — invisible and non-blocking until Thami sets
+                {/* Telegram OTP — invisible and non-blocking until Thami sets
                   VITE_TELEGRAM_BOT_USERNAME (bot not created yet as of this
                   pass), so this can never accidentally break the live
                   report flow. Becomes a real required gate the moment
                   that's configured. */}
-              {TELEGRAM_BOT_USERNAME && (
-                <TelegramOtpStep
-                  key={otpStepKey}
-                  isDark={isDark}
-                  onVerifiedChange={setOtpVerified}
-                />
-              )}
-
-              {/* Submit CTA */}
-              <button
-                type="submit"
-                disabled={
-                  isSubmitting || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)
-                }
-                className="w-full rounded-2xl bg-[#c4f224] py-3.5 sm:py-4 font-display text-base font-extrabold text-black shadow-md transition hover:bg-lime-400 active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <RefreshCw className="size-5 animate-spin" />
-                    <span>Logging Report...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="size-5" />
-                    <span>Submit Report to Ward 115</span>
-                  </>
+                {TELEGRAM_BOT_USERNAME && (
+                  <TelegramOtpStep
+                    key={otpStepKey}
+                    isDark={isDark}
+                    onVerifiedChange={setOtpVerified}
+                  />
                 )}
-              </button>
-            </form>
-          </div>
-        )}
 
-        {/* Tab 2: RESOLVED (Community Feed) */}
-        {activeTab === "resolved" && (
-          <div className="mt-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold">
-                Recently Resolved in Ward {selectedWard.wardNumber}
-              </h2>
-              <span
-                className={`text-xs font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
-              >
-                48 repairs this week
-              </span>
+                {/* Submit CTA */}
+                <button
+                  type="submit"
+                  disabled={
+                    isSubmitting || !consentGiven || (!!TELEGRAM_BOT_USERNAME && !otpVerified)
+                  }
+                  className="w-full min-h-[52px] rounded-2xl bg-[#c4f224] py-3.5 sm:py-4 font-display text-base font-extrabold text-black shadow-md transition hover:bg-lime-400 active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <RefreshCw className="size-5 animate-spin" />
+                      <span>Logging Report...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="size-5" />
+                      <span>Submit Report to Ward 115</span>
+                    </>
+                  )}
+                </button>
+              </form>
             </div>
+          )}
 
-            {resolvedIssues.map((item) => (
-              <div
-                key={item.id}
-                className={`overflow-hidden rounded-2xl border p-4 sm:p-5 transition ${
-                  isDark ? "border-zinc-800 bg-zinc-900/70" : "border-zinc-200 bg-white shadow-sm"
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2.5">
-                  <div className="min-w-0 flex-1">
+          {/* Tab 2: RESOLVED (Community Feed) */}
+          {activeTab === "resolved" && (
+            <div className="mt-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold">
+                  Recently Resolved in Ward {selectedWard.wardNumber}
+                </h2>
+                <span
+                  className={`text-xs font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
+                >
+                  48 repairs this week
+                </span>
+              </div>
+
+              {resolvedIssues.map((item) => (
+                <div
+                  key={item.id}
+                  className={`overflow-hidden rounded-2xl border p-4 sm:p-5 transition ${
+                    isDark ? "border-zinc-800 bg-zinc-900/70" : "border-zinc-200 bg-white shadow-sm"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                          isDark
+                            ? "bg-lime-400/20 text-lime-400"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}
+                      >
+                        {item.dept}
+                      </span>
+                      <h3
+                        className={`mt-1.5 text-sm sm:text-base font-bold ${
+                          isDark ? "text-white" : "text-zinc-900"
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                    </div>
                     <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                        isDark ? "bg-lime-400/20 text-lime-400" : "bg-emerald-100 text-emerald-800"
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 ${
+                        isDark
+                          ? "bg-emerald-500/20 text-emerald-400"
+                          : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
-                      {item.dept}
+                      Resolved ✓
                     </span>
-                    <h3
-                      className={`mt-1.5 text-sm sm:text-base font-bold ${
-                        isDark ? "text-white" : "text-zinc-900"
-                      }`}
-                    >
-                      {item.title}
-                    </h3>
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 ${
-                      isDark
-                        ? "bg-emerald-500/20 text-emerald-400"
-                        : "bg-emerald-100 text-emerald-800"
+
+                  <div
+                    className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${
+                      isDark ? "text-zinc-400" : "text-zinc-600"
                     }`}
                   >
-                    Resolved ✓
+                    <span className="flex items-center gap-1">
+                      <Clock className="size-3.5 text-zinc-500" />
+                      {item.turnaround}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <User className="size-3.5 text-zinc-500" />
+                      Reported by {item.reporter}
+                    </span>
+                    <span
+                      className={`font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
+                    >
+                      +{item.creditsAwarded} credits paid
+                    </span>
+                  </div>
+
+                  <div
+                    className={`mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs ${
+                      isDark ? "border-zinc-800/80 text-zinc-400" : "border-zinc-200 text-zinc-600"
+                    }`}
+                  >
+                    <span>{item.status}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const alreadyVerified = verifiedIssues.includes(item.id);
+                        if (alreadyVerified) return;
+                        setVerifiedIssues((prev) => [...prev, item.id]);
+                        showNotice(`Thanks for confirming repair ${item.id}.`, "success");
+                      }}
+                      className={`inline-flex items-center gap-1.5 min-h-[38px] px-2.5 py-1.5 rounded-lg font-semibold transition active:scale-95 cursor-pointer ${
+                        verifiedIssues.includes(item.id)
+                          ? isDark
+                            ? "bg-lime-400/15 text-lime-400"
+                            : "bg-emerald-50 text-emerald-700"
+                          : isDark
+                            ? "text-zinc-300 hover:text-white hover:bg-zinc-800"
+                            : "text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100"
+                      }`}
+                    >
+                      <ThumbsUp className="size-3.5" />
+                      {verifiedIssues.includes(item.id)
+                        ? "Confirmed ✓"
+                        : "Verify Quality (Confirm)"}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tab 3: REWARDS (Wallet & Redemption) */}
+          {activeTab === "rewards" && (
+            <div className="mt-5 space-y-5">
+              {/* Balance Card */}
+              <div className="rounded-2xl bg-gradient-to-br from-emerald-900/90 to-zinc-900 border border-lime-500/30 p-5 text-white">
+                <p className="text-xs font-bold uppercase tracking-wider text-lime-300">
+                  Your CivicCredits Balance
+                </p>
+                <div className="mt-2 flex flex-wrap items-baseline gap-2">
+                  <span className="text-4xl sm:text-5xl font-extrabold text-[#c4f224]">
+                    {credits}
+                  </span>
+                  <span className="text-sm font-semibold text-zinc-300">
+                    Credits ≈ R {(credits * 0.75).toFixed(2)} Value
                   </span>
                 </div>
+                <p className="mt-2 text-xs text-zinc-300">
+                  Earned by reporting municipal outages, verifying community fixes, and rating
+                  contractor work.
+                </p>
+              </div>
 
-                <div
-                  className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${
+              {/* Redeem Options */}
+              <div>
+                <h3
+                  className={`text-sm font-bold uppercase tracking-wider mb-3 ${
                     isDark ? "text-zinc-400" : "text-zinc-600"
                   }`}
                 >
-                  <span className="flex items-center gap-1">
-                    <Clock className="size-3.5 text-zinc-500" />
-                    {item.turnaround}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <User className="size-3.5 text-zinc-500" />
-                    Reported by {item.reporter}
-                  </span>
-                  <span
-                    className={`font-semibold ${isDark ? "text-lime-400" : "text-emerald-700"}`}
-                  >
-                    +{item.creditsAwarded} credits paid
-                  </span>
-                </div>
-
-                <div
-                  className={`mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs ${
-                    isDark ? "border-zinc-800/80 text-zinc-400" : "border-zinc-200 text-zinc-600"
-                  }`}
-                >
-                  <span>{item.status}</span>
-                  <button
-                    className={`flex items-center gap-1 font-semibold ${
-                      isDark
-                        ? "text-zinc-300 hover:text-white"
-                        : "text-zinc-700 hover:text-zinc-950"
-                    }`}
-                  >
-                    <ThumbsUp className="size-3.5" />
-                    Verify Quality (Confirm)
-                  </button>
+                  Redeem at Partner Stores
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { name: "Pick n Pay R50 Grocery Voucher", cost: 150, brand: "Groceries" },
+                    { name: "Checkers R100 Fresh Food Pass", cost: 280, brand: "Groceries" },
+                    { name: "Vodacom / MTN 2GB Data Token", cost: 100, brand: "Connectivity" },
+                    { name: "Eskom / City Power R100 Units", cost: 250, brand: "Electricity" },
+                    { name: "Ward 115 Community Fund Donation", cost: 50, brand: "Civic Impact" },
+                    { name: "Uber / Bolt R50 Ride Voucher", cost: 140, brand: "Transport" },
+                  ].map((rew) => {
+                    const canAfford = credits >= rew.cost;
+                    return (
+                      <div
+                        key={rew.name}
+                        className={`rounded-xl border p-3.5 flex flex-col justify-between ${
+                          isDark ? "border-zinc-800 bg-zinc-900/80" : "border-zinc-200 bg-white"
+                        }`}
+                      >
+                        <div>
+                          <span className="text-[10px] font-bold text-zinc-500 uppercase">
+                            {rew.brand}
+                          </span>
+                          <h4
+                            className={`text-sm font-bold mt-0.5 ${
+                              isDark ? "text-zinc-100" : "text-zinc-900"
+                            }`}
+                          >
+                            {rew.name}
+                          </h4>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span
+                            className={`text-xs font-extrabold ${
+                              isDark ? "text-[#c4f224]" : "text-emerald-700"
+                            }`}
+                          >
+                            {rew.cost} Credits
+                          </span>
+                          <button
+                            type="button"
+                            disabled={!canAfford}
+                            onClick={async () => {
+                              if (!residentToken) {
+                                showNotice(
+                                  "Sign in with WhatsApp or Telegram on the Profile tab to redeem real rewards.",
+                                  "info",
+                                );
+                                setActiveTab("profile");
+                                return;
+                              }
+                              try {
+                                const { pointsBalance } = await recordResidentActivity({
+                                  data: {
+                                    bearerToken: residentToken,
+                                    activityType: "reward_redeemed",
+                                    pointsDelta: -rew.cost,
+                                    metadata: { reward: rew.name },
+                                  },
+                                });
+                                setCredits(pointsBalance);
+                                showNotice(
+                                  `Redeemed ${rew.name}! Token code sent via SMS.`,
+                                  "success",
+                                );
+                              } catch (err) {
+                                showNotice(
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Could not redeem this reward",
+                                  "error",
+                                );
+                              }
+                            }}
+                            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-bold transition active:scale-95 ${
+                              canAfford
+                                ? "bg-lime-400 text-black hover:bg-lime-300 cursor-pointer"
+                                : isDark
+                                  ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                                  : "bg-zinc-100 text-zinc-500 cursor-not-allowed"
+                            }`}
+                          >
+                            {canAfford ? "Redeem" : "Need Credits"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-
-        {/* Tab 3: REWARDS (Wallet & Redemption) */}
-        {activeTab === "rewards" && (
-          <div className="mt-5 space-y-5">
-            {/* Balance Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-emerald-900/90 to-zinc-900 border border-lime-500/30 p-5 text-white">
-              <p className="text-xs font-bold uppercase tracking-wider text-lime-300">
-                Your CivicCredits Balance
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-extrabold text-[#c4f224]">
-                  {credits}
-                </span>
-                <span className="text-sm font-semibold text-zinc-300">
-                  Credits ≈ R {(credits * 0.75).toFixed(2)} Value
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-zinc-300">
-                Earned by reporting municipal outages, verifying community fixes, and rating
-                contractor work.
-              </p>
             </div>
+          )}
 
-            {/* Redeem Options */}
-            <div>
+          {/* Tab 4: SPECIALS (Local Merchant Deals) */}
+          {activeTab === "specials" && (
+            <div className="mt-5 space-y-4">
               <h3
-                className={`text-sm font-bold uppercase tracking-wider mb-3 ${
+                className={`text-sm font-bold uppercase tracking-wider ${
                   isDark ? "text-zinc-400" : "text-zinc-600"
                 }`}
               >
-                Redeem at Partner Stores
+                Ward 115 Merchant Partner Deals
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { name: "Pick n Pay R50 Grocery Voucher", cost: 150, brand: "Groceries" },
-                  { name: "Checkers R100 Fresh Food Pass", cost: 280, brand: "Groceries" },
-                  { name: "Vodacom / MTN 2GB Data Token", cost: 100, brand: "Connectivity" },
-                  { name: "Eskom / City Power R100 Units", cost: 250, brand: "Electricity" },
-                  { name: "Ward 115 Community Fund Donation", cost: 50, brand: "Civic Impact" },
-                  { name: "Uber / Bolt R50 Ride Voucher", cost: 140, brand: "Transport" },
-                ].map((rew) => {
-                  const canAfford = credits >= rew.cost;
-                  return (
-                    <div
-                      key={rew.name}
-                      className={`rounded-xl border p-3.5 flex flex-col justify-between ${
-                        isDark ? "border-zinc-800 bg-zinc-900/80" : "border-zinc-200 bg-white"
-                      }`}
-                    >
-                      <div>
-                        <span className="text-[10px] font-bold text-zinc-500 uppercase">
-                          {rew.brand}
-                        </span>
-                        <h4
-                          className={`text-sm font-bold mt-0.5 ${
-                            isDark ? "text-zinc-100" : "text-zinc-900"
-                          }`}
-                        >
-                          {rew.name}
-                        </h4>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <span
-                          className={`text-xs font-extrabold ${
-                            isDark ? "text-[#c4f224]" : "text-emerald-700"
-                          }`}
-                        >
-                          {rew.cost} Credits
-                        </span>
-                        <button
-                          disabled={!canAfford}
-                          onClick={async () => {
-                            if (!residentToken) {
-                              alert(
-                                "Sign in with WhatsApp or Telegram on the Profile tab to redeem real rewards.",
-                              );
-                              return;
-                            }
-                            try {
-                              const { pointsBalance } = await recordResidentActivity({
-                                data: {
-                                  bearerToken: residentToken,
-                                  activityType: "reward_redeemed",
-                                  pointsDelta: -rew.cost,
-                                  metadata: { reward: rew.name },
-                                },
-                              });
-                              setCredits(pointsBalance);
-                              alert(`🎉 Redeemed ${rew.name}! Token code sent via SMS.`);
-                            } catch (err) {
-                              alert(
-                                err instanceof Error ? err.message : "Could not redeem this reward",
-                              );
-                            }
-                          }}
-                          className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                            canAfford
-                              ? "bg-lime-400 text-black hover:bg-lime-300"
-                              : isDark
-                                ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
-                                : "bg-zinc-100 text-zinc-500 cursor-not-allowed"
-                          }`}
-                        >
-                          {canAfford ? "Redeem" : "Need Credits"}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 4: SPECIALS (Local Merchant Deals) */}
-        {activeTab === "specials" && (
-          <div className="mt-5 space-y-4">
-            <h3
-              className={`text-sm font-bold uppercase tracking-wider ${
-                isDark ? "text-zinc-400" : "text-zinc-600"
-              }`}
-            >
-              Ward 115 Merchant Partner Deals
-            </h3>
-            {[
-              {
-                title: "15% off on Tuesdays",
-                store: "Fourways Mall Cafe",
-                cost: 120,
-                desc: "Valid on all breakfast and lunch menus every Tuesday for active reporters.",
-              },
-              {
-                title: "Free Filter Coffee with Bakery Item",
-                store: "Pineslopes Bakery",
-                cost: 80,
-                desc: "Show your CivicRewards app QR code to redeem.",
-              },
-              {
-                title: "20% off Hardware & Plumbing Supplies",
-                store: "Mica Hardware Douglasdale",
-                cost: 160,
-                desc: "For local community members fixing neighborhood infrastructure.",
-              },
-            ].map((deal) => (
-              <div
-                key={deal.title}
-                className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                  isDark ? "border-zinc-800 bg-zinc-900/80" : "border-zinc-200 bg-white"
-                }`}
-              >
-                <div className="min-w-0">
-                  <h4 className={`text-base font-bold ${isDark ? "text-white" : "text-zinc-900"}`}>
-                    {deal.title}
-                  </h4>
-                  <p
-                    className={`text-xs font-semibold mt-0.5 ${
-                      isDark ? "text-lime-400" : "text-emerald-700"
-                    }`}
-                  >
-                    {deal.store}
-                  </p>
-                  <p className={`text-xs mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-                    {deal.desc}
-                  </p>
-                </div>
-                <button
-                  onClick={() => alert(`🎉 Claimed deal at ${deal.store}!`)}
-                  className="w-full sm:w-auto text-center rounded-full bg-[#c4f224] px-5 py-2 text-xs font-bold text-black hover:bg-lime-400 shrink-0"
-                >
-                  Claim ({deal.cost} pts)
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Tab 5: PROFILE (Citizen Badge & Stats) */}
-        {activeTab === "profile" && (
-          <div className="mt-5 space-y-5">
-            {!residentToken || !residentProfile ? (
-              <ResidentSignIn isDark={isDark} onSignedIn={handleSignedIn} />
-            ) : (
-              <>
+              {[
+                {
+                  title: "15% off on Tuesdays",
+                  store: "Fourways Mall Cafe",
+                  cost: 120,
+                  desc: "Valid on all breakfast and lunch menus every Tuesday for active reporters.",
+                },
+                {
+                  title: "Free Filter Coffee with Bakery Item",
+                  store: "Pineslopes Bakery",
+                  cost: 80,
+                  desc: "Show your CivicRewards app QR code to redeem.",
+                },
+                {
+                  title: "20% off Hardware & Plumbing Supplies",
+                  store: "Mica Hardware Douglasdale",
+                  cost: 160,
+                  desc: "For local community members fixing neighborhood infrastructure.",
+                },
+              ].map((deal) => (
                 <div
-                  className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center gap-3.5 sm:gap-4 ${
-                    isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-white"
+                  key={deal.title}
+                  className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
+                    isDark ? "border-zinc-800 bg-zinc-900/80" : "border-zinc-200 bg-white"
                   }`}
                 >
-                  <div className="grid size-12 sm:size-14 place-items-center rounded-full bg-lime-400 font-extrabold text-lg sm:text-xl text-black shrink-0">
-                    {(residentProfile.displayName ?? "Resident").slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3
-                      className={`text-base sm:text-lg font-extrabold truncate ${
-                        isDark ? "text-white" : "text-zinc-900"
+                  <div className="min-w-0">
+                    <h4
+                      className={`text-base font-bold ${isDark ? "text-white" : "text-zinc-900"}`}
+                    >
+                      {deal.title}
+                    </h4>
+                    <p
+                      className={`text-xs font-semibold mt-0.5 ${
+                        isDark ? "text-lime-400" : "text-emerald-700"
                       }`}
                     >
-                      {residentProfile.displayName ?? "Resident"}
-                    </h3>
-                    <p className={`text-xs ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-                      {residentProfile.wardNumber
-                        ? `Ward ${residentProfile.wardNumber}${residentProfile.municipalityId ? ` · ${residentProfile.municipalityId.toUpperCase()}` : ""}`
-                        : "Signed in resident"}
+                      {deal.store}
+                    </p>
+                    <p className={`text-xs mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                      {deal.desc}
                     </p>
                   </div>
                   <button
-                    onClick={handleSignOut}
-                    className="text-[11px] font-bold underline opacity-70 hover:opacity-100 shrink-0"
+                    type="button"
+                    onClick={() =>
+                      showNotice(
+                        `Claimed deal at ${deal.store}! Show this notice in-store.`,
+                        "success",
+                      )
+                    }
+                    className="w-full sm:w-auto min-h-[44px] text-center rounded-full bg-[#c4f224] px-5 py-2.5 text-xs font-bold text-black hover:bg-lime-400 active:scale-95 transition shrink-0 cursor-pointer"
                   >
-                    Sign Out
+                    Claim ({deal.cost} pts)
                   </button>
                 </div>
+              ))}
+            </div>
+          )}
 
-                <div
-                  className={`rounded-2xl border p-5 ${
-                    isDark ? "border-zinc-800 bg-zinc-900/60" : "border-zinc-200 bg-white"
-                  }`}
-                >
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                    CivicCredits Balance
-                  </p>
-                  <p
-                    className={`text-3xl font-black mt-1 ${
-                      isDark ? "text-lime-400" : "text-emerald-700"
+          {/* Tab 5: PROFILE (Citizen Badge & Stats) */}
+          {activeTab === "profile" && (
+            <div className="mt-5 space-y-5">
+              {!residentToken || !residentProfile ? (
+                <ResidentSignIn isDark={isDark} onSignedIn={handleSignedIn} />
+              ) : (
+                <>
+                  <div
+                    className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center gap-3.5 sm:gap-4 ${
+                      isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-white"
                     }`}
                   >
-                    {credits}
-                  </p>
-                </div>
+                    <div className="grid size-12 sm:size-14 place-items-center rounded-full bg-lime-400 font-extrabold text-lg sm:text-xl text-black shrink-0">
+                      {(residentProfile.displayName ?? "Resident").slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3
+                        className={`text-base sm:text-lg font-extrabold truncate ${
+                          isDark ? "text-white" : "text-zinc-900"
+                        }`}
+                      >
+                        {residentProfile.displayName ?? "Resident"}
+                      </h3>
+                      <p className={`text-xs ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                        {residentProfile.wardNumber
+                          ? `Ward ${residentProfile.wardNumber}${residentProfile.municipalityId ? ` · ${residentProfile.municipalityId.toUpperCase()}` : ""}`
+                          : "Signed in resident"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="min-h-[40px] px-2 text-xs font-bold underline opacity-75 hover:opacity-100 shrink-0 cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
 
-                <ResidentActivityFeed isDark={isDark} bearerToken={residentToken} />
-              </>
-            )}
-          </div>
-        )}
+                  <div
+                    className={`rounded-2xl border p-5 ${
+                      isDark ? "border-zinc-800 bg-zinc-900/60" : "border-zinc-200 bg-white"
+                    }`}
+                  >
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      CivicCredits Balance
+                    </p>
+                    <p
+                      className={`text-3xl font-black mt-1 ${
+                        isDark ? "text-lime-400" : "text-emerald-700"
+                      }`}
+                    >
+                      {credits}
+                    </p>
+                  </div>
+
+                  <ResidentActivityFeed isDark={isDark} bearerToken={residentToken} />
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </main>
+
+      {toastNotice && (
+        <div
+          key={toastNotice.id}
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,34rem)] safe-bottom-pb pointer-events-auto`}
+        >
+          <div
+            className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md ${
+              toastNotice.tone === "error"
+                ? isDark
+                  ? "border-rose-500/40 bg-rose-950/95 text-rose-100"
+                  : "border-rose-300 bg-rose-50 text-rose-900"
+                : toastNotice.tone === "success"
+                  ? isDark
+                    ? "border-lime-400/45 bg-zinc-900/95 text-lime-200"
+                    : "border-emerald-300 bg-emerald-50 text-emerald-950"
+                  : isDark
+                    ? "border-zinc-700 bg-zinc-900/95 text-zinc-100"
+                    : "border-zinc-300 bg-white text-zinc-900"
+            }`}
+          >
+            <span className="min-w-0 leading-snug">{toastNotice.message}</span>
+            <button
+              type="button"
+              onClick={() => setToastNotice(null)}
+              aria-label="Dismiss notification"
+              className="grid size-9 shrink-0 place-items-center rounded-lg opacity-75 hover:opacity-100 active:scale-95 transition cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

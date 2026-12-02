@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, Droplets, Lightbulb, SlidersHorizontal, Truck, Zap } from "lucide-react";
 
 import roadBeforePhoto from "@/assets/images/road_before_pothole_1795685829715.jpg";
@@ -73,6 +73,16 @@ export function ServiceDeliveryBento() {
   const [waterStage, setWaterStage] = useState<number>(3);
   const [truckStopIdx, setTruckStopIdx] = useState(3);
   const [activeZone, setActiveZone] = useState<keyof typeof LIGHTING_ZONES>("central");
+  const sliderBoxRef = useRef<HTMLDivElement>(null);
+
+  const updateSliderFromClientX = (clientX: number) => {
+    const el = sliderBoxRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = Math.round(((clientX - rect.left) / rect.width) * 100);
+    setRoadRepairPos(Math.min(90, Math.max(10, pct)));
+  };
 
   const activeGrid = GRID_PROFILES[gridMode];
   const activeWater = WATER_STAGES[waterStage]!;
@@ -130,18 +140,32 @@ export function ServiceDeliveryBento() {
 
           {/* Interactive Real Photography Before / After Slider */}
           <div className="px-5 sm:px-6 pb-5 sm:pb-6">
-            <div className="relative aspect-[16/9] sm:aspect-[16/8] w-full overflow-hidden rounded-xl border border-[#E5E7EB] select-none bg-[#111827]">
+            <div
+              ref={sliderBoxRef}
+              data-no-swipe="true"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                updateSliderFromClientX(e.clientX);
+              }}
+              onPointerMove={(e) => {
+                if (e.buttons === 0 && e.pointerType === "mouse") return;
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  updateSliderFromClientX(e.clientX);
+                }
+              }}
+              className="relative aspect-[16/9] sm:aspect-[16/8] w-full overflow-hidden rounded-xl border border-[#E5E7EB] select-none bg-[#111827] touch-none cursor-ew-resize"
+            >
               {/* AFTER PHOTOGRAPH */}
               <img
                 src={roadAfterPhoto}
                 alt="Freshly resurfaced smooth black asphalt South African street with clean markings"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 h-full w-full object-cover"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
               />
 
               {/* BEFORE PHOTOGRAPH (Clipped by slider) */}
               <div
-                className="absolute inset-0 overflow-hidden"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
                 style={{ clipPath: `inset(0 ${100 - roadRepairPos}% 0 0)` }}
               >
                 <img
@@ -162,7 +186,7 @@ export function ServiceDeliveryBento() {
                 className="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(17,24,39,0.25)] pointer-events-none"
                 style={{ left: `${roadRepairPos}%` }}
               >
-                <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid size-9 place-items-center rounded-full bg-white text-[#111827] border border-[#E5E7EB] shadow-md text-xs font-bold">
+                <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid size-11 sm:size-9 place-items-center rounded-full bg-white text-[#111827] border border-[#E5E7EB] shadow-md text-xs font-bold">
                   ↔
                 </div>
               </div>
@@ -181,7 +205,7 @@ export function ServiceDeliveryBento() {
                 value={roadRepairPos}
                 onChange={(e) => setRoadRepairPos(Number(e.target.value))}
                 aria-label="Compare road surface before and after repair"
-                className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+                className="sr-only"
               />
             </div>
           </div>
@@ -226,7 +250,7 @@ export function ServiceDeliveryBento() {
               <button
                 type="button"
                 onClick={() => setSignalPhase("ns-green")}
-                className={`rounded-md py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 rounded-md py-2 sm:py-1.5 font-mono text-[11px] font-semibold active:scale-[0.98] transition cursor-pointer ${
                   signalPhase === "ns-green"
                     ? "bg-[#111827] text-white"
                     : "text-[#6B7280] hover:text-[#111827]"
@@ -237,7 +261,7 @@ export function ServiceDeliveryBento() {
               <button
                 type="button"
                 onClick={() => setSignalPhase("ew-green")}
-                className={`rounded-md py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 rounded-md py-2 sm:py-1.5 font-mono text-[11px] font-semibold active:scale-[0.98] transition cursor-pointer ${
                   signalPhase === "ew-green"
                     ? "bg-[#111827] text-white"
                     : "text-[#6B7280] hover:text-[#111827]"
@@ -303,7 +327,7 @@ export function ServiceDeliveryBento() {
                   key={m}
                   type="button"
                   onClick={() => setGridMode(m)}
-                  className={`rounded-md py-1.5 text-[11px] font-semibold capitalize transition cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 rounded-md py-2 sm:py-1.5 text-[11px] font-semibold capitalize active:scale-[0.98] transition cursor-pointer ${
                     gridMode === m
                       ? "bg-[#111827] text-white"
                       : "text-[#6B7280] hover:text-[#111827]"
@@ -436,7 +460,7 @@ export function ServiceDeliveryBento() {
                 key={stop}
                 type="button"
                 onClick={() => setTruckStopIdx(idx)}
-                className={`rounded-lg border px-2.5 py-1.5 text-left font-mono text-[11px] transition cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 rounded-lg border px-2.5 py-2 sm:py-1.5 text-left font-mono text-[11px] active:scale-[0.98] transition cursor-pointer ${
                   idx <= truckStopIdx
                     ? "border-[#059669]/40 bg-[#ECFDF5] text-[#065F46] font-semibold"
                     : "border-[#E5E7EB] bg-[#FAFAFA] text-[#6B7280]"
@@ -477,14 +501,14 @@ export function ServiceDeliveryBento() {
                     key={zone}
                     type="button"
                     onClick={() => setActiveZone(zone)}
-                    className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition cursor-pointer ${
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs active:scale-[0.99] transition cursor-pointer ${
                       selected
                         ? "border-[#059669] bg-[#059669]/15 text-white"
                         : "border-white/10 bg-white/5 text-[#9CA3AF] hover:bg-white/10"
                     }`}
                   >
                     <span className="font-semibold">{LIGHTING_ZONES[zone].label}</span>
-                    <span className="font-mono text-[11px] text-[#34D399]">
+                    <span className="font-mono text-[11px] text-[#34D399] shrink-0">
                       {LIGHTING_ZONES[zone].poles}
                     </span>
                   </button>

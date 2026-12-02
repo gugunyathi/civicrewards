@@ -81,8 +81,9 @@ function AdminPage() {
           <p className="font-extrabold text-sm sm:text-base text-white">CivicRewards Admin</p>
           {view.kind === "dashboard" && (
             <button
+              type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+              className="inline-flex items-center gap-1.5 min-h-[40px] rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition active:scale-[0.98]"
             >
               <LogOut className="size-3.5" />
               Sign Out
@@ -91,7 +92,7 @@ function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-12">
+      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-12 safe-bottom-pb">
         {view.kind === "checking" && (
           <p className="text-sm text-slate-400">Checking your session…</p>
         )}
@@ -109,8 +110,9 @@ function AdminPage() {
               — contact whoever runs this platform directly.
             </p>
             <button
+              type="button"
               onClick={handleSignOut}
-              className="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition"
+              className="mt-4 min-h-[42px] rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white border border-slate-700 transition active:scale-[0.98]"
             >
               Sign Out
             </button>
@@ -186,7 +188,7 @@ function AdminSignIn({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
           />
         </div>
         <div>
@@ -196,7 +198,7 @@ function AdminSignIn({
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+            className="w-full min-h-[44px] rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-base sm:text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-400"
           />
         </div>
 
@@ -205,7 +207,7 @@ function AdminSignIn({
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition disabled:opacity-50"
+          className="w-full min-h-[46px] rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 active:scale-[0.98] transition disabled:opacity-50"
         >
           {busy ? "Please wait…" : "Sign In"}
         </button>
@@ -300,18 +302,20 @@ function AccountRow({
       <div className="shrink-0">
         {row.approved ? (
           <button
+            type="button"
             onClick={() => onSetApproval(row, false)}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-950/20 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-950/40 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg border border-red-500/30 bg-red-950/20 px-3.5 py-2 text-xs font-bold text-red-400 hover:bg-red-950/40 active:scale-[0.97] transition disabled:opacity-50"
           >
             <XCircle className="size-3.5" />
             Revoke
           </button>
         ) : (
           <button
+            type="button"
             onClick={() => onSetApproval(row, true)}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-950/40 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2 text-xs font-bold text-emerald-400 hover:bg-emerald-950/40 active:scale-[0.97] transition disabled:opacity-50"
           >
             <CheckCircle2 className="size-3.5" />
             Approve

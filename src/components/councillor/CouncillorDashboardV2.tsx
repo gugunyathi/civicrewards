@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDragToScroll, useHorizontalSwipe } from "@/lib/useTouchGestures";
 import {
   BarChart,
   Bar,
@@ -98,6 +99,19 @@ export default function CouncillorDashboardV2({
   accessToken: string;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
+  const mobileNavRef = useRef<HTMLDivElement | null>(null);
+  useDragToScroll(mobileNavRef);
+
+  const swipeHandlers = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      const idx = NAV.findIndex((n) => n.key === tab);
+      if (idx >= 0 && idx < NAV.length - 1) setTab(NAV[idx + 1]!.key);
+    },
+    onSwipeRight: () => {
+      const idx = NAV.findIndex((n) => n.key === tab);
+      if (idx > 0) setTab(NAV[idx - 1]!.key);
+    },
+  });
 
   return (
     <div className="flex gap-6" style={{ minHeight: "70vh" }}>
@@ -180,14 +194,16 @@ export default function CouncillorDashboardV2({
 
       {/* Mobile tab bar */}
       <div
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex overflow-x-auto pb-[max(0.25rem,env(safe-area-inset-bottom))]"
+        ref={mobileNavRef}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex overflow-x-auto touch-scroll-x drag-scroll pb-[max(0.35rem,env(safe-area-inset-bottom))]"
         style={{ background: "#0a0a0b", borderTop: `1px solid ${BORDER}` }}
       >
         {NAV.map((item) => (
           <button
             key={item.key}
+            type="button"
             onClick={() => setTab(item.key)}
-            className="min-w-[68px] shrink-0 flex-1 flex flex-col items-center gap-1 py-2.5 px-2 text-xs font-medium"
+            className="min-w-[74px] min-h-[54px] shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-xs font-medium active:scale-95 transition"
             style={{ color: tab === item.key ? ACCENT : "rgba(245,245,244,0.5)" }}
           >
             <span style={{ fontSize: 16 }}>{item.emoji}</span>
@@ -196,7 +212,7 @@ export default function CouncillorDashboardV2({
         ))}
       </div>
 
-      <div className="flex-1 min-w-0 pb-20 md:pb-0">
+      <div {...swipeHandlers} className="flex-1 min-w-0 pb-24 md:pb-0">
         {tab === "overview" && <OverviewTab reports={reports} />}
         {tab === "reports" && <ReportsTab reports={reports} />}
         {tab === "analytics" && <AnalyticsTab reports={reports} />}
@@ -267,6 +283,7 @@ function OverviewTab({ reports }: { reports: WardReportSummary[] }) {
       </div>
 
       <div
+        data-no-swipe="true"
         className="rounded-2xl overflow-hidden h-[300px] sm:h-[420px]"
         style={{ background: CARD, border: `1px solid ${BORDER}` }}
       >
@@ -488,7 +505,7 @@ function AnalyticsTab({ reports }: { reports: WardReportSummary[] }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div data-no-swipe="true" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div
           className="rounded-2xl p-5"
           style={{ background: CARD, border: `1px solid ${BORDER}` }}
@@ -808,19 +825,23 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
+                      type="button"
+                      aria-label={isEditing ? "Cancel editing" : `Edit ${cat.label}`}
                       onClick={() => (isEditing ? setEditing(null) : startEdit(cat.key, existing))}
-                      className="p-2 rounded-lg"
-                      style={{ color: isEditing ? "#FF453A" : "rgba(245,245,244,0.5)" }}
+                      className="grid size-10 place-items-center rounded-xl active:scale-95 transition"
+                      style={{ color: isEditing ? "#FF453A" : "rgba(245,245,244,0.65)" }}
                     >
-                      {isEditing ? <X size={14} /> : <Pencil size={14} />}
+                      {isEditing ? <X size={16} /> : <Pencil size={15} />}
                     </button>
                     {existing && !isEditing && (
                       <button
+                        type="button"
+                        aria-label={`Remove ${cat.label}`}
                         onClick={() => handleDelete(existing.id)}
-                        className="p-2 rounded-lg"
-                        style={{ color: "rgba(255,67,58,0.6)" }}
+                        className="grid size-10 place-items-center rounded-xl active:scale-95 transition"
+                        style={{ color: "rgba(255,67,58,0.75)" }}
                       >
-                        <X size={14} />
+                        <X size={16} />
                       </button>
                     )}
                   </div>
@@ -848,7 +869,7 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                         onChange={(e) => setEditing({ ...editing, label: e.target.value })}
                         placeholder={`e.g. ${cat.defaultLabel}`}
                         maxLength={50}
-                        className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-base sm:text-sm outline-none"
                         style={{
                           background: "#050505",
                           border: `1px solid ${BORDER}`,
@@ -865,11 +886,11 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
                         WhatsApp Number
                       </label>
                       <input
-                        type="text"
+                        type="tel"
                         value={editing.linkValue}
                         onChange={(e) => setEditing({ ...editing, linkValue: e.target.value })}
                         placeholder="27821234567"
-                        className="w-full px-3 py-2.5 rounded-xl text-sm outline-none font-mono"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-base sm:text-sm outline-none font-mono"
                         style={{
                           background: "#050505",
                           border: `1px solid ${BORDER}`,
@@ -886,16 +907,18 @@ function EscalationTab({ accessToken }: { accessToken: string }) {
 
                     <div className="flex gap-2 pt-1">
                       <button
+                        type="button"
                         onClick={() => setEditing(null)}
-                        className="px-4 py-2 rounded-xl text-xs font-medium"
-                        style={{ color: "rgba(245,245,244,0.5)", border: `1px solid ${BORDER}` }}
+                        className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium active:scale-95 transition"
+                        style={{ color: "rgba(245,245,244,0.65)", border: `1px solid ${BORDER}` }}
                       >
                         Cancel
                       </button>
                       <button
+                        type="button"
                         onClick={handleSave}
                         disabled={editing.saving}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-60"
+                        className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-95 transition disabled:opacity-60"
                         style={{ background: ACCENT, color: "#0a0a0a" }}
                       >
                         {editing.saving ? "Saving…" : "Save"}
@@ -1019,9 +1042,10 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
               Not set — link your ward's Telegram group to see its messages here.
             </p>
             <button
+              type="button"
               onClick={handleGetCode}
               disabled={busy}
-              className="self-start px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-60"
+              className="self-start min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-95 transition disabled:opacity-60"
               style={{ background: ACCENT, color: "#0a0a0a" }}
             >
               {busy ? "Getting code…" : "Get Telegram Link Code"}
@@ -1050,7 +1074,7 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
                   No messages yet.
                 </p>
               ) : (
-                <div className="flex flex-col gap-2 max-h-72 overflow-y-auto">
+                <div className="flex flex-col gap-2 max-h-72 overflow-y-auto overscroll-contain">
                   {messages.map((m) => (
                     <div
                       key={m.id}
@@ -1086,9 +1110,10 @@ function TelegramLinkSection({ accessToken }: { accessToken: string }) {
               /link {status.linkCode}
             </p>
             <button
+              type="button"
               onClick={loadStatus}
-              className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-              style={{ color: "rgba(245,245,244,0.5)", border: `1px solid ${BORDER}` }}
+              className="self-start inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-medium active:scale-95 transition"
+              style={{ color: "rgba(245,245,244,0.7)", border: `1px solid ${BORDER}` }}
             >
               <RefreshCw size={12} />
               Check status
@@ -1306,21 +1331,25 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
+                      type="button"
+                      aria-label={isEditing ? "Cancel editing" : `Edit ${platform.label}`}
                       onClick={() =>
                         isEditing ? setEditing(null) : startEdit(platform.key, existing)
                       }
-                      className="p-2 rounded-lg"
-                      style={{ color: isEditing ? "#FF453A" : "rgba(245,245,244,0.5)" }}
+                      className="grid size-10 place-items-center rounded-xl active:scale-95 transition"
+                      style={{ color: isEditing ? "#FF453A" : "rgba(245,245,244,0.65)" }}
                     >
-                      {isEditing ? <X size={14} /> : <Pencil size={14} />}
+                      {isEditing ? <X size={16} /> : <Pencil size={15} />}
                     </button>
                     {existing && !isEditing && (
                       <button
+                        type="button"
+                        aria-label={`Remove ${platform.label}`}
                         onClick={() => handleDelete(existing.id)}
-                        className="p-2 rounded-lg"
-                        style={{ color: "rgba(255,67,58,0.6)" }}
+                        className="grid size-10 place-items-center rounded-xl active:scale-95 transition"
+                        style={{ color: "rgba(255,67,58,0.75)" }}
                       >
-                        <X size={14} />
+                        <X size={16} />
                       </button>
                     )}
                   </div>
@@ -1348,7 +1377,7 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                         onChange={(e) => setEditing({ ...editing, label: e.target.value })}
                         placeholder={`e.g. ${platform.defaultLabel}`}
                         maxLength={50}
-                        className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-base sm:text-sm outline-none"
                         style={{
                           background: "#050505",
                           border: `1px solid ${BORDER}`,
@@ -1365,11 +1394,11 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
                         Link (https://…)
                       </label>
                       <input
-                        type="text"
+                        type="url"
                         value={editing.url}
                         onChange={(e) => setEditing({ ...editing, url: e.target.value })}
                         placeholder="https://t.me/yourgroup"
-                        className="w-full px-3 py-2.5 rounded-xl text-sm outline-none font-mono"
+                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl text-base sm:text-sm outline-none font-mono"
                         style={{
                           background: "#050505",
                           border: `1px solid ${BORDER}`,
@@ -1386,16 +1415,18 @@ function ChannelsTab({ accessToken }: { accessToken: string }) {
 
                     <div className="flex gap-2 pt-1">
                       <button
+                        type="button"
                         onClick={() => setEditing(null)}
-                        className="px-4 py-2 rounded-xl text-xs font-medium"
-                        style={{ color: "rgba(245,245,244,0.5)", border: `1px solid ${BORDER}` }}
+                        className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium active:scale-95 transition"
+                        style={{ color: "rgba(245,245,244,0.65)", border: `1px solid ${BORDER}` }}
                       >
                         Cancel
                       </button>
                       <button
+                        type="button"
                         onClick={handleSave}
                         disabled={editing.saving}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-60"
+                        className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-95 transition disabled:opacity-60"
                         style={{ background: ACCENT, color: "#0a0a0a" }}
                       >
                         {editing.saving ? "Saving…" : "Save"}
@@ -1524,7 +1555,7 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
               value={form[f.key]}
               placeholder={f.placeholder}
               onChange={(e) => setForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
-              className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+              className="w-full min-h-[44px] rounded-lg px-3 py-2 text-base sm:text-sm outline-none"
               style={{
                 background: "rgba(255,255,255,0.03)",
                 border: `1px solid ${BORDER}`,
@@ -1534,9 +1565,10 @@ function ProfileTab({ accessToken, profile }: { accessToken: string; profile: Co
           </div>
         ))}
         <button
+          type="button"
           onClick={handleSave}
           disabled={saving}
-          className="self-start rounded-lg px-4 py-2 text-sm font-bold transition disabled:opacity-50"
+          className="self-start min-h-[44px] rounded-lg px-5 py-2.5 text-sm font-bold active:scale-[0.98] transition disabled:opacity-50"
           style={{ background: ACCENT, color: "#0a0a0b" }}
         >
           {saving ? "Saving…" : "Save Profile Card"}
@@ -1577,7 +1609,7 @@ function BroadcastTab() {
         onChange={(e) => setMessage(e.target.value.slice(0, MAX_CHARS + 50))}
         placeholder="Type your message…"
         rows={8}
-        className="w-full px-4 py-3 rounded-xl text-sm outline-none resize-none leading-relaxed"
+        className="w-full px-4 py-3 rounded-xl text-base sm:text-sm outline-none resize-none leading-relaxed"
         style={{ background: CARD, border: `1px solid ${BORDER}`, color: TEXT }}
       />
       <p className="text-xs text-right font-mono" style={{ color: DIM }}>
