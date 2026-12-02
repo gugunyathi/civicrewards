@@ -1179,7 +1179,7 @@ function CommunityDirectorySection({
                 <h4>Start with your reference.</h4>
                 <p>
                   Log municipal issues first via{" "}
-                  <a href="/ReportApp">
+                  <a href="/app">
                     CivicRewards Reporting <ArrowUpRight size={13} />
                   </a>{" "}
                   or your city fault desk.

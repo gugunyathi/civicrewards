@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 
 export function FloatingReportButton() {
   const pathname = useRouterState({
@@ -48,7 +48,6 @@ export function FloatingReportButton() {
   };
 
   const isHome = pathname === "/";
-  const isReportApp = pathname === "/ReportApp" || pathname === "/ReportApp/";
   const isDashboard = pathname.startsWith("/councillor/dashboard");
   const showArrows = canScrollUp || canScrollDown;
 
@@ -116,46 +115,43 @@ export function FloatingReportButton() {
         </div>
       )}
 
-      {/* Hide the Report CTA on the Reporting App itself so it never overlaps form controls */}
-      {!isReportApp && (
-        <Link
-          to="/ReportApp"
-          aria-label="Open CivicRewards Reporting App"
-          title="Report an issue in your ward"
-          className="inline-flex items-center gap-2 rounded-full bg-red-600 px-3.5 sm:px-4 py-2.5 sm:py-3 font-display text-xs sm:text-sm font-extrabold text-white shadow-[0_8px_24px_-4px_rgba(220,38,38,0.6),0_3px_0_rgb(153,27,27)] border border-white/25 transition duration-200 hover:bg-red-700 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+      <a
+        href="/app"
+        aria-label="Open CivicRewards Reporting App"
+        title="Report an issue in your ward"
+        className="inline-flex items-center gap-2 rounded-full bg-red-600 px-3.5 sm:px-4 py-2.5 sm:py-3 font-display text-xs sm:text-sm font-extrabold text-white shadow-[0_8px_24px_-4px_rgba(220,38,38,0.6),0_3px_0_rgb(153,27,27)] border border-white/25 transition duration-200 hover:bg-red-700 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4 sm:size-[18px] shrink-0"
+          aria-hidden="true"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-4 sm:size-[18px] shrink-0"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M8 12h8" />
-            <path d="M12 8v8" />
-          </svg>
-          <span className="whitespace-nowrap">Report Issue</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="hidden sm:inline size-3.5 opacity-85 shrink-0"
-            aria-hidden="true"
-          >
-            <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-            <path d="M12 18h.01" />
-          </svg>
-        </Link>
-      )}
+          <circle cx="12" cy="12" r="10" />
+          <path d="M8 12h8" />
+          <path d="M12 8v8" />
+        </svg>
+        <span className="whitespace-nowrap">Report Issue</span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="hidden sm:inline size-3.5 opacity-85 shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+          <path d="M12 18h.01" />
+        </svg>
+      </a>
     </div>
   );
 

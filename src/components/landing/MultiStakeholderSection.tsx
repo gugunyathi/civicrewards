@@ -46,7 +46,7 @@ const STAKEHOLDER_PROFILES: StakeholderProfile[] = [
     outcome: "Protect property values and convert civic vigilance into groceries, fuel, or yields.",
     ctaLabel: "Open Resident App",
     ctaType: "link",
-    ctaHref: "/ReportApp",
+    ctaHref: "/app",
     image: suburbCitizenReportPhoto,
     imageAlt: "Resident reporting neighborhood street faults in a leafy South African suburb",
     icon: Users,
@@ -346,13 +346,28 @@ export function MultiStakeholderSection({ onOpenPartnerModal }: MultiStakeholder
 
                 <div>
                   {activeProfile.ctaType === "link" && activeProfile.ctaHref ? (
-                    <Link
-                      to={activeProfile.ctaHref}
-                      className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#047857] active:scale-[0.98] whitespace-nowrap"
-                    >
-                      <span>{activeProfile.ctaLabel}</span>
-                      <ArrowRight className="size-4" />
-                    </Link>
+                    // "/app" is a vercel.json rewrite to a separate deployment
+                    // (CivicRewardsApp), not a route this app's own router
+                    // knows about — needs a plain anchor, not Link's typed
+                    // internal `to`. Other ctaHref values (e.g. "/councillor")
+                    // are real internal routes and keep using Link.
+                    activeProfile.ctaHref.startsWith("/app") ? (
+                      <a
+                        href={activeProfile.ctaHref}
+                        className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#047857] active:scale-[0.98] whitespace-nowrap"
+                      >
+                        <span>{activeProfile.ctaLabel}</span>
+                        <ArrowRight className="size-4" />
+                      </a>
+                    ) : (
+                      <Link
+                        to={activeProfile.ctaHref}
+                        className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-[#047857] active:scale-[0.98] whitespace-nowrap"
+                      >
+                        <span>{activeProfile.ctaLabel}</span>
+                        <ArrowRight className="size-4" />
+                      </Link>
+                    )
                   ) : (
                     <button
                       type="button"

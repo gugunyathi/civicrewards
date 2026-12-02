@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   CheckCircle2,
   Clock,
@@ -936,13 +935,13 @@ export function WardTabPanel({
                   </p>
                 </div>
 
-                <Link
-                  to="/ReportApp"
+                <a
+                  href="/app"
                   className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs shrink-0 transition ${primaryBtnClass}`}
                 >
                   <PlusCircle className="size-3.5" />
                   Report Here
-                </Link>
+                </a>
               </div>
             )}
           </div>
@@ -1036,13 +1035,13 @@ export function WardTabPanel({
                   ? `No suburbs matching "${suburbQuery}" in Ward ${wardNumber}.`
                   : `Suburb boundary breakdown for Ward ${wardNumber} is being expanded as residents submit geo-tagged reports.`}
               </p>
-              <Link
-                to="/ReportApp"
+              <a
+                href="/app"
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs transition ${primaryBtnClass}`}
               >
                 <PlusCircle className="size-3.5" />
                 Report Issue in Ward {wardNumber}
-              </Link>
+              </a>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1100,8 +1099,8 @@ export function WardTabPanel({
                       </p>
                     </button>
 
-                    <Link
-                      to="/ReportApp"
+                    <a
+                      href="/app"
                       className={`px-3 py-2 min-h-[38px] sm:min-h-0 inline-flex items-center text-[11px] font-semibold border shrink-0 transition active:scale-95 ${
                         isW115
                           ? isDark
@@ -1113,7 +1112,7 @@ export function WardTabPanel({
                       }`}
                     >
                       Report
-                    </Link>
+                    </a>
                   </div>
                 );
               })}
@@ -1251,13 +1250,13 @@ export function WardTabPanel({
                 track it live on this timeline.
               </p>
               <div className="flex flex-wrap justify-center gap-2 pt-1">
-                <Link
-                  to="/ReportApp"
+                <a
+                  href="/app"
                   className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs transition ${primaryBtnClass}`}
                 >
                   <PlusCircle className="size-3.5" />
                   Log First Ward Report
-                </Link>
+                </a>
                 {!activity.hasLiveFeed && !showSamplePreview && (
                   <button
                     type="button"

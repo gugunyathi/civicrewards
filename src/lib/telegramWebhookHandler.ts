@@ -124,8 +124,10 @@ async function tryPinMessage(chatId: number, messageId: number): Promise<boolean
 // deployed under the same Vercel team as this site, not a third-party
 // account) — it has a real Telegram Mini-App SDK integration (initData/
 // start_param detection, see src/utils/telegram.ts there) and its own
-// complete PWA manifest/icons/service worker, unlike this repo's
-// /ReportApp page. Served at /app on this same domain (see vercel.json's
+// complete PWA manifest/icons/service worker. This repo's own standalone
+// /ReportApp page (a Ward-115-only pilot flow) was removed 2 Dec 2026 —
+// /app is now the only resident entry point this site has. Served at /app
+// on this same domain (see vercel.json's
 // rewrite to the civicrewardsapp deployment) rather than a separate
 // vercel.app URL — one domain for residents and for the bot. Degrades to a
 // plain-text message with no button if that deploy doesn't exist yet

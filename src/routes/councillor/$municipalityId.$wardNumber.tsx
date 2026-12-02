@@ -163,7 +163,7 @@ function buildWardGroupButtons(
     const label = `✈️ ${summary.wardNumber}${tag}`;
     if (!seen.has(label)) {
       seen.add(label);
-      buttons.push({ label, href: "/ReportApp", external: false });
+      buttons.push({ label, href: "/app", external: true });
     }
   }
 
@@ -173,7 +173,7 @@ function buildWardGroupButtons(
     const label = `✈️ ${summary.wardNumber}${suffix}`;
     if (!seen.has(label)) {
       seen.add(label);
-      buttons.push({ label, href: "/ReportApp", external: false });
+      buttons.push({ label, href: "/app", external: true });
     }
   }
 
@@ -1078,8 +1078,8 @@ function WardProfilePage() {
                     Ward {summary.wardNumber} Resident Actions
                   </h3>
 
-                  <Link
-                    to="/ReportApp"
+                  <a
+                    href="/app"
                     className={`w-full inline-flex items-center justify-between px-4 py-3 min-h-[44px] text-xs sm:text-sm font-semibold rounded-[2px] transition active:scale-[0.98] ${
                       isDark
                         ? "bg-[var(--ward-sky)] text-[var(--ward-navy)] hover:bg-white"
@@ -1091,7 +1091,7 @@ function WardProfilePage() {
                       Log a Ward {summary.wardNumber} Report
                     </span>
                     <ArrowRight className="size-4" />
-                  </Link>
+                  </a>
 
                   <button
                     type="button"
