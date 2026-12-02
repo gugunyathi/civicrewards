@@ -61,12 +61,13 @@ type InlineKeyboardButton =
 // not configured yet) is caught by the caller and just means the OTP
 // never arrives, not a crash. `buttons` is optional — existing OTP call
 // sites pass none and get byte-for-byte the same plain-text send as before.
+// Returns the sent message_id (needed so group sends can be pinned).
 async function sendTelegramMessage(
   chatId: number,
   text: string,
   buttons?: InlineKeyboardButton[][],
   parseMode?: "HTML",
-): Promise<void> {
+): Promise<number> {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
 
@@ -80,8 +81,41 @@ async function sendTelegramMessage(
       ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
     }),
   });
-  if (!response.ok) {
+  const body = (await response.json().catch(() => null)) as { result?: { message_id?: number } } | null;
+  if (!response.ok || !body?.result?.message_id) {
     throw new Error(`Telegram sendMessage failed: ${response.status}`);
+  }
+  return body.result.message_id;
+}
+
+// Best-effort pin — requires the bot to actually have "can_pin_messages"
+// admin rights in that specific group, which only a human admin can grant
+// (Telegram has no Bot API call to grant a bot its own permissions). Never
+// throws: a group where the bot isn't an admin yet should still get the
+// Escalate message sent, just not pinned, rather than failing the whole
+// send. Logs clearly so this is diagnosable from Vercel logs rather than
+// silently doing nothing.
+async function tryPinMessage(chatId: number, messageId: number): Promise<boolean> {
+  const token = process.env["TELEGRAM_BOT_TOKEN"];
+  if (!token) return false;
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/pinChatMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, message_id: messageId, disable_notification: true }),
+    });
+    const body = (await response.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+    if (!response.ok || !body?.ok) {
+      console.error(
+        `Could not pin Escalate message in chat ${chatId} — bot likely isn't an admin with "Pin messages" rights there yet:`,
+        body?.description ?? response.status,
+      );
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error(`pinChatMessage threw for chat ${chatId}:`, error);
+    return false;
   }
 }
 
@@ -111,7 +145,7 @@ async function sendCivicReportEntry(chatId: number): Promise<void> {
   await sendTelegramMessage(
     chatId,
     "🌟 <b>Welcome to CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
-    [[{ text: "📣 Report a problem", web_app: { url: CIVIC_APP_URL } }]],
+    [[{ text: "📣 Escalate", web_app: { url: CIVIC_APP_URL } }]],
     "HTML",
   );
 }
@@ -124,21 +158,92 @@ async function sendCivicReportEntry(chatId: number): Promise<void> {
 // link/installed-PWA launch rather than an embedded Telegram Mini App
 // WebView. This is why sendCivicReportEntry's web_app button was never
 // usable here; it's a platform rule, not something this file got wrong.
-async function sendCivicAppLinkToGroup(chatId: number): Promise<void> {
+//
+// A true always-visible icon for every group member, independent of any
+// message, is NOT achievable via the public Bot API — confirmed against
+// both Telegram's docs and this codebase's own prior attempt
+// (scripts/setup-telegram-menu-button.mjs's setChatMenuButton call is
+// scoped to private chats only; Telegram's "attachment menu" — the
+// mechanism behind built-ins like Wallet appearing in every chat — is a
+// per-USER opt-in the user enables themselves in their own Settings > Apps,
+// not something a bot can push onto a group for all members). So the
+// realistic ceiling in a group is: this message, pinned, with the bot
+// re-pinning it if the pin is ever lost (see ensureEscalateEntriesPinned).
+// Attempts to pin right after sending; pinning silently no-ops (logged,
+// not thrown) until the bot is made an admin with "Pin messages" rights in
+// that specific group — a manual step, see this file's final comment block.
+async function sendCivicAppLinkToGroup(chatId: number): Promise<number> {
   if (!CIVIC_APP_URL) {
     console.error("CIVIC_APP_URL is not configured — sending without a button");
-    await sendTelegramMessage(
+    return sendTelegramMessage(
       chatId,
       "🌟 CivicRewards: report a municipal issue directly to your ward councillor. Pilot stage, Ward 115 (Fourways area) only.",
     );
-    return;
   }
-  await sendTelegramMessage(
+  const messageId = await sendTelegramMessage(
     chatId,
-    "🌟 <b>CivicRewards</b>\n\nReport a municipal issue directly to your ward councillor. Tap below to open the app.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
-    [[{ text: "📣 Open CivicRewards", url: CIVIC_APP_URL }]],
+    "🌟 <b>CivicRewards</b>\n\nAlready have a reference number and need your councillor to follow up? Tap below.\n\n<i>Pilot stage: Ward 115 (Fourways area) only.</i>",
+    [[{ text: "📣 Escalate", url: CIVIC_APP_URL }]],
     "HTML",
   );
+  await tryPinMessage(chatId, messageId);
+  return messageId;
+}
+
+// Scheduled self-healing check (see api/cron/ensure-escalate-pins or
+// equivalent — wire this into a daily Vercel Cron). Telegram's Bot API has
+// no webhook event for "a message was deleted" or "a pin was removed" in
+// regular groups, so there is no way to react to the pin disappearing in
+// real time — polling via getChat is the only option. For every verified
+// ward group, checks whether its stored escalate_message_id is still the
+// chat's actual pinned_message; if it's been deleted, unpinned, or never
+// sent, re-sends and re-pins a fresh one. Never throws per-group — one
+// group's failure (e.g. bot removed from that chat) shouldn't block the
+// rest.
+export async function ensureEscalateEntriesPinned(): Promise<{ checked: number; repaired: number }> {
+  const token = process.env["TELEGRAM_BOT_TOKEN"];
+  if (!token) {
+    console.error("ensureEscalateEntriesPinned: TELEGRAM_BOT_TOKEN not configured, skipping");
+    return { checked: 0, repaired: 0 };
+  }
+
+  const admin = getSupabaseAdmin();
+  const { data: links, error } = await admin
+    .from("ward_telegram_links")
+    .select("id, chat_id, escalate_message_id")
+    .eq("verified", true)
+    .not("chat_id", "is", null);
+  if (error || !links) {
+    console.error("ensureEscalateEntriesPinned: could not load ward_telegram_links:", error?.message);
+    return { checked: 0, repaired: 0 };
+  }
+
+  let repaired = 0;
+  for (const link of links) {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/getChat?chat_id=${link.chat_id}`);
+      const body = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        result?: { pinned_message?: { message_id?: number } };
+      } | null;
+
+      const stillPinned =
+        body?.ok && body.result?.pinned_message?.message_id === link.escalate_message_id;
+
+      if (!stillPinned) {
+        const newMessageId = await sendCivicAppLinkToGroup(link.chat_id);
+        await admin
+          .from("ward_telegram_links")
+          .update({ escalate_message_id: newMessageId })
+          .eq("id", link.id);
+        repaired += 1;
+      }
+    } catch (error) {
+      console.error(`ensureEscalateEntriesPinned: failed for chat ${link.chat_id}:`, error);
+    }
+  }
+
+  return { checked: links.length, repaired };
 }
 
 // Private-chat /start <session_token> — the OTP verification flow for
@@ -253,6 +358,16 @@ async function handleLinkCommand(
   // it was.
   if (!row || row.verified) return;
 
+  // Send + pin the Escalate entry immediately on verification, rather than
+  // waiting for someone to type /report or /app first — a freshly-linked
+  // group should have the entry point visible from the moment it's set up.
+  let escalateMessageId: number | null = null;
+  try {
+    escalateMessageId = await sendCivicAppLinkToGroup(chatId);
+  } catch (error) {
+    console.error(`Failed to send initial Escalate entry to chat ${chatId}:`, error);
+  }
+
   await admin
     .from("ward_telegram_links")
     .update({
@@ -260,6 +375,7 @@ async function handleLinkCommand(
       chat_title: chatTitle,
       verified: true,
       verified_at: new Date().toISOString(),
+      ...(escalateMessageId ? { escalate_message_id: escalateMessageId } : {}),
     })
     .eq("id", row.id);
 }
@@ -311,7 +427,12 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
       if (code) {
         await handleLinkCommand(code, message.chat.id, message.chat.title ?? null);
       } else if (message.text && GROUP_APP_TRIGGER.test(message.text)) {
-        await sendCivicAppLinkToGroup(message.chat.id);
+        const messageId = await sendCivicAppLinkToGroup(message.chat.id);
+        await getSupabaseAdmin()
+          .from("ward_telegram_links")
+          .update({ escalate_message_id: messageId })
+          .eq("chat_id", message.chat.id)
+          .eq("verified", true);
       } else {
         await storeGroupMessage(message);
       }
