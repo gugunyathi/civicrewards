@@ -47,6 +47,7 @@ import {
 } from "@/lib/submitCivicReport";
 import { createOtpSession, getOtpSessionStatus, verifyOtpCode } from "@/lib/reportOtp";
 import { TOP_MUNICIPALITIES, WARDS_BY_MUNICIPALITY } from "@/lib/wardDirectory";
+import { usePersistedPreference } from "@/components/councillor/useDirectoryTheme";
 import {
   requestTelegramSignIn,
   requestWhatsAppSignIn,
@@ -762,13 +763,22 @@ interface ToastNotice {
   message: string;
 }
 
+const REPORT_THEME_STORAGE_KEY = "civicrewards_report_theme";
+const isValidReportTheme = (val: string): val is "dark" | "light" =>
+  val === "dark" || val === "light";
+
 export default function ReportAppPage() {
-  // MERGE-REVIEW (2026-12-02 Gugu-update merge): Gugu's refactor defaulted
-  // this to "light"; the already-shipped civic-bot-report-entry behavior was
-  // "dark". Kept "dark" (the previously-live default) rather than guess that
-  // the rest of Gugu's light-first redesign is meant to apply here too —
-  // confirm the intended default with Gugu/Thami before shipping.
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // Both themes are fully implemented (97 isDark-conditioned styles below) and
+  // user-toggleable via the button further down; default is "dark" (the
+  // previously-live default), persisted across visits the same way the
+  // councillor dashboard's theme toggle is (localStorage/sessionStorage/cookie,
+  // see useDirectoryTheme.ts) so the choice sticks instead of resetting on
+  // every reload.
+  const [theme, setTheme] = usePersistedPreference<"dark" | "light">(
+    REPORT_THEME_STORAGE_KEY,
+    "dark",
+    isValidReportTheme,
+  );
   // The installable app is CivicRewardsApp (Buildvessel/civicrewardsapp,
   // deployed under Signal Desk's own Vercel team) — it already has its own
   // complete PWA manifest/icons/service worker. This site (civicrewards.co.za)
