@@ -560,8 +560,8 @@ function CandidateDirectoryPage() {
               <span>Home</span>
             </Link>
 
-            <Link
-              to="/ReportApp"
+            <a
+              href="/app"
               className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-bold transition shrink-0 active:scale-[0.98] ${
                 isDark
                   ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
@@ -571,7 +571,7 @@ function CandidateDirectoryPage() {
               <Smartphone className="size-3.5 shrink-0" />
               <span className="hidden min-[440px]:inline whitespace-nowrap">Reporting App</span>
               <span className="min-[440px]:hidden">Report</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -657,8 +657,8 @@ function CandidateDirectoryPage() {
                   Wards
                 </p>
               </div>
-              <Link
-                to="/ReportApp"
+              <a
+                href="/app"
                 className={`inline-flex items-center justify-center gap-1.5 rounded-xl min-h-[44px] px-4 py-3 font-display text-xs sm:text-sm font-bold transition active:scale-[0.98] ${
                   isDark
                     ? "bg-[#10B981] text-[#041B15] hover:bg-[#34D399]"
@@ -667,7 +667,7 @@ function CandidateDirectoryPage() {
               >
                 <Smartphone className="size-4 shrink-0" />
                 <span>Report a Problem</span>
-              </Link>
+              </a>
             </div>
           </div>
         </section>

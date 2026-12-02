@@ -66,14 +66,14 @@ function TermsPage() {
             <span className="sm:hidden">Home</span>
           </Link>
           <p className="font-display text-sm font-extrabold text-ink truncate">CivicRewards</p>
-          <Link
-            to="/ReportApp"
+          <a
+            href="/app"
             className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 rounded-xl bg-brand px-3 py-2 sm:py-1.5 text-xs font-bold text-white shadow-[0_3px_0_oklch(0.475_0.094_162.9)] hover:bg-brand-deep active:scale-[0.98] transition shrink-0"
           >
             <Smartphone className="size-3.5 shrink-0" />
             <span className="hidden sm:inline">Reporting App</span>
             <span className="sm:hidden">Report</span>
-          </Link>
+          </a>
         </div>
       </header>
 

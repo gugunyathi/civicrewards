@@ -1,5 +1,4 @@
 import { useEffect, useId, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { BarChart3, CheckCircle2, Clock, Flame, PlusCircle, Sparkles, Vote } from "lucide-react";
 import {
   Area,
@@ -304,13 +303,13 @@ export function ChartsTabPanel({
             14-day trend, service category donut, and suburb hotspot breakdown.
           </p>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
-            <Link
-              to="/ReportApp"
+            <a
+              href="/app"
               className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs transition active:scale-[0.98] ${primaryBtnClass}`}
             >
               <PlusCircle className="size-3.5" />
               Open Reporting App
-            </Link>
+            </a>
             <button
               type="button"
               onClick={onToggleSamplePreview}

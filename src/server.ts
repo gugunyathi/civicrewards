@@ -2,7 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { handleTelegramWebhook } from "./lib/telegramWebhookHandler";
+import { handleTelegramWebhook, ensureEscalateEntriesPinned } from "./lib/telegramWebhookHandler";
 import { handleMojaMagicLinkRequest } from "./lib/mojaMagicLinkHandler";
 
 // Intercepted before TanStack Start's own router sees it: this version of
@@ -14,6 +14,34 @@ import { handleMojaMagicLinkRequest } from "./lib/mojaMagicLinkHandler";
 // request, so a raw external webhook is handled directly here instead.
 const TELEGRAM_WEBHOOK_PATH = "/api/telegram-webhook";
 const MOJA_MAGIC_LINK_PATH = "/api/moja-magic-link";
+const ENSURE_ESCALATE_PINS_PATH = "/api/ensure-escalate-pins";
+
+// Vercel Cron hits this directly (see vercel.json's "crons" entry) — no
+// human or external party ever calls it. Vercel automatically attaches
+// `Authorization: Bearer $CRON_SECRET` to its own cron requests once
+// CRON_SECRET is set as an env var (documented Vercel behaviour), so
+// checking it here is enough to reject anyone else; no separate webhook
+// signature scheme needed for an endpoint with no external caller.
+async function handleEnsureEscalatePinsCron(request: Request): Promise<Response> {
+  const secret = process.env["CRON_SECRET"];
+  const provided = request.headers.get("authorization");
+  if (!secret || provided !== `Bearer ${secret}`) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  try {
+    const result = await ensureEscalateEntriesPinned();
+    return new Response(JSON.stringify({ ok: true, ...result }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  } catch (error) {
+    console.error("ensure-escalate-pins cron failed:", error);
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 500,
+      headers: { "content-type": "application/json" },
+    });
+  }
+}
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -64,6 +92,9 @@ export default {
     }
     if (url.pathname === MOJA_MAGIC_LINK_PATH) {
       return handleMojaMagicLinkRequest(request);
+    }
+    if (url.pathname === ENSURE_ESCALATE_PINS_PATH) {
+      return handleEnsureEscalatePinsCron(request);
     }
 
     try {

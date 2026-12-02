@@ -258,8 +258,8 @@ function WardCandidatesPage() {
               <span>Home</span>
             </Link>
 
-            <Link
-              to="/ReportApp"
+            <a
+              href="/app"
               className={`inline-flex items-center gap-1.5 rounded-xl min-h-[40px] sm:min-h-0 px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-bold transition active:scale-[0.98] shrink-0 ${
                 isDark
                   ? "bg-[#10B981] hover:bg-[#34D399] text-[#041B15]"
@@ -269,7 +269,7 @@ function WardCandidatesPage() {
               <Smartphone className="size-3.5 shrink-0" />
               <span className="hidden md:inline whitespace-nowrap">Reporting App</span>
               <span className="md:hidden">Report</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>

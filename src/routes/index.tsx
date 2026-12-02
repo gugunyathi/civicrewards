@@ -550,13 +550,13 @@ function Index() {
               <span>Councillors</span>
             </Link>
 
-            <Link
-              to="/ReportApp"
+            <a
+              href="/app"
               className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
             >
               <Smartphone className="size-3.5 shrink-0" />
               <span>Resident App</span>
-            </Link>
+            </a>
 
             <div className="hidden xl:block shrink-0">
               <PWAInstallButton variant="compact" />
@@ -634,14 +634,14 @@ function Index() {
                       <Building2 className="size-3.5 shrink-0" />
                       <span>Councillors</span>
                     </Link>
-                    <Link
-                      to="/ReportApp"
+                    <a
+                      href="/app"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] active:scale-[0.98]"
                     >
                       <Smartphone className="size-3.5 shrink-0" />
                       <span>Resident App</span>
-                    </Link>
+                    </a>
                     <Link
                       to="/candidates"
                       onClick={() => setIsMobileMenuOpen(false)}
@@ -717,13 +717,13 @@ function Index() {
                     <ArrowRight className="size-4 shrink-0" />
                   </button>
 
-                  <Link
-                    to="/ReportApp"
+                  <a
+                    href="/app"
                     className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-[#111827] transition hover:border-[#059669] hover:text-[#059669] whitespace-nowrap"
                   >
                     <Smartphone className="size-4 text-[#059669] shrink-0" />
                     <span>Open Resident App</span>
-                  </Link>
+                  </a>
                 </div>
               </div>
 
@@ -1158,9 +1158,9 @@ function Index() {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-medium text-[#D1D5DB]">
-              <Link to="/ReportApp" className="hover:text-white transition whitespace-nowrap">
+              <a href="/app" className="hover:text-white transition whitespace-nowrap">
                 Resident App
-              </Link>
+              </a>
               <Link to="/councillor" className="hover:text-white transition whitespace-nowrap">
                 Ward Directory
               </Link>
@@ -1201,13 +1201,13 @@ function Index() {
             <Home className="size-4 text-[#059669]" />
             <span>Home</span>
           </a>
-          <Link
-            to="/ReportApp"
+          <a
+            href="/app"
             className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#111827] active:scale-95 transition"
           >
             <MapPin className="size-4 text-[#D97706]" />
             <span>Report</span>
-          </Link>
+          </a>
           <a
             href="#civic-wealth"
             onClick={(e) => scrollToSection(e, "civic-wealth")}

@@ -749,21 +749,21 @@ export function CandidateLongCard({
               </Link>
             )}
 
-            <Link
-              to="/ReportApp"
+            <a
+              href="/app"
               className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] min-h-[42px] py-2 px-2.5 rounded-[2px] text-center transition-colors active:scale-[0.98] inline-flex items-center justify-center truncate ward115-font-mono"
             >
               📱 Report Ward {candidate.wardNumber}
-            </Link>
+            </a>
 
             {channelTags.slice(0, showWardBallotButton ? 2 : 3).map((tag) => (
-              <Link
+              <a
                 key={tag}
-                to="/ReportApp"
+                href="/app"
                 className="bg-[var(--ward-royal)] hover:bg-[var(--ward-sapphire)] text-white no-underline font-semibold text-[0.78rem] min-h-[42px] py-2 px-2.5 rounded-[2px] text-center transition-colors active:scale-[0.98] inline-flex items-center justify-center truncate ward115-font-mono"
               >
                 ✈️ {tag}
-              </Link>
+              </a>
             ))}
 
             <button

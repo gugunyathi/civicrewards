@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ReportAppRouteImport } from './routes/ReportApp'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -24,11 +23,6 @@ import { Route as CouncillorMunicipalityIdWardNumberRouteImport } from './routes
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReportAppRoute = ReportAppRouteImport.update({
-  id: '/ReportApp',
-  path: '/ReportApp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -82,7 +76,6 @@ const CouncillorMunicipalityIdWardNumberRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/ReportApp': typeof ReportAppRoute
   '/admin': typeof AdminRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -95,7 +88,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/ReportApp': typeof ReportAppRoute
   '/admin': typeof AdminRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -109,7 +101,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/ReportApp': typeof ReportAppRoute
   '/admin': typeof AdminRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
@@ -124,7 +115,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ReportApp'
     | '/admin'
     | '/privacy'
     | '/terms'
@@ -137,7 +127,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ReportApp'
     | '/admin'
     | '/privacy'
     | '/terms'
@@ -150,7 +139,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/ReportApp'
     | '/admin'
     | '/privacy'
     | '/terms'
@@ -164,7 +152,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ReportAppRoute: typeof ReportAppRoute
   AdminRoute: typeof AdminRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
@@ -183,13 +170,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ReportApp': {
-      id: '/ReportApp'
-      path: '/ReportApp'
-      fullPath: '/ReportApp'
-      preLoaderRoute: typeof ReportAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -260,7 +240,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ReportAppRoute: ReportAppRoute,
   AdminRoute: AdminRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,

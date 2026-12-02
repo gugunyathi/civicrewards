@@ -84,8 +84,18 @@ export async function handleMojaMagicLinkRequest(request: Request): Promise<Resp
     }
 
     const baseUrl = process.env["CIVICREWARDS_BASE_URL"] ?? "https://civicrewards.co.za";
+    // FLAG (2026-12-02, ReportApp removal): this used to point at this
+    // repo's own /ReportApp, which read ?magicToken= via redeemMagicLink
+    // (residentAuth.ts) and signed the resident straight in. /ReportApp is
+    // gone now — /app is the only resident entry point left, which is
+    // CivicRewardsApp (Buildvessel/civicrewardsapp, a separate repo, not in
+    // this worktree). NOT VERIFIED: whether CivicRewardsApp's own /app route
+    // reads and redeems a ?magicToken= query param the same way. If it
+    // doesn't, a resident tapping "CivicRewards" from Moja's WhatsApp menu
+    // will land on /app signed OUT instead of being auto-signed-in — check
+    // this in the civicrewardsapp repo before relying on this link.
     return new Response(
-      JSON.stringify({ url: `${baseUrl}/ReportApp?magicToken=${code}` }),
+      JSON.stringify({ url: `${baseUrl}/app?magicToken=${code}` }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
