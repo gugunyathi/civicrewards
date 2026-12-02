@@ -499,19 +499,19 @@ function Index() {
   return (
     <div className="min-h-screen bg-[#FAFAFA] font-body text-[#111827] overflow-x-clip selection:bg-[#059669] selection:text-white">
       {/* 1. MINIMALIST STICKY HEADER (Single Horizontal Bar) */}
-      <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-[#FAFAFA]/95 backdrop-blur-md">
-        <div className="mx-auto flex min-h-[68px] sm:min-h-[76px] max-w-[1440px] items-center justify-between gap-3 sm:gap-4 px-4 py-2 sm:py-2.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-[#FAFAFA]/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex min-h-[64px] sm:min-h-[76px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 py-2 sm:py-2.5 sm:px-6 lg:px-8">
           {/* Zone 1: Official Icon + Navy Blue Brand Wordmark */}
           <Link
             to="/"
-            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 sm:gap-2.5 whitespace-nowrap shrink-0"
           >
             <img
               src="/assets/aistudio/Civic_Rewards_Official_Icon_48065d19.png"
               alt="CivicRewards Official Icon"
-              className="h-8 sm:h-9 xl:h-10 w-auto object-contain shrink-0 mix-blend-multiply"
+              className="h-7 sm:h-9 xl:h-10 w-auto object-contain shrink-0 mix-blend-multiply"
             />
-            <span className="font-display text-[clamp(1.25rem,2.1vw,2.1rem)] font-extrabold leading-none tracking-[-0.03em] text-[#0B2545]">
+            <span className="font-display text-[1.15rem] sm:text-[clamp(1.25rem,2.1vw,2.1rem)] font-extrabold leading-none tracking-[-0.03em] text-[#0B2545]">
               CivicRewards
             </span>
           </Link>
@@ -541,10 +541,10 @@ function Index() {
           </nav>
 
           {/* Zone 3: Distinct-Colored Action Buttons + Floating Burger Dropdown Card */}
-          <div className="relative flex items-center gap-2 shrink-0">
+          <div className="relative flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/councillor"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#047857] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1 sm:gap-1.5 rounded-lg bg-[#059669] px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-white transition hover:bg-[#047857] active:scale-95 whitespace-nowrap shrink-0"
             >
               <Building2 className="size-3.5 shrink-0" />
               <span>Councillors</span>
@@ -576,7 +576,7 @@ function Index() {
               onClick={() => setIsMobileMenuOpen((v) => !v)}
               aria-expanded={isMobileMenuOpen}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              className="grid size-11 sm:size-10 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] transition hover:border-[#111827]/30 active:scale-95 xl:hidden shrink-0 cursor-pointer"
+              className="grid size-10 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#111827] transition hover:border-[#111827]/30 active:scale-95 xl:hidden shrink-0 cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
             </button>
